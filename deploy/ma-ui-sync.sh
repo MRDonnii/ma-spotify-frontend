@@ -35,7 +35,7 @@ deploy() { # <source dir> <version line>
   local src=$1 line=$2
   [[ -f "$src/index.html" && -f "$src/__init__.py" ]] || { log "refusing incomplete build $src"; return 1; }
   # update in place: the container bind-mounts this directory
-  rsync -rt --delete-after --exclude VERSION.txt "$src/" "$UI_DIR/active/"
+  rsync -rt --inplace --delete-after --exclude VERSION.txt "$src/" "$UI_DIR/active/"
   echo "$line" > "$UI_DIR/active/VERSION.txt"
   log "deployed: $line"
   status "OK $line (server $server_version)"

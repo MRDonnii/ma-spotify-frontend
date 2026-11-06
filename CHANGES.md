@@ -42,3 +42,8 @@ the second table.
 | `src/views/HomeView.vue` | Toolbar replaced by `SpotifyHomeHeader`. The edit button moves into it. |
 | `src/components/details/DetailHero.vue` | Tinted with the cover colour where upstream used the blurred cover. |
 | `src/translations/en.json`, `da.json` | New `spotify.*` keys, with Danish translations. |
+| `src/plugins/i18n.ts` | Merges `spotify/da-extra.json` (≈2000 Danish strings upstream lacks) and `spotify/da-overrides.json` (Playlister/Numre wording) into the Danish locale. |
+| `src/plugins/vuetify.ts` | Primary colour is the Spotify green. |
+| `src/composables/useThemePreference.ts` | "Auto" means the dark Spotify look instead of following the OS. Explicit light/dark still apply. |
+| `tests/…` (BottomNavigation, DetailHero, useThemePreference) | Updated to the intended new behaviour, marked "Spotify layout:". |
+| `deploy/`, `UPSTREAM_BASE` | `ma-ui-sync` script + systemd units that rebase/build/deploy when the server's frontend version changes (fallback: stock frontend). |
