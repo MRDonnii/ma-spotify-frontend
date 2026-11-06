@@ -5,6 +5,7 @@
       'main-layout',
       { 'main-layout--mobile': store.mobileLayout },
       { 'main-layout--frameless': store.frameless },
+      { 'main-layout--spotify': !store.mobileLayout && !store.frameless },
     ]"
   >
     <SidebarProvider class="min-h-0">
@@ -54,6 +55,7 @@
           />
         </div>
       </SidebarInset>
+      <SpotifyRightPanel v-if="!store.frameless" />
       <PlayerSelect />
       <TourOverlay />
     </SidebarProvider>
@@ -86,6 +88,7 @@ import {
 } from "@/plugins/api/interfaces";
 import { eventbus } from "@/plugins/eventbus";
 import { store } from "@/plugins/store";
+import SpotifyRightPanel from "@/spotify/SpotifyRightPanel.vue";
 import { onBeforeUnmount, onMounted, ref } from "vue";
 import { useRoute } from "vue-router";
 import AddToPlaylistDialog from "./AddToPlaylistDialog.vue";
