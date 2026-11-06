@@ -45,11 +45,12 @@
 import { Button } from "@/components/ui/button";
 import { $t } from "@/plugins/i18n";
 import { ListMusic, Speaker, X } from "@lucide/vue";
-import { computed } from "vue";
+import { computed, onBeforeUnmount, onMounted } from "vue";
 import {
   closeSidePanel,
   openSidePanel,
   sidePanelTab,
+  sidePanel,
   type SidePanelTab,
 } from "./panel";
 import SpotifyQueuePanel from "./SpotifyQueuePanel.vue";
@@ -60,6 +61,10 @@ const tabs = computed<{ id: SidePanelTab; label: string; icon: unknown }[]>(
     { id: "players", label: $t("spotify.speakers"), icon: Speaker },
   ],
 );
+
+// the queue and speakers only dock while this panel is there to hold them
+onMounted(() => sidePanel.hosts++);
+onBeforeUnmount(() => sidePanel.hosts--);
 
 const title = computed(() =>
   sidePanelTab.value === "queue" ? $t("queue") : $t("spotify.speakers"),
