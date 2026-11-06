@@ -106,8 +106,9 @@ onBeforeUnmount(() => unsubscribe?.());
 
 <style scoped>
 .sp-home-head {
+  --sp-head-pad: 28px;
   position: relative;
-  padding: 16px 24px 8px;
+  padding: 16px var(--sp-head-pad) 8px;
   isolation: isolate;
 }
 /* the artwork colour fades into the page; it only changes on hover, so the
@@ -144,24 +145,27 @@ onBeforeUnmount(() => unsubscribe?.());
 }
 .sp-home-head__grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* four columns on a wide page, fewer as the side panel or the window
+     narrows it */
+  grid-template-columns: repeat(auto-fill, minmax(max(240px, 23%), 1fr));
   gap: 10px 12px;
-}
-@media (max-width: 1100px) {
-  .sp-home-head__grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 @media (max-width: 599px) {
   .sp-home-head {
-    padding: 8px 12px 4px;
+    --sp-head-pad: 16px;
+    padding-top: 8px;
+  }
+  .sp-home-head__greeting {
+    font-size: 1.5rem;
   }
   .sp-home-head__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
 }
+/* the shelf pads its own track; pull it out so titles line up with the grid */
 .sp-home-head__shelf {
-  margin-top: 28px;
+  margin: 28px calc(-1 * var(--sp-head-pad)) 0;
 }
 .sp-show-all {
   font-size: 0.85rem;
