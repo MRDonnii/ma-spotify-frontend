@@ -1,0 +1,8 @@
+[Unit]
+Description=Keep the Spotify-style Music Assistant frontend in step with the server
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/ma-ui-sync
+TimeoutStartSec=1800
