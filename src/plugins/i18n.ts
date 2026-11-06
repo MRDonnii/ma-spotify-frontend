@@ -1,3 +1,4 @@
+import { applySpotifyMessages } from "@/spotify/messages";
 import { createI18n } from "vue-i18n";
 
 export interface LocaleOption {
@@ -117,6 +118,8 @@ const i18n = createI18n({
   silentTranslationWarn: true,
   messages,
 });
+
+applySpotifyMessages(i18n.global);
 
 // @ts-ignore
 const $t = i18n.global.t;
