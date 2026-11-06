@@ -3,16 +3,18 @@
     class="detail-hero"
     :class="{
       'detail-hero--phone': isPhone,
+      'sp-hero--tinted': spotifyTint,
       'min-h-[calc(100vw+8rem)] bg-black': artworkLayout,
     }"
     :style="{
       '--detail-hero-height': `${height}px`,
       '--detail-hero-phone-height': `${phoneHeight}px`,
+      '--sp-hero-color': heroColor,
     }"
   >
     <Transition name="detail-hero-backdrop">
       <div
-        v-if="backdropStyle"
+        v-if="backdropStyle && !spotifyTint"
         :key="shownBackdrop"
         class="detail-hero__backdrop"
         :class="
@@ -100,6 +102,7 @@ import {
   type MediaItemType,
 } from "@/plugins/api/interfaces";
 import { isPhoneSizedScreen } from "@/plugins/breakpoint";
+import { useArtworkColor } from "@/spotify/artworkColor";
 import { ArrowLeft, Rows3 } from "@lucide/vue";
 import { useIntersectionObserver } from "@vueuse/core";
 import { computed, ref, watch } from "vue";
@@ -178,6 +181,18 @@ const phoneArtwork = computed(() =>
 const artworkLayout = computed(() => !!phoneArtwork.value);
 
 const shownBackdrop = computed(() => phoneArtwork.value ?? props.backdrop);
+
+// Spotify layout: where upstream blurs the item's own cover, the hero is tinted
+// with the cover's dominant colour instead (an artist's fanart stays a photo)
+const COLOR_SAMPLE_SIZE = 64;
+const spotifyTint = computed(() => props.blurBackdrop && !artworkLayout.value);
+const heroColor = useArtworkColor(
+  computed(() =>
+    spotifyTint.value
+      ? getImageThumbForItem(props.item, ImageType.THUMB, COLOR_SAMPLE_SIZE)
+      : undefined,
+  ),
+);
 
 const backdropStyle = computed(() =>
   shownBackdrop.value

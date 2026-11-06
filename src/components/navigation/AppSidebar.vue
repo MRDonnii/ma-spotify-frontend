@@ -18,6 +18,7 @@ import {
 import { eventbus } from "@/plugins/eventbus";
 import { haState } from "@/plugins/homeassistant";
 import { store } from "@/plugins/store";
+import SpotifyPlaylistList from "@/spotify/SpotifyPlaylistList.vue";
 import { Check } from "@lucide/vue";
 import { computed, onMounted, onUnmounted, watch } from "vue";
 import { useI18n } from "vue-i18n";
@@ -43,7 +44,8 @@ const navItems = computed(() =>
     .filter((item) => editMode.value || !item.hidden)
     .map((item) => ({
       id: item.id,
-      title: t(item.label),
+      // Spotify layout: the discover page is the app's home page
+      title: item.id === "discover" ? t("spotify.home") : t(item.label),
       url: item.path,
       icon: item.icon,
       disabled: editMode.value ? undefined : item.disabled,
@@ -75,7 +77,7 @@ const systemItems = computed(() =>
 
 const DEFAULT_SECTION_LABELS: Record<MenuGroup, string> = {
   explore: "explore",
-  library: "library",
+  library: "spotify.your_library",
   plugins: "plugins",
   system: "system",
 };
@@ -99,6 +101,12 @@ const sections = computed(() => {
 });
 
 const collapsed = computed(() => state.value === "collapsed");
+
+// Spotify layout: Home/Search card, library card with the playlists, and the
+// plugins/system entries as an icon row. Edit mode and the mobile sheet keep
+// the upstream single list.
+const spotifyLayout = computed(() => !editMode.value && !isMobile.value);
+const extraItems = computed(() => [...pluginItems.value, ...systemItems.value]);
 
 // Editing needs the full (labeled) menu, so pop the sidebar open when edit
 // mode is entered from anywhere (profile menu, settings page shortcut), and
@@ -128,8 +136,45 @@ onUnmounted(() => {
 
 <template>
   <!-- the tour's stop for the menu as a whole -->
-  <Sidebar collapsible="icon" data-tour="menu">
-    <SidebarHeader>
+  <Sidebar
+    collapsible="icon"
+    data-tour="menu"
+    :class="{ 'sp-sidebar': spotifyLayout }"
+  >
+    <SidebarContent v-if="spotifyLayout" class="sp-sidebar__content">
+      <div class="sp-card">
+        <NavMain
+          :items="discoverItems"
+          section-id="explore"
+          label-hidden
+          :label="sections.explore.label"
+          :default-label="sections.explore.defaultLabel"
+          :edit-mode="false"
+        />
+      </div>
+      <div class="sp-card sp-card--library">
+        <NavMain
+          :items="libraryItems"
+          :label="sections.library.label"
+          :default-label="sections.library.defaultLabel"
+          :label-hidden="sections.library.labelHidden || collapsed"
+          section-id="library"
+          :edit-mode="false"
+        />
+        <NavShortcuts :edit-mode="false" />
+        <div v-if="!collapsed" class="sp-card__label">
+          {{ t("playlists") }}
+        </div>
+        <SpotifyPlaylistList :compact="collapsed" />
+        <NavMain
+          v-if="extraItems.length"
+          :items="extraItems"
+          :edit-mode="false"
+          class="sp-nav-iconrow"
+        />
+      </div>
+    </SidebarContent>
+    <SidebarHeader v-if="!spotifyLayout">
       <SidebarMenu>
         <div class="sidebar-header-row">
           <!-- collapsed, the 30px logo centres on a margin anchored off the
@@ -159,7 +204,7 @@ onUnmounted(() => {
         </div>
       </SidebarMenu>
     </SidebarHeader>
-    <SidebarContent>
+    <SidebarContent v-if="!spotifyLayout">
       <NavMain
         :items="discoverItems"
         :label="sections.explore.label"

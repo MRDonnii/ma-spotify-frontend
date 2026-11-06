@@ -7,7 +7,7 @@
       leave-to-class="opacity-0"
     >
       <button
-        v-if="store.showPlayersMenu"
+        v-if="store.showPlayersMenu && !docked"
         type="button"
         :class="[
           'modal-backdrop player-select-backdrop fixed inset-x-0 top-0 z-[997]',
@@ -23,7 +23,145 @@
     </Transition>
   </Teleport>
 
-  <Popover :open="store.showPlayersMenu" @update:open="setMenuOpen">
+  <!-- the panel body is defined once: it pops out of the player bar, or is
+       docked in the Spotify-style right panel on wide screens -->
+  <DefinePanelBody>
+    <div
+      data-panel-drag-region
+      :class="[
+        'flex items-center justify-between gap-3 px-4',
+        docked ? 'absolute top-3 right-12 z-30 p-0' : 'border-b pt-1 pb-3',
+      ]"
+    >
+      <div class="flex min-w-0 items-center gap-2">
+        <h2 v-if="!docked" class="truncate text-lg font-semibold">
+          {{ $t("players") }}
+        </h2>
+      </div>
+      <DropdownMenu>
+        <DropdownMenuTrigger as-child>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            :aria-label="$t('tooltip.more_options')"
+          >
+            <EllipsisVertical class="size-5" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" class="z-[100001] min-w-[280px]">
+          <DropdownMenuLabel>
+            {{ $t("player_select.display_options") }}
+          </DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          <DropdownMenuCheckboxItem
+            :model-value="showSelectedPlayerFirst"
+            @select.prevent
+            @update:model-value="
+              setBooleanPreference(
+                PLAYER_SELECT_PREFERENCES.showSelectedPlayerFirst,
+                $event,
+              )
+            "
+          >
+            {{ $t("player_select.show_selected_player_first") }}
+          </DropdownMenuCheckboxItem>
+          <DropdownMenuCheckboxItem
+            :model-value="showActivePlayersFirst"
+            @select.prevent
+            @update:model-value="
+              setBooleanPreference(
+                PLAYER_SELECT_PREFERENCES.showActivePlayersFirst,
+                $event,
+              )
+            "
+          >
+            {{ $t("player_select.show_active_players_first") }}
+          </DropdownMenuCheckboxItem>
+          <DropdownMenuCheckboxItem
+            :model-value="showGroupMemberNames"
+            @select.prevent
+            @update:model-value="
+              setBooleanPreference(
+                PLAYER_SELECT_PREFERENCES.showGroupMemberNames,
+                $event,
+              )
+            "
+          >
+            {{ $t("player_select.show_grouped_players") }}
+          </DropdownMenuCheckboxItem>
+          <DropdownMenuCheckboxItem
+            :model-value="showVolumeForActivePlayersOnly"
+            @select.prevent
+            @update:model-value="
+              setBooleanPreference(
+                PLAYER_SELECT_PREFERENCES.showVolumeForActivePlayersOnly,
+                $event,
+              )
+            "
+          >
+            {{ $t("player_select.active_player_volume_only") }}
+          </DropdownMenuCheckboxItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <p class="sr-only">{{ $t("tooltip.select_player") }}</p>
+    </div>
+
+    <div
+      ref="playerList"
+      class="player-volume-scroller min-h-0 flex-1 overflow-y-auto pb-6"
+    >
+      <!-- outranks the selected player badge on the cards scrolling underneath -->
+      <div
+        v-if="showSearch"
+        class="bg-background sticky top-0 z-20 px-3 pt-3 pb-2"
+      >
+        <SearchInput
+          v-model="playerSearchQuery"
+          :placeholder="$t('search')"
+          clearable
+        />
+      </div>
+
+      <div class="space-y-2 px-3 pt-3">
+        <p
+          v-if="filteredPlayers.length === 0"
+          class="text-muted-foreground px-3 py-8 text-center text-sm"
+        >
+          {{ playerSearchQuery ? $t("no_content_filter") : $t("no_content") }}
+        </p>
+        <PlayerCard
+          v-for="player in filteredPlayers"
+          :id="player.player_id"
+          :key="player.player_id"
+          :data-player-id="player.player_id"
+          :player="player"
+          :show-volume-control="showVolumeControl(player)"
+          :show-menu-button="true"
+          :show-child-volumes="expandedVolumePlayerIds.has(player.player_id)"
+          :show-member-controls="expandedMemberPlayerIds.has(player.player_id)"
+          :show-group-controls="true"
+          :show-disabled-group-control="true"
+          :show-group-member-names="showGroupMemberNames"
+          group-member-layout="subtitle-list"
+          :stack-media-details="true"
+          :allow-power-control="true"
+          :group-control-expanded="
+            expandedMemberPlayerIds.has(player.player_id)
+          "
+          :group-controls-id="getGroupControlsId(player.player_id)"
+          :show-selected-indicator="true"
+          @click="selectPlayer"
+          @toggle-child-volumes="toggleChildVolumes"
+          @toggle-member-controls="toggleMemberControls"
+        />
+      </div>
+    </div>
+  </DefinePanelBody>
+
+  <Teleport v-if="docked" defer to="#sp-players-panel">
+    <ReusePanelBody />
+  </Teleport>
+  <Popover v-else :open="store.showPlayersMenu" @update:open="setMenuOpen">
     <PopoverAnchor :reference="popoutAnchor" />
     <!-- reka-ui generates the panel id and only mounts the panel while it is
          open, so the buttons that open it announce it with
@@ -51,133 +189,7 @@
       @interact-outside="handleSheetInteractOutside"
     >
       <PanelDragHandle @dismiss="setMenuOpen(false)" />
-      <div
-        data-panel-drag-region
-        class="flex items-center justify-between gap-3 border-b px-4 pt-1 pb-3"
-      >
-        <div class="flex min-w-0 items-center gap-2">
-          <h2 class="truncate text-lg font-semibold">{{ $t("players") }}</h2>
-        </div>
-        <DropdownMenu>
-          <DropdownMenuTrigger as-child>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              :aria-label="$t('tooltip.more_options')"
-            >
-              <EllipsisVertical class="size-5" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" class="z-[100001] min-w-[280px]">
-            <DropdownMenuLabel>
-              {{ $t("player_select.display_options") }}
-            </DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <DropdownMenuCheckboxItem
-              :model-value="showSelectedPlayerFirst"
-              @select.prevent
-              @update:model-value="
-                setBooleanPreference(
-                  PLAYER_SELECT_PREFERENCES.showSelectedPlayerFirst,
-                  $event,
-                )
-              "
-            >
-              {{ $t("player_select.show_selected_player_first") }}
-            </DropdownMenuCheckboxItem>
-            <DropdownMenuCheckboxItem
-              :model-value="showActivePlayersFirst"
-              @select.prevent
-              @update:model-value="
-                setBooleanPreference(
-                  PLAYER_SELECT_PREFERENCES.showActivePlayersFirst,
-                  $event,
-                )
-              "
-            >
-              {{ $t("player_select.show_active_players_first") }}
-            </DropdownMenuCheckboxItem>
-            <DropdownMenuCheckboxItem
-              :model-value="showGroupMemberNames"
-              @select.prevent
-              @update:model-value="
-                setBooleanPreference(
-                  PLAYER_SELECT_PREFERENCES.showGroupMemberNames,
-                  $event,
-                )
-              "
-            >
-              {{ $t("player_select.show_grouped_players") }}
-            </DropdownMenuCheckboxItem>
-            <DropdownMenuCheckboxItem
-              :model-value="showVolumeForActivePlayersOnly"
-              @select.prevent
-              @update:model-value="
-                setBooleanPreference(
-                  PLAYER_SELECT_PREFERENCES.showVolumeForActivePlayersOnly,
-                  $event,
-                )
-              "
-            >
-              {{ $t("player_select.active_player_volume_only") }}
-            </DropdownMenuCheckboxItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-        <p class="sr-only">{{ $t("tooltip.select_player") }}</p>
-      </div>
-
-      <div
-        ref="playerList"
-        class="player-volume-scroller min-h-0 flex-1 overflow-y-auto pb-6"
-      >
-        <!-- outranks the selected player badge on the cards scrolling underneath -->
-        <div
-          v-if="showSearch"
-          class="bg-background sticky top-0 z-20 px-3 pt-3 pb-2"
-        >
-          <SearchInput
-            v-model="playerSearchQuery"
-            :placeholder="$t('search')"
-            clearable
-          />
-        </div>
-
-        <div class="space-y-2 px-3 pt-3">
-          <p
-            v-if="filteredPlayers.length === 0"
-            class="text-muted-foreground px-3 py-8 text-center text-sm"
-          >
-            {{ playerSearchQuery ? $t("no_content_filter") : $t("no_content") }}
-          </p>
-          <PlayerCard
-            v-for="player in filteredPlayers"
-            :id="player.player_id"
-            :key="player.player_id"
-            :data-player-id="player.player_id"
-            :player="player"
-            :show-volume-control="showVolumeControl(player)"
-            :show-menu-button="true"
-            :show-child-volumes="expandedVolumePlayerIds.has(player.player_id)"
-            :show-member-controls="
-              expandedMemberPlayerIds.has(player.player_id)
-            "
-            :show-group-controls="true"
-            :show-disabled-group-control="true"
-            :show-group-member-names="showGroupMemberNames"
-            group-member-layout="subtitle-list"
-            :stack-media-details="true"
-            :allow-power-control="true"
-            :group-control-expanded="
-              expandedMemberPlayerIds.has(player.player_id)
-            "
-            :group-controls-id="getGroupControlsId(player.player_id)"
-            :show-selected-indicator="true"
-            @click="selectPlayer"
-            @toggle-child-volumes="toggleChildVolumes"
-            @toggle-member-controls="toggleMemberControls"
-          />
-        </div>
-      </div>
+      <ReusePanelBody />
     </PopoverContent>
   </Popover>
 </template>
@@ -222,7 +234,9 @@ import { authManager } from "@/plugins/auth";
 import { eventbus } from "@/plugins/eventbus";
 import { store } from "@/plugins/store";
 import { webPlayer } from "@/plugins/web_player";
+import { sidePanelTab } from "@/spotify/panel";
 import { EllipsisVertical } from "@lucide/vue";
+import { createReusableTemplate } from "@vueuse/core";
 import {
   computed,
   nextTick,
@@ -232,6 +246,11 @@ import {
   ref,
   watch,
 } from "vue";
+
+const [DefinePanelBody, ReusePanelBody] = createReusableTemplate();
+
+// Spotify layout: on wide screens the list lives in the docked right panel
+const docked = computed(() => sidePanelTab.value === "players");
 
 const SEARCH_PLAYER_THRESHOLD = 10;
 // Stored instead of a built-in player id: those are unique per browser/app
@@ -440,7 +459,8 @@ function selectPlayer(player: Player) {
   // an audio input can't be a playback target; its row is informational
   if (player.type === PlayerType.SOURCE) return;
   activatePlayer(player.player_id);
-  store.showPlayersMenu = false;
+  // the docked panel stays open, like Spotify's device list
+  if (!docked.value) store.showPlayersMenu = false;
 }
 
 function activatePlayer(playerId: string) {
