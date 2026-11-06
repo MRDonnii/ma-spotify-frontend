@@ -1,12 +1,8 @@
 <template>
-  <div class="ed-discover">
-    <Toolbar
-      :is-discover-page="true"
-      :icon="Compass"
-      color="background"
-      :title="$t('discover')"
-    >
-      <template #append>
+  <div class="ed-discover sp-home">
+    <!-- Spotify layout: greeting, shortcuts and playlists head the page -->
+    <SpotifyHomeHeader>
+      <template #actions>
         <Button
           variant="ghost"
           size="icon"
@@ -22,7 +18,7 @@
           <SquarePen class="size-5" />
         </Button>
       </template>
-    </Toolbar>
+    </SpotifyHomeHeader>
 
     <!-- Provider error warning banner: message on the left, actions pinned
          right so the bar never reads as empty on wide screens. -->
@@ -111,18 +107,17 @@
 
 <script setup lang="ts">
 import HomeWidgetRows from "@/components/HomeWidgetRows.vue";
-import Toolbar from "@/components/Toolbar.vue";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { useOnboarding } from "@/composables/useOnboarding";
 import { api } from "@/plugins/api";
 import { Scope } from "@/plugins/api/interfaces";
 import { authManager } from "@/plugins/auth";
+import SpotifyHomeHeader from "@/spotify/SpotifyHomeHeader.vue";
 import {
   ArrowRight,
   Check,
   CircleAlert,
-  Compass,
   SquarePen,
   TriangleAlert,
   X,
