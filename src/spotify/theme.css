@@ -298,3 +298,117 @@ body,
   font-weight: 800 !important;
   letter-spacing: -0.03em !important;
 }
+
+/* player bar: compact action buttons, inline volume slider */
+.sp-bar-left {
+  gap: 8px !important;
+}
+.sp-bar-right {
+  align-items: center;
+  gap: 4px;
+  margin-right: 0 !important;
+}
+.sp-bar-right .player-bar-volume-button {
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 999px !important;
+}
+.sp-bar-right .player-bar-volume-button .player-bar-action-label {
+  display: none !important;
+}
+.sp-bar-right .player-bar-volume-button svg {
+  width: 22px !important;
+  height: 22px !important;
+}
+.sp-bar-volume {
+  flex: 0 1 120px;
+  min-width: 70px;
+}
+.sp-bar-right .sp-active {
+  color: var(--sp-accent) !important;
+}
+@media (max-width: 1099px) {
+  .sp-bar-volume {
+    display: none !important;
+  }
+}
+
+/* the library card needs its room for the playlists, so its rows are tighter */
+.sp-card--library [data-sidebar="menu-button"] {
+  min-height: 2rem !important;
+  padding-top: 0.25rem !important;
+  padding-bottom: 0.25rem !important;
+}
+.sp-card--library [data-sidebar="menu-button"] > svg {
+  width: 1.4rem !important;
+  height: 1.4rem !important;
+}
+
+/* the sidebar itself is just the black frame the cards sit on */
+.main-layout--spotify .sp-sidebar {
+  --sidebar: var(--sp-base);
+}
+.main-layout--spotify .sp-sidebar [data-sidebar="footer"] {
+  margin-top: var(--sp-gap);
+  border-radius: var(--sp-radius);
+  background: var(--sp-surface);
+  padding: 4px 8px;
+}
+:root:not(.dark) .main-layout--spotify .sp-sidebar {
+  --sidebar: #e9e9e9;
+}
+.sp-bar-volume .volume-level-text {
+  display: none !important;
+}
+
+/* Spotify's play button: white disc, black glyph */
+#player-bar .play-btn-icon {
+  background: #fff !important;
+  color: #000 !important;
+  border-radius: 999px;
+}
+#player-bar .play-btn-icon:hover {
+  transform: scale(1.06);
+}
+
+/* "Now playing": Spotify keeps title and artist left-aligned under the art */
+.fullscreen-player-card .play-btn-icon {
+  background: #fff !important;
+  color: #000 !important;
+  border-radius: 999px;
+}
+@media (max-width: 768px) {
+  .fullscreen-player-card .main-media-details-track-info {
+    align-items: flex-start !important;
+    text-align: left !important;
+  }
+  .fullscreen-player-card .main-media-details-track-info .v-card-title,
+  .fullscreen-player-card .main-media-details-track-info .v-card-subtitle {
+    justify-content: flex-start !important;
+    text-align: left !important;
+  }
+  .fullscreen-player-card .main-media-details-track-info .v-card-title {
+    font-weight: 800 !important;
+  }
+}
+/* upstream dims idle controls; the play disc stays solid like Spotify's */
+.icon-container:has(.play-btn-icon) {
+  opacity: 1 !important;
+}
+.sp-bar-right .volume-level-text {
+  display: none !important;
+}
+
+/* footer card: profile and collapse toggle share one row */
+.sp-sidebar .trigger-container:not(.trigger-container--collapsed) {
+  flex-direction: row-reverse !important;
+  align-items: center;
+}
+.sp-sidebar .trigger-container:not(.trigger-container--collapsed) > div {
+  width: auto !important;
+}
+.sp-sidebar
+  .trigger-container:not(.trigger-container--collapsed)
+  .navuser-trigger {
+  flex: 1 1 auto;
+}
