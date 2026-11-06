@@ -9,7 +9,7 @@
       :data-compact="!getBreakpointValue('bp6')"
       data-tour="player_bar"
     >
-      <div class="mediacontrols-left">
+      <div class="mediacontrols-left sp-bar-left">
         <PlayerTrackDetails
           :show-quality-details-btn="getBreakpointValue('bp9') ? true : false"
           :show-only-artist="getBreakpointValue('bp7') ? false : true"
@@ -17,28 +17,22 @@
           :color-palette="coverImageColorPalette"
           :primary-color="isDark ? '#fff' : '#000'"
         />
+        <!-- Spotify layout: the heart sits beside the track, not the transport -->
+        <FavoriteMenuBtn class="player-control-button sp-bar-heart" />
       </div>
       <div class="mediacontrols-bottom-center">
         <div class="player-center-controls">
           <div class="player-center-transport">
-            <div class="player-center-side-action">
-              <FavoriteMenuBtn class="player-control-button" />
-            </div>
-
             <PlayerControls
               :style="playIconStyle"
               :visible-components="{
                 repeat: { isVisible: getBreakpointValue('bp3') },
                 shuffle: { isVisible: getBreakpointValue('bp3') },
-                play: { isVisible: true, buttonClass: 'size-12' },
+                play: { isVisible: true, buttonClass: 'size-10' },
                 previous: { isVisible: getBreakpointValue('bp3') },
                 next: { isVisible: getBreakpointValue('bp3') },
               }"
             />
-
-            <div class="player-center-side-action">
-              <QueueBtn :size="22" class="player-control-button" />
-            </div>
           </div>
 
           <!-- each of these shows only while it has something to say, so most
@@ -51,18 +45,17 @@
         <!-- progress bar -->
         <PlayerTimeline v-if="getBreakpointValue('bp6')" />
       </div>
-      <div class="mediacontrols-bottom-right">
-        <div>
-          <!-- player extended control buttons -->
-          <PlayerExtendedControls
-            :player="{
-              isVisible: true,
-            }"
-            :volume="{
-              isVisible: store.activePlayer != undefined,
-            }"
-          />
-        </div>
+      <div class="mediacontrols-bottom-right sp-bar-right">
+        <QueueBtn
+          :size="20"
+          class="player-control-button"
+          :class="{ 'sp-active': sidePanelTab === 'queue' }"
+        />
+        <SpotifySpeakerChip />
+        <PlayerBarVolumeControl
+          v-if="store.activePlayer"
+          :player="store.activePlayer"
+        />
       </div>
     </div>
   </template>
@@ -135,6 +128,8 @@ import { isDark } from "@/composables/useThemePreference";
 import { ImageColorPalette, paletteFromServer } from "@/helpers/utils";
 import { getBreakpointValue } from "@/plugins/breakpoint";
 import { store } from "@/plugins/store";
+import { sidePanelTab } from "@/spotify/panel";
+import SpotifySpeakerChip from "@/spotify/SpotifySpeakerChip.vue";
 import { computed, ref, watch } from "vue";
 import PlayerBarGroupControl from "./PlayerBarGroupControl.vue";
 import PlayerBarMobileVolumeSheet from "./PlayerBarMobileVolumeSheet.vue";
@@ -143,7 +138,7 @@ import PlaybackSpeedBtn from "./PlayerControlBtn/PlaybackSpeedBtn.vue";
 import QueueBtn from "./PlayerControlBtn/QueueBtn.vue";
 import SleepTimerBtn from "./PlayerControlBtn/SleepTimerBtn.vue";
 import PlayerControls from "./PlayerControls.vue";
-import PlayerExtendedControls from "./PlayerExtendedControls.vue";
+import PlayerBarVolumeControl from "./PlayerBarVolumeControl.vue";
 import PlayerTimeline from "./PlayerTimeline.vue";
 import PlayerTrackDetails from "./PlayerTrackDetails.vue";
 import PlayerVolume from "./PlayerVolume.vue";
