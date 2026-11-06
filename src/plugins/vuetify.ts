@@ -55,7 +55,7 @@ export default createVuetify(
             overlay: "#e7e7e7ff",
             panel: "#ffffff",
             default: "#ffffff",
-            primary: "#03a9f4",
+            primary: "#1db954", // Spotify layout accent
           },
         },
         dark: {
@@ -66,7 +66,7 @@ export default createVuetify(
             overlay: "#181818",
             panel: "#232323",
             default: "#000000",
-            primary: "#03a9f4",
+            primary: "#1db954", // Spotify layout accent
           },
         },
       },
