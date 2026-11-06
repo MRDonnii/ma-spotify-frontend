@@ -201,6 +201,15 @@ export const routes: RouteRecordRaw[] = [
           import(/* webpackChunkName: "discover" */ "@/views/HomeView.vue"),
       },
       {
+        // Spotify layout: the mobile "Your Library" tab
+        path: "/library",
+        name: "library",
+        component: () =>
+          import(
+            /* webpackChunkName: "library" */ "@/spotify/SpotifyLibraryView.vue"
+          ),
+      },
+      {
         path: "/statistics",
         name: "statistics",
         component: () =>
