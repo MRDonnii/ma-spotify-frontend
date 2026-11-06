@@ -58,24 +58,29 @@ afterEach(() => {
 });
 
 describe("BottomNavigation", () => {
-  it("puts search at the end, past the player", () => {
+  it("orders the tabs Home, Search, Library, then the player", () => {
     const wrapper = mountNavigation();
     const order = wrapper
       .findAll("button, player-bar-player-button-stub")
       .map((element) => element.attributes("aria-label") ?? "player");
 
-    expect(order).toEqual(["menu", "discover", "player", "search"]);
+    // Spotify layout: four labelled tabs, the library replacing the menu
+    expect(order).toEqual([
+      "spotify.home",
+      "search",
+      "spotify.your_library",
+      "player",
+    ]);
   });
 
-  it("names the icon-only ends without printing a label", () => {
+  it("prints a visible label on every tab", () => {
     const wrapper = mountNavigation();
-    // both keep an accessible name; only the middle items show text
-    expect(
-      itemNamed(wrapper, "menu").find(".mobile-navigation-label").exists(),
-    ).toBe(false);
-    expect(
-      itemNamed(wrapper, "search").find(".mobile-navigation-label").exists(),
-    ).toBe(false);
+    // Spotify layout: no icon-only ends any more, every tab shows its text
+    const labels = wrapper
+      .findAll("button")
+      .map((button) => button.find(".mobile-navigation-label").text());
+
+    expect(labels).toEqual(["spotify.home", "search", "library"]);
   });
 
   it("names the bar itself for landmark navigation", () => {
@@ -92,7 +97,8 @@ describe("BottomNavigation", () => {
       .filter((button) => button.attributes("data-active") === "true")
       .map((button) => button.attributes("aria-label"));
 
-    expect(active).toEqual(["discover"]);
+    // Spotify layout: the discover page is the Home tab
+    expect(active).toEqual(["spotify.home"]);
   });
 
   it("names the current page for assistive tech, not just by tint", () => {
@@ -102,14 +108,13 @@ describe("BottomNavigation", () => {
       .filter((button) => button.attributes("aria-current") === "page")
       .map((button) => button.attributes("aria-label"));
 
-    expect(current).toEqual(["discover"]);
+    expect(current).toEqual(["spotify.home"]);
   });
 
   it("opens the command center from search rather than a page", async () => {
     const wrapper = mountNavigation();
     const search = () => itemNamed(wrapper, "search");
-    // search carries no visible label, so the tint alone would leave its state
-    // invisible to a screen reader
+    // the tint alone would leave its state invisible to a screen reader
     expect(search().attributes("aria-expanded")).toBe("false");
 
     await search().trigger("click");
@@ -144,17 +149,21 @@ describe("BottomNavigation", () => {
     store.showPlayersMenu = true;
     const wrapper = mountNavigation();
 
-    await itemNamed(wrapper, "discover").trigger("click");
+    await itemNamed(wrapper, "spotify.home").trigger("click");
 
     expect(mockRouterPush).toHaveBeenCalledWith({ name: "discover" });
     expect(store.showPlayersMenu).toBe(false);
   });
 
-  it("opens the sidebar from the menu button", async () => {
+  it("opens the library from the library tab", async () => {
+    store.showPlayersMenu = true;
     const wrapper = mountNavigation();
 
-    await itemNamed(wrapper, "menu").trigger("click");
+    // Spotify layout: the library tab replaces the sidebar menu button
+    await itemNamed(wrapper, "spotify.your_library").trigger("click");
 
-    expect(mockEmit).toHaveBeenCalledWith("mobile-sidebar-open");
+    expect(mockRouterPush).toHaveBeenCalledWith({ name: "library" });
+    expect(store.showPlayersMenu).toBe(false);
+    expect(mockEmit).not.toHaveBeenCalled();
   });
 });

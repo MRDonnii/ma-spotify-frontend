@@ -124,14 +124,15 @@ describe("useThemePreference", () => {
     expect(mocks.changeTheme).toHaveBeenCalledWith("dark");
   });
 
-  it("follows the system appearance in auto mode", () => {
-    stubMatchMedia(createMediaQueryMock(true));
+  it("resolves auto mode to the dark theme, whatever the system says", () => {
+    // Spotify layout: auto means the dark Spotify look, not the OS scheme
+    stubMatchMedia(createMediaQueryMock(false));
     const { applyThemePreference } = useThemePreference();
 
     applyThemePreference();
 
     expect(mocks.changeTheme).toHaveBeenCalledWith("dark");
-    expect(mocks.colorMode.value).toBe("auto");
+    expect(mocks.colorMode.value).toBe("dark");
   });
 
   it("matches the status bar to the resolved theme background", () => {
@@ -144,16 +145,17 @@ describe("useThemePreference", () => {
     expect(meta.content).toBe("#f5f5f5");
   });
 
-  it("moves the status bar with the system scheme in auto mode", async () => {
-    const media = createMediaQueryMock(false);
+  it("keeps the dark status bar in auto mode when the system scheme changes", async () => {
+    const media = createMediaQueryMock(true);
     stubMatchMedia(media);
     const meta = createThemeColorMeta();
     const { applyThemePreference } = await freshComposable();
 
     applyThemePreference();
-    expect(meta.content).toBe("#f5f5f5");
+    expect(meta.content).toBe("#181818");
 
-    media.matches = true;
+    // Spotify layout: auto no longer follows the OS scheme
+    media.matches = false;
     media.dispatch();
 
     expect(meta.content).toBe("#181818");
@@ -166,29 +168,32 @@ describe("useThemePreference", () => {
     return meta;
   }
 
-  it("re-applies the Vuetify theme when the system scheme changes in auto mode", async () => {
-    const media = createMediaQueryMock(false);
+  it("does not switch the Vuetify theme when the system scheme changes in auto mode", async () => {
+    const media = createMediaQueryMock(true);
     stubMatchMedia(media);
     const { applyThemePreference } = await freshComposable();
 
     applyThemePreference();
-    expect(mocks.changeTheme).toHaveBeenLastCalledWith("light");
+    expect(mocks.changeTheme).toHaveBeenLastCalledWith("dark");
 
-    media.matches = true;
+    // Spotify layout: no system-scheme listener is attached in auto mode
+    media.matches = false;
     media.dispatch();
 
+    expect(media.addEventListener).not.toHaveBeenCalled();
     expect(mocks.changeTheme).toHaveBeenLastCalledWith("dark");
   });
 
-  it("exposes the resolved theme as isDark, also when the system scheme changes", async () => {
+  it("exposes the resolved theme as isDark, unmoved by the system scheme", async () => {
     const media = createMediaQueryMock(false);
     stubMatchMedia(media);
     vi.resetModules();
     const { isDark, useThemePreference: freshUseThemePreference } =
       await import("@/composables/useThemePreference");
 
+    // Spotify layout: auto resolves to dark even on a light system
     freshUseThemePreference().applyThemePreference();
-    expect(isDark.value).toBe(false);
+    expect(isDark.value).toBe(true);
 
     media.matches = true;
     media.dispatch();
@@ -196,7 +201,7 @@ describe("useThemePreference", () => {
     expect(isDark.value).toBe(true);
   });
 
-  it("stops following the system scheme once a fixed theme is chosen", async () => {
+  it("keeps a fixed theme once chosen after auto mode", async () => {
     const media = createMediaQueryMock(false);
     stubMatchMedia(media);
     const { applyThemePreference } = await freshComposable();
@@ -204,7 +209,7 @@ describe("useThemePreference", () => {
 
     mocks.store.currentUser.preferences.theme = "light";
     applyThemePreference();
-    expect(media.removeEventListener).toHaveBeenCalled();
+    expect(mocks.colorMode.value).toBe("light");
 
     media.matches = true;
     media.dispatch();

@@ -5,6 +5,7 @@ import {
   type MediaCollection,
   type MediaItemType,
 } from "@/plugins/api/interfaces";
+import { DEFAULT_ARTWORK_COLOR } from "@/spotify/artworkColor";
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ref } from "vue";
@@ -145,10 +146,24 @@ describe("DetailHero backdrop", () => {
     expect(backdropOf({}).classes()).not.toContain("blur-[6px]");
   });
 
-  it("keeps the heavy blur alone for art that only stands in", () => {
-    const backdrop = backdropOf({ softenBackdrop: true, blurBackdrop: true });
-    expect(backdrop.classes()).toContain("detail-hero__backdrop--blurred");
-    expect(backdrop.classes()).not.toContain("blur-[6px]");
+  it("tints the hero instead of blurring art that only stands in", () => {
+    // Spotify layout: no blurred backdrop, the header takes the artwork colour
+    const hero = mount(DetailHero, {
+      props: {
+        item: track(),
+        backdrop: "fanart.jpg",
+        softenBackdrop: true,
+        blurBackdrop: true,
+      },
+      global: { mocks: { $t: (key: string) => key } },
+    });
+    const header = hero.get("header");
+
+    expect(hero.find(".detail-hero__backdrop").exists()).toBe(false);
+    expect(header.classes()).toContain("sp-hero--tinted");
+    expect(header.attributes("style")).toContain(
+      `--sp-hero-color: ${DEFAULT_ARTWORK_COLOR}`,
+    );
   });
 });
 
