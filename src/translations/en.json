@@ -3549,5 +3549,23 @@
     "web_player_name": "{owner}'s {device} ({client})",
     "play_on_this_device": "Play on this device",
     "play_announcement_explanation_this_device": "Speak a message out loud on this device.",
-    "play_announcement_sent_this_device": "Announcement sent to this device"
+    "play_announcement_sent_this_device": "Announcement sent to this device",
+    "spotify": {
+        "greeting_morning": "Good morning",
+        "greeting_afternoon": "Good afternoon",
+        "greeting_evening": "Good evening",
+        "greeting_night": "Good night",
+        "home": "Home",
+        "your_library": "Your Library",
+        "your_playlists": "Your playlists",
+        "show_all": "Show all",
+        "playing_on": "Playing on",
+        "speakers": "Speakers",
+        "close_panel": "Close panel",
+        "more": "More",
+        "no_playlists": "No playlists yet",
+        "playlists_load_failed": "Could not load your playlists",
+        "recents_load_failed": "Could not load your recently played items",
+        "sidebar_pinned": "Pinned"
+    }
 }
