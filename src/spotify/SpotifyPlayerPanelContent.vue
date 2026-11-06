@@ -25,7 +25,7 @@ const docked = computed(() => sidePanelTab.value === "players");
 <style>
 /* the right panel has its own title and close button; only the options menu
    of the popout's header stays, beside them */
-.sp-docked-players > [data-panel-drag-region] {
+.sp-docked-players > [data-panel-drag-region]:not(.panel-drag-handle) {
   position: absolute;
   top: 12px;
   right: 48px;
@@ -34,7 +34,7 @@ const docked = computed(() => sidePanelTab.value === "players");
   border: 0 !important;
 }
 .sp-docked-players > [data-panel-drag-region] h2,
-.sp-docked-players > [data-panel-drag-handle] {
-  display: none;
+.sp-docked-players > .panel-drag-handle {
+  display: none !important;
 }
 </style>

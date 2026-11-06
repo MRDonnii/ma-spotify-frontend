@@ -42,7 +42,7 @@
           </div>
         </div>
         <!-- progress bar -->
-        <PlayerTimeline v-if="getBreakpointValue('bp6')" />
+        <PlayerTimeline v-if="getBreakpointValue('bp6')" show-labels />
       </div>
       <div class="mediacontrols-bottom-right sp-bar-right">
         <QueueBtn
@@ -51,9 +51,13 @@
           :class="{ 'sp-active': sidePanelTab === 'queue' }"
         />
         <SpotifySpeakerChip />
-        <PlayerBarVolumeControl
+        <PlayerVolume
           v-if="store.activePlayer"
+          class="sp-bar-volume"
           :player="store.activePlayer"
+          width="100%"
+          :prefer-group-volume="true"
+          :enable-popout="true"
         />
       </div>
     </div>
@@ -145,7 +149,6 @@ import PlaybackSpeedBtn from "./PlayerControlBtn/PlaybackSpeedBtn.vue";
 import QueueBtn from "./PlayerControlBtn/QueueBtn.vue";
 import SleepTimerBtn from "./PlayerControlBtn/SleepTimerBtn.vue";
 import PlayerControls from "./PlayerControls.vue";
-import PlayerBarVolumeControl from "./PlayerBarVolumeControl.vue";
 import PlayerTimeline from "./PlayerTimeline.vue";
 import PlayerTrackDetails from "./PlayerTrackDetails.vue";
 import PlayerVolume from "./PlayerVolume.vue";

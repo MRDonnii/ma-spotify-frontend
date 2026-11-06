@@ -10,6 +10,7 @@ import "@/polyfills";
 import "@/styles/global.css";
 import "@/styles/style.css";
 import "@/spotify/theme.css";
+import "@/spotify/vuetifyTheme";
 
 // Components
 import App from "./App.vue";
