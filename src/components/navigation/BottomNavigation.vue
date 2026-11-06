@@ -6,39 +6,24 @@
     :data-picker-open="store.showPlayersMenu"
     :aria-label="$t('main_navigation')"
   >
+    <!-- Spotify layout: four labelled tabs, the library replacing the menu -->
     <Button
       variant="ghost"
-      class="player-control-button mobile-navigation-item mobile-navigation-item--bare px-1"
-      :aria-label="$t('menu')"
-      data-tour="menu"
-      @click="handleMenuClick"
+      class="player-control-button mobile-navigation-item min-w-0 flex-1 px-1"
+      :data-active="isActive('discover') && !commandCenterOpen"
+      :aria-current="isActive('discover') ? 'page' : undefined"
+      :aria-label="$t('spotify.home')"
+      @click="handleDiscoverClick"
     >
       <span class="mobile-navigation-icon">
-        <Menu :stroke-width="1.6" class="size-8" />
+        <House class="size-7" :stroke-width="1.6" />
       </span>
+      <span class="mobile-navigation-label">{{ $t("spotify.home") }}</span>
     </Button>
 
     <Button
       variant="ghost"
       class="player-control-button mobile-navigation-item min-w-0 flex-1 px-1"
-      :data-active="isActive('discover')"
-      :aria-current="isActive('discover') ? 'page' : undefined"
-      :aria-label="$t('discover')"
-      @click="handleDiscoverClick"
-    >
-      <span class="mobile-navigation-icon">
-        <Compass class="size-7" :stroke-width="1.6" />
-      </span>
-      <span class="mobile-navigation-label">
-        {{ $t("discover") }}
-      </span>
-    </Button>
-
-    <PlayerBarPlayerButton navigation />
-
-    <Button
-      variant="ghost"
-      class="player-control-button mobile-navigation-item mobile-navigation-item--bare px-1"
       :data-active="commandCenterOpen"
       :aria-expanded="commandCenterOpen"
       :aria-label="$t('search')"
@@ -46,14 +31,27 @@
       @click="handleSearchClick"
     >
       <span class="mobile-navigation-icon">
-        <Search
-          class="size-8"
-          :stroke-width="
-            commandCenterOpen && !store.showPlayersMenu ? 2.2 : 1.6
-          "
-        />
+        <Search class="size-7" :stroke-width="1.6" />
       </span>
+      <span class="mobile-navigation-label">{{ $t("search") }}</span>
     </Button>
+
+    <Button
+      variant="ghost"
+      class="player-control-button mobile-navigation-item min-w-0 flex-1 px-1"
+      :data-active="isActive('library') && !commandCenterOpen"
+      :aria-current="isActive('library') ? 'page' : undefined"
+      :aria-label="$t('spotify.your_library')"
+      data-tour="menu"
+      @click="handleLibraryClick"
+    >
+      <span class="mobile-navigation-icon">
+        <LibraryBig class="size-7" :stroke-width="1.6" />
+      </span>
+      <span class="mobile-navigation-label">{{ $t("library") }}</span>
+    </Button>
+
+    <PlayerBarPlayerButton navigation />
   </nav>
 </template>
 
@@ -61,9 +59,8 @@
 import { Button } from "@/components/ui/button";
 import { useCommandCenter } from "@/composables/useCommandCenter";
 import PlayerBarPlayerButton from "@/layouts/default/PlayerOSD/PlayerBarPlayerButton.vue";
-import { eventbus } from "@/plugins/eventbus";
 import { store } from "@/plugins/store";
-import { Compass, Menu, Search } from "@lucide/vue";
+import { House, LibraryBig, Search } from "@lucide/vue";
 import { useRoute, useRouter } from "vue-router";
 
 const router = useRouter();
@@ -73,9 +70,9 @@ const { isOpen: commandCenterOpen, toggle: toggleCommandCenter } =
 
 const isActive = (name: string) => route.name === name;
 
-const handleMenuClick = () => {
+const handleLibraryClick = () => {
   closePlayersMenu();
-  eventbus.emit("mobile-sidebar-open");
+  router.push({ name: "library" });
 };
 
 const handleDiscoverClick = () => {
