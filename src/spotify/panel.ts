@@ -11,11 +11,12 @@ export type SidePanelTab = "queue" | "players";
 const { width } = useWindowSize();
 
 /** State of the docked right-hand panel (queue / speakers), Spotify style. */
-export const sidePanel = reactive({ queueOpen: false });
+export const sidePanel = reactive({ queueOpen: false, hosts: 0 });
 
 /** True when the queue and speakers open in the docked right panel. */
 export const dockedPanelAvailable = computed(
   () =>
+    sidePanel.hosts > 0 &&
     !store.mobileLayout &&
     !store.frameless &&
     !store.showFullscreenPlayer &&
