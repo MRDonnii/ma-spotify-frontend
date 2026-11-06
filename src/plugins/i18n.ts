@@ -1,3 +1,4 @@
+import { applySpotifyMessages } from "@/spotify/messages";
 import { createI18n, type PluralizationRule } from "vue-i18n";
 
 export interface LocaleOption {
@@ -136,6 +137,8 @@ const i18n = createI18n({
     sr_Latn: oneFewOtherRule("sr"),
   },
 });
+
+applySpotifyMessages(i18n.global);
 
 // @ts-ignore
 const $t = i18n.global.t;
