@@ -1,0 +1,300 @@
+/*
+ * Spotify-style skin for the Music Assistant frontend.
+ *
+ * Everything visual that the Spotify layout changes globally lives here, so the
+ * upstream stylesheets stay untouched and rebases stay simple. Component
+ * specific styling lives in the components under src/spotify/.
+ */
+
+:root {
+  --sp-accent: #1db954;
+  --sp-accent-hover: #1ed760;
+  --sp-base: #000000;
+  --sp-surface: #121212;
+  --sp-elevated: #1f1f1f;
+  --sp-highlight: #2a2a2a;
+  --sp-text-sub: #b3b3b3;
+  --sp-gap: 8px;
+  --sp-radius: 8px;
+  --sp-right-panel-width: 340px;
+  --sp-font:
+    "Figtree", "Roboto", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --primary: var(--sp-accent);
+  --ring: var(--sp-accent);
+  --sidebar-primary: var(--sp-accent);
+  --sidebar-ring: var(--sp-accent);
+}
+
+.dark {
+  --background: var(--sp-surface);
+  --card: #181818;
+  --popover: #282828;
+  --primary: var(--sp-accent);
+  --primary-foreground: #000000;
+  --secondary: var(--sp-highlight);
+  --muted: var(--sp-highlight);
+  --muted-foreground: var(--sp-text-sub);
+  --accent: var(--sp-highlight);
+  --border: #2e2e2e;
+  --input: #3e3e3e;
+  --sidebar: var(--sp-surface);
+  --sidebar-accent: rgba(255, 255, 255, 0.1);
+  --sidebar-border: rgba(255, 255, 255, 0.08);
+}
+
+/* Vuetify reads its own rgb triplets; the theme class carries them */
+.v-theme--dark {
+  --v-theme-background: 18, 18, 18;
+  --v-theme-surface: 18, 18, 18;
+  --v-theme-panel: 24, 24, 24;
+  --v-theme-overlay: 18, 18, 18;
+  --v-theme-default: 0, 0, 0;
+  --v-theme-primary: 29, 185, 84;
+  --v-theme-on-primary: 0, 0, 0;
+}
+.v-theme--light {
+  --v-theme-primary: 29, 185, 84;
+}
+
+html,
+body,
+.v-application,
+.v-application .text-body-1,
+.v-application .text-body-2,
+.v-application .text-h5,
+.v-application .text-h6,
+.v-application .text-subtitle-1,
+.v-application .text-subtitle-2 {
+  font-family: var(--sp-font) !important;
+}
+
+/* ------------------------------------------------------------------------
+ * Desktop frame: black backdrop, rounded panels with a small gap between
+ * sidebar, page and right panel, player bar flush at the bottom.
+ * --------------------------------------------------------------------- */
+
+.dark .main-layout--spotify,
+.dark .main-layout--spotify ~ .v-footer,
+.dark body:has(.main-layout--spotify) {
+  background: var(--sp-base) !important;
+}
+
+.main-layout--spotify [data-slot="sidebar-wrapper"] {
+  --sidebar-width: 19rem !important;
+  --sidebar-width-icon: 4.5rem !important;
+  gap: var(--sp-gap);
+  padding: var(--sp-gap) var(--sp-gap) 0 0;
+  background: var(--sp-base);
+}
+.light .main-layout--spotify [data-slot="sidebar-wrapper"],
+:root:not(.dark) .main-layout--spotify [data-slot="sidebar-wrapper"] {
+  background: #e9e9e9;
+}
+
+/* the fixed sidebar ends above the player bar instead of running under it */
+.main-layout--spotify .sp-sidebar {
+  top: calc(var(--device-inset-top) + var(--sp-gap)) !important;
+  bottom: calc(var(--v-layout-bottom, 0px) + var(--device-inset-bottom));
+  height: auto !important;
+  padding-left: var(--sp-gap);
+}
+.main-layout--spotify .sp-sidebar > [data-sidebar="sidebar"] {
+  background: transparent;
+}
+.main-layout--spotify [data-slot="sidebar-inset"] {
+  border-radius: var(--sp-radius);
+  overflow: hidden;
+  --background: var(--sp-surface);
+}
+:root:not(.dark) .main-layout--spotify [data-slot="sidebar-inset"] {
+  --background: #ffffff;
+}
+
+/* ------------------------------------------------------------------------
+ * Sidebar cards
+ * --------------------------------------------------------------------- */
+
+.sp-sidebar__content {
+  gap: var(--sp-gap) !important;
+  overflow: hidden !important;
+}
+.sp-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--sp-radius);
+  background: var(--sp-surface);
+  padding: 8px 0;
+}
+:root:not(.dark) .sp-card {
+  background: #ffffff;
+}
+.sp-card--library {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.sp-card__label {
+  padding: 12px 20px 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.sp-sidebar [data-sidebar="group-label"] {
+  font-size: 0.72rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase;
+  padding-left: 1.25rem !important;
+}
+.sp-sidebar [data-sidebar="menu-button"] {
+  font-size: 0.95rem !important;
+  font-weight: 700 !important;
+  color: var(--muted-foreground);
+  transition: color 0.15s ease;
+}
+.sp-sidebar [data-sidebar="menu-button"]:hover,
+.sp-sidebar [data-sidebar="menu-button"][data-active="true"] {
+  color: var(--foreground);
+}
+.sp-sidebar [data-sidebar="menu-button"][data-active="true"] {
+  background: var(--sp-highlight);
+}
+.sp-sidebar [data-sidebar="menu-button"][data-active="true"] > svg {
+  color: var(--sp-accent);
+}
+
+/* plugins + system as a compact icon row at the foot of the library card */
+.sp-nav-iconrow {
+  flex: 0 0 auto;
+  border-top: 1px solid var(--sidebar-border);
+  padding-top: 6px !important;
+}
+.sp-nav-iconrow [data-sidebar="menu"] {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px;
+}
+.sp-nav-iconrow [data-sidebar="menu-item"] {
+  margin: 0 !important;
+}
+.sp-nav-iconrow [data-sidebar="menu-button"] {
+  width: 2.5rem !important;
+  justify-content: center;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.sp-nav-iconrow [data-sidebar="menu-button"] > svg {
+  width: 1.35rem !important;
+  height: 1.35rem !important;
+  margin: 0 !important;
+}
+.sp-nav-iconrow [data-sidebar="menu-button"] > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+/* ------------------------------------------------------------------------
+ * Desktop player bar
+ * --------------------------------------------------------------------- */
+
+.dark .v-footer.mediacontrols-player-default {
+  background: var(--sp-base) !important;
+}
+.main-layout--spotify ~ .v-footer .mediacontrols-bg {
+  display: none;
+}
+
+/* ------------------------------------------------------------------------
+ * Pages: page headers, cards and buttons
+ * --------------------------------------------------------------------- */
+
+/* play buttons everywhere become the round accent button */
+.sp-play-btn,
+.detail-hero-play-button {
+  background: var(--sp-accent) !important;
+  color: #000 !important;
+  border-radius: 999px !important;
+}
+.sp-play-btn:hover,
+.detail-hero-play-button:hover {
+  background: var(--sp-accent-hover) !important;
+  transform: scale(1.04);
+}
+
+/* Discover shelves: Spotify card look (flat until hovered) */
+.sp-home .ed-shelf__title,
+.sp-home .ed-hero-row__title,
+.sp-home .ed-players__label {
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+/* ------------------------------------------------------------------------
+ * Mobile: bottom tabs over a dark fade, mini player as a coloured card
+ * --------------------------------------------------------------------- */
+
+.dark .mobile-bottom-navigation {
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.98) 55%,
+    rgba(0, 0, 0, 0.7) 85%,
+    transparent
+  ) !important;
+}
+
+/* pill chips (panel tabs, speaker chip) */
+.sp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--sp-highlight);
+  color: var(--foreground);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 0.15s ease;
+}
+.sp-chip:hover {
+  background: #333;
+}
+.sp-chip.active {
+  background: var(--foreground);
+  color: var(--background);
+}
+:root:not(.dark) .sp-chip {
+  background: #e3e3e3;
+}
+
+/* ------------------------------------------------------------------------
+ * Detail pages: tinted hero, heavy titles
+ * --------------------------------------------------------------------- */
+
+.detail-hero.sp-hero--tinted {
+  background: linear-gradient(
+    180deg,
+    var(--sp-hero-color) 0%,
+    color-mix(in srgb, var(--sp-hero-color) 55%, var(--background)) 100%
+  );
+  transition: background 0.4s ease;
+}
+.detail-hero.sp-hero--tinted .detail-hero__scrim {
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0) 40%,
+    rgba(0, 0, 0, 0.35) 100%
+  );
+}
+.detail-hero h1 {
+  font-weight: 800 !important;
+  letter-spacing: -0.03em !important;
+}
