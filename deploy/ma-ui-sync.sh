@@ -18,6 +18,9 @@ PATH="$HOME/.local/bin:$PATH"
 log() { echo "$(date '+%F %T') $*" | tee -a "$UI_DIR/sync.log"; }
 status() { echo "$(date '+%F %T') $*" > "$UI_DIR/STATUS.txt"; }
 
+# a PAUSE file in UI_DIR holds the current active/ (e.g. the stock UI while debugging)
+[[ -f "$UI_DIR/PAUSE" ]] && exit 0
+
 server_version=$(curl -fsS -m 15 "$MA_URL/info" | jq -r .server_version)
 frontend_version=${FRONTEND_VERSION:-}
 [[ -n "$frontend_version" ]] || frontend_version=$(curl -fsS -m 30 \
