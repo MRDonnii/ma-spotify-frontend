@@ -25,7 +25,9 @@ server_version=$(curl -fsS -m 15 "$MA_URL/info" | jq -r .server_version)
 frontend_version=${FRONTEND_VERSION:-}
 [[ -n "$frontend_version" ]] || frontend_version=$(curl -fsS -m 30 \
   "https://raw.githubusercontent.com/music-assistant/server/$server_version/pyproject.toml" |
-  grep -oP 'music-assistant-frontend==\K[0-9.]+')
+  grep -oP 'music-assistant-frontend(==| @ \S*/download/)\K[0-9.]+' | head -1) || true
+# dev-udgaver af serveren angiver frontenden som wheel-URL fra GitHub i stedet for ==version
+[[ -n "$frontend_version" ]] || { log "kunne ikke finde frontend-version for server $server_version"; exit 1; }
 current=$(cat "$UI_DIR/active/VERSION.txt" 2>/dev/null || true)
 
 # VERSION.txt: "<kind> <frontend-version> <sha>"
@@ -50,8 +52,10 @@ deploy_stock() {
     local tmp url
     tmp=$(mktemp -d)
     url=$(curl -fsS "https://pypi.org/pypi/music-assistant-frontend/$frontend_version/json" |
-      jq -r '[.urls[] | select(.filename | endswith(".whl"))][0].url')
-    curl -fsS -o "$tmp/f.whl" "$url"
+      jq -r '[.urls[] | select(.filename | endswith(".whl"))][0].url' 2>/dev/null) || true
+    [[ -n "$url" && "$url" != null ]] ||
+      url="https://github.com/music-assistant/frontend/releases/download/$frontend_version/music_assistant_frontend-$frontend_version-py3-none-any.whl"
+    curl -fsSL -o "$tmp/f.whl" "$url"
     python3 -m zipfile -e "$tmp/f.whl" "$tmp/x"
     mkdir -p "$dir"
     cp -r "$tmp/x/music_assistant_frontend/." "$dir/"
