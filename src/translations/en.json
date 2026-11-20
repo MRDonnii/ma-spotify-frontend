@@ -3609,6 +3609,8 @@
         "no_playlists": "No playlists yet",
         "playlists_load_failed": "Could not load your playlists",
         "recents_load_failed": "Could not load your recently played items",
-        "sidebar_pinned": "Pinned"
+        "sidebar_pinned": "Pinned",
+        "account": "Account",
+        "full_menu": "Full menu"
     }
 }
