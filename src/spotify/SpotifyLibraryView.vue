@@ -12,6 +12,7 @@
       >
         <component :is="item.icon" class="size-6" />
       </router-link>
+      <SpotifyProfileButton />
     </header>
     <nav class="sp-library__chips ma-scroll" :aria-label="$t('library')">
       <router-link
@@ -33,6 +34,7 @@
 import { getMenuItems } from "@/components/navigation/utils/getMenuItems";
 import { computed } from "vue";
 import SpotifyPlaylistList from "./SpotifyPlaylistList.vue";
+import SpotifyProfileButton from "./SpotifyProfileButton.vue";
 
 // home and search have their own tabs; settings sits as an icon in the header
 const TAB_ITEMS = new Set(["discover", "search"]);
