@@ -794,6 +794,8 @@
         "no_playlists": "Ingen playlister endnu",
         "playlists_load_failed": "Kunne ikke hente dine playlister",
         "recents_load_failed": "Kunne ikke hente dine senest afspillede",
-        "sidebar_pinned": "Fastgjort"
+        "sidebar_pinned": "Fastgjort",
+        "account": "Konto",
+        "full_menu": "Hele menuen"
     }
 }
