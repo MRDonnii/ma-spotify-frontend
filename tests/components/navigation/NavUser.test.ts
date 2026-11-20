@@ -1,4 +1,5 @@
 import NavUser from "@/components/navigation/NavUser.vue";
+import { store } from "@/plugins/store";
 import { enableAutoUnmount, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -47,7 +48,11 @@ vi.mock("@/components/ui/sidebar", () => ({
   SidebarMenu: slotHost,
   SidebarMenuItem: slotHost,
   SidebarMenuButton: buttonHost,
-  useSidebar: () => ({ isMobile: { value: true }, setOpenMobile }),
+  useSidebar: () => ({
+    isMobile: { value: true },
+    openMobile: { value: false },
+    setOpenMobile,
+  }),
 }));
 
 vi.mock("@/components/ui/dropdown-menu", () => ({
@@ -77,6 +82,7 @@ beforeEach(() => {
   setOpenMobile.mockReset();
   startTour.mockReset();
   tourState.active.value = false;
+  store.navMenuEditMode = false;
 });
 
 /** What the menu does with focus as it closes. */
@@ -126,6 +132,32 @@ describe("NavUser", () => {
     const wrapper = mountMenu();
 
     expect(closeMenu(wrapper)).toBe(false);
+  });
+
+  it("Spotify layout: opens the settings, out from under the sidebar sheet", async () => {
+    const wrapper = mountMenu();
+
+    await wrapper.find("[data-testid=nav-user-settings]").trigger("click");
+
+    expect(setOpenMobile).toHaveBeenCalledWith(false);
+    expect(routerPush).toHaveBeenCalledWith({ name: "settings" });
+  });
+
+  it("logs out from the menu", async () => {
+    const wrapper = mountMenu();
+
+    await wrapper.find("[data-testid=nav-user-logout]").trigger("click");
+
+    expect(logout).toHaveBeenCalledTimes(1);
+  });
+
+  it("Spotify layout: brings the sheet up to edit the menu from outside it", async () => {
+    const wrapper = mountMenu();
+
+    await wrapper.find("[data-testid=nav-user-edit-menu]").trigger("click");
+
+    // opened from the avatar button, the sheet holding the menu is closed
+    expect(setOpenMobile).toHaveBeenCalledWith(true);
   });
 
   it("is the tour's stop for the profile", () => {
