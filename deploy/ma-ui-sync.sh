@@ -2,9 +2,13 @@
 # Keeps the Spotify-style frontend in step with the running Music Assistant
 # server. Run periodically (systemd timer). When the server's pinned
 # music-assistant-frontend version changes, the spotify-ui branch is rebased
-# onto that upstream tag and rebuilt. If the rebase or build fails, the stock
-# frontend of that version is deployed instead, so the UI never runs out of
-# step with the server.
+# onto that upstream tag and rebuilt. After a good rebase + build the new base
+# is committed and the branch is pushed back to origin (old tip kept as
+# spotify-ui-pre-<version>), so the next rebase only covers one small upstream
+# step. If the rebase or build fails, the stock frontend of that version is
+# deployed instead, so the UI never runs out of step with the server; the
+# conflicting files are written to sync.log and STATUS.txt, and the same failure
+# is not retried until the branch on origin changes (or FORCE=1).
 #
 # Config (not in git): ~/.config/ma-spotify/deploy.env
 #   MA_URL=http://<server>:8095        # MA server base URL
@@ -32,6 +36,13 @@ current=$(cat "$UI_DIR/active/VERSION.txt" 2>/dev/null || true)
 
 # VERSION.txt: "<kind> <frontend-version> <sha>"
 if [[ "$current" == "spotify-ui $frontend_version "* && "${FORCE:-0}" != 1 ]]; then
+  exit 0
+fi
+# a failed rebase is only retried when the branch on origin has changed
+failed_file="$UI_DIR/last-failed"
+origin_sha=$(git -C "$REPO_DIR" ls-remote origin refs/heads/spotify-ui | cut -f1) || true
+if [[ "$current" == "stock $frontend_version "* && "${FORCE:-0}" != 1 && -n "$origin_sha" &&
+  "$(cat "$failed_file" 2>/dev/null)" == "$frontend_version $origin_sha" ]]; then
   exit 0
 fi
 log "server $server_version wants frontend $frontend_version (active: ${current:-none})"
@@ -62,7 +73,9 @@ deploy_stock() {
     rm -rf "$tmp"
   fi
   deploy "$dir" "stock $frontend_version -"
-  status "FALLBACK stock $frontend_version (server $server_version): spotify-ui needs a manual rebase, see sync.log"
+  local conflicts
+  conflicts=$(cat "$work/conflicts" 2>/dev/null || true)
+  status "FALLBACK stock $frontend_version (server $server_version): spotify-ui needs a manual rebase${conflicts:+ (conflicts: $conflicts)}, see sync.log"
 }
 
 work=$(mktemp -d)
@@ -73,15 +86,40 @@ build_spotify() {
   git -C "$REPO_DIR" fetch -q origin spotify-ui
   git -C "$REPO_DIR" worktree add -q --detach "$work/src" origin/spotify-ui || return 1
   cd "$work/src" || return 1
-  local base
+  local base old_tip rebased=0
   base=$(cat UPSTREAM_BASE)
+  old_tip=$(git rev-parse HEAD)
   if [[ "$base" != "$frontend_version" ]]; then
-    git -c user.name=ma-ui-sync -c user.email=ma-ui-sync@localhost \
-      rebase -q --onto "$frontend_version" "$base" || { git rebase --abort; return 1; }
+    log "rebasing spotify-ui ($(git rev-list --count "$base..HEAD") commits) from $base onto $frontend_version"
+    if ! git -c user.name=ma-ui-sync -c user.email=ma-ui-sync@localhost \
+      rebase -q --onto "$frontend_version" "$base" >>"$UI_DIR/sync.log" 2>&1; then
+      local stopped conflicts
+      stopped=$(git log -1 --format='%h %s' REBASE_HEAD 2>/dev/null || echo '?')
+      conflicts=$(git diff --name-only --diff-filter=U | paste -sd' ')
+      log "REBASE CONFLICT $base -> $frontend_version at commit: $stopped"
+      log "  conflicting files: ${conflicts:-none listed}"
+      echo "${conflicts:-?}" > "$work/conflicts"
+      git rebase --abort
+      return 1
+    fi
     echo "$frontend_version" > UPSTREAM_BASE
+    git add UPSTREAM_BASE
+    git -c user.name=ma-ui-sync -c user.email=ma-ui-sync@localhost \
+      commit -q -m "Base on upstream $frontend_version" || return 1
+    rebased=1
   fi
-  corepack pnpm install -q --frozen-lockfile >>"$UI_DIR/sync.log" 2>&1 || return 1
-  corepack pnpm build >>"$UI_DIR/sync.log" 2>&1 || return 1
+  corepack pnpm install -q --frozen-lockfile >>"$UI_DIR/sync.log" 2>&1 || { log "pnpm install failed"; return 1; }
+  corepack pnpm build >>"$UI_DIR/sync.log" 2>&1 || { log "build (vue-tsc + vite) failed"; return 1; }
+  if ((rebased)); then
+    # keep the old tip, then move the branch so the next rebase starts from here
+    git push -q origin "$old_tip:refs/heads/spotify-ui-pre-$frontend_version" 2>>"$UI_DIR/sync.log" ||
+      log "note: backup ref spotify-ui-pre-$frontend_version not pushed (exists already?)"
+    if git push -q --force-with-lease="spotify-ui:$old_tip" origin HEAD:spotify-ui >>"$UI_DIR/sync.log" 2>&1; then
+      log "pushed rebased spotify-ui $(git rev-parse --short HEAD) (base $frontend_version) to origin"
+    else
+      log "WARNING: could not push rebased spotify-ui to origin; deploying the build anyway"
+    fi
+  fi
   local sha out
   sha=$(git rev-parse --short HEAD)
   out="$UI_DIR/builds/$frontend_version-$sha"
@@ -90,7 +128,11 @@ build_spotify() {
   deploy "$out" "spotify-ui $frontend_version $sha"
 }
 
-if ! (build_spotify); then
+if (build_spotify); then
+  rm -f "$failed_file"
+else
   log "spotify-ui rebase/build onto $frontend_version failed, falling back to stock"
   deploy_stock
+  # remember what failed, so the timer does not redo it every 10 minutes
+  [[ -z "$origin_sha" ]] || echo "$frontend_version $origin_sha" > "$failed_file"
 fi
