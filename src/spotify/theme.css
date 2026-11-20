@@ -92,10 +92,14 @@ body,
   background: #e9e9e9;
 }
 
-/* the fixed sidebar ends above the player bar instead of running under it */
+/* the fixed sidebar ends above the player bar instead of running under it
+   (and hiding the profile row in its footer); tailwind's inset-y-0 would win
+   without the !important */
 .main-layout--spotify .sp-sidebar {
   top: calc(var(--device-inset-top) + var(--sp-gap)) !important;
-  bottom: calc(var(--v-layout-bottom, 0px) + var(--device-inset-bottom));
+  bottom: calc(
+    var(--v-layout-bottom, 0px) + var(--device-inset-bottom)
+  ) !important;
   height: auto !important;
   padding-left: var(--sp-gap);
 }
