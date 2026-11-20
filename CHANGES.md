@@ -24,12 +24,14 @@ the second table.
 | `useLibraryPlaylists.ts` | Shared, event-refreshed library playlists. |
 | `artworkColor.ts` (+test) | Dominant artwork colour, sampled on a 24 px canvas and cached. |
 | `greeting.ts` (+test) | Time-of-day greeting key. |
+| `SpotifyProfileButton.vue` | Round account button at the top right of Home and Library: the user menu (Profile, Settings, Statistics, Edit menu, Tour, Log out; on mobile also the full upstream menu sheet). |
 
 ## Changed upstream files
 
 | File | Change |
 |---|---|
 | `src/main.ts` | Imports `spotify/theme.css`. |
+| `src/components/navigation/NavUser.vue` | Menu entries moved to the new `NavUserMenuItems.vue` (+ `useNavUserIdentity.ts`) so the avatar button shares them; the menu gains a Settings entry. |
 | `vite.config.ts` | Adds the Figtree web font. |
 | `src/layouts/default/View.vue` | `main-layout--spotify` class and `<SpotifyRightPanel>`. |
 | `src/layouts/default/PlayerSelect.vue` | Panel body is a reusable template. On wide screens it teleports into the right panel instead of the popover, and stays open after a speaker is picked. |

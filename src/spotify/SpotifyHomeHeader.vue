@@ -9,6 +9,7 @@
       <div class="sp-home-head__actions">
         <SpotifySpeakerChip v-if="store.mobileLayout" />
         <slot name="actions"></slot>
+        <SpotifyProfileButton />
       </div>
     </div>
     <div v-if="shortcuts.length" class="sp-home-head__grid">
@@ -57,6 +58,7 @@ import { toast } from "vue-sonner";
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { useArtworkColor } from "./artworkColor";
 import { greetingKey } from "./greeting";
+import SpotifyProfileButton from "./SpotifyProfileButton.vue";
 import SpotifyShortcutTile from "./SpotifyShortcutTile.vue";
 import SpotifySpeakerChip from "./SpotifySpeakerChip.vue";
 import { useLibraryPlaylists } from "./useLibraryPlaylists";
