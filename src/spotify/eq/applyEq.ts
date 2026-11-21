@@ -14,8 +14,11 @@ import {
   eqFilter,
   eqStatus,
   irName,
+  isUserFirName,
   mergeDsp,
   OWN_IR_RE,
+  userFirFilter,
+  type UserFir,
   type EqStatus,
   type FirRef,
 } from "./maDsp";
@@ -35,7 +38,7 @@ async function eachLimited<T>(items: T[], task: (item: T) => Promise<void>) {
 
 /** A fingerprint of what the impulse response plays (not of names or effects). */
 export function firHash(model: EqModel): string {
-  const { effects: _fx, ...sound } = model;
+  const { effects: _fx, fir: _userFir, ...sound } = model;
   return shortHash(
     JSON.stringify({
       ...sound,
@@ -46,6 +49,12 @@ export function firHash(model: EqModel): string {
 
 export const ownIrIds = (irs: DSPIRMetadata[]) =>
   new Set(irs.filter((ir) => OWN_IR_RE.test(ir.name)).map((ir) => ir.ir_id));
+export const userFirIds = (irs: DSPIRMetadata[]) =>
+  new Set(irs.filter((ir) => isUserFirName(ir.name)).map((ir) => ir.ir_id));
+const userFirOf = (model: EqModel, irs: DSPIRMetadata[]): UserFir => ({
+  filter: userFirFilter(model),
+  ids: userFirIds(irs),
+});
 
 /** The impulse response for the EQ: the one already uploaded for it, or a new one. */
 export async function ensureFir(
@@ -91,7 +100,10 @@ export async function applyEq(
   await eachLimited(playerIds, async (playerId) => {
     try {
       const config = await api.getDSPConfig(playerId);
-      await api.saveDSPConfig(playerId, mergeDsp(config, eq, effects, own));
+      await api.saveDSPConfig(
+        playerId,
+        mergeDsp(config, eq, effects, own, userFirOf(model, irs)),
+      );
       results.push({ playerId, ok: true });
     } catch (err) {
       results.push({
@@ -101,14 +113,18 @@ export async function applyEq(
       });
     }
   });
-  await removeUnusedIrs(fir?.irId);
+  await removeUnusedIrs([fir?.irId, model.fir?.irId]);
   return results;
 }
 
 /** Deletes our impulse responses that no speaker or DSP preset uses any more. */
-export async function removeUnusedIrs(keep?: string): Promise<number> {
+export async function removeUnusedIrs(
+  keep: (string | undefined)[] = [],
+): Promise<number> {
   const irs = await api.getDSPIRs(true);
-  const own = [...ownIrIds(irs)].filter((id) => id !== keep);
+  const own = [...ownIrIds(irs), ...userFirIds(irs)].filter(
+    (id) => !keep.includes(id),
+  );
   if (!own.length) return 0;
   const used = new Set<string>();
   const collect = (config: DSPConfig) => {
@@ -155,7 +171,7 @@ export async function speakerStates(
     try {
       const config = await api.getDSPConfig(playerId);
       const status: EqStatus = eq
-        ? eqStatus(config, eq, effects, own)
+        ? eqStatus(config, eq, effects, own, userFirOf(model, irs))
         : own.size &&
             config.filters.some(
               (f) => f.type === DSPFilterType.CONVOLUTION && own.has(f.ir_id),
