@@ -45,6 +45,15 @@
             "forgotten_favorites": "Glemte favoritter",
             "from_your_library": "Fra dit bibliotek",
             "listen_together": "Lyt sammen"
-        }
-    }
+        },
+        "start_radio": "Start radio",
+        "radio_started": "Radio startet ud fra {0}",
+        "radio_failed": "Kunne ikke starte radio ud fra {0}"
+    },
+    "goto_track_radio": "Gå til sangradio",
+    "goto_artist_radio": "Gå til kunstnerradio",
+    "goto_album_radio": "Gå til albumradio",
+    "goto_playlist_radio": "Gå til playlisteradio",
+    "goto_genre_radio": "Gå til genreradio",
+    "goto_radio": "Gå til radio"
 }

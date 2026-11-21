@@ -55,30 +55,45 @@ export interface CatalogSource {
 }
 
 /**
- * Where to ask for an artist's releases: the catalog of a streaming provider
- * the artist is mapped to (it knows releases the library does not have yet),
- * else the artist's own provider.
+ * Where to ask for an artist's releases: the catalog the artist is mapped to,
+ * or nothing. There is deliberately no fallback to the library item, because
+ * the server would then ask every provider the artist is mapped to (Spotify
+ * included) for the discography.
  */
 export function catalogSource(
   artist: Artist | ItemMapping,
-  isStreamingCatalog: (providerInstance: string) => boolean,
-): CatalogSource {
+  isCatalog: (providerInstance: string) => boolean,
+): CatalogSource | undefined {
   const mappings =
     "provider_mappings" in artist ? (artist.provider_mappings ?? []) : [];
-  const streaming = mappings.find(
-    (mapping) =>
-      mapping.available && isStreamingCatalog(mapping.provider_instance),
+  const mapped = mappings.find(
+    (mapping) => mapping.available && isCatalog(mapping.provider_instance),
   );
-  if (streaming) {
-    return {
-      itemId: streaming.item_id,
-      provider: streaming.provider_instance,
-    };
-  }
-  return { itemId: artist.item_id, provider: artist.provider };
+  return mapped
+    ? { itemId: mapped.item_id, provider: mapped.provider_instance }
+    : undefined;
 }
 
-/** When a release came out, in ms, or undefined when it is not known. */
+/** An artist name compared loosely: case, accents, "the" and punctuation aside. */
+export function artistNameKey(name: string): string {
+  return name
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/^the\s+/, "")
+    .replace(/[^\p{L}\p{N}]+/gu, "");
+}
+
+/** The search result that is the same artist as `name`, if any. */
+export function matchArtistByName<T extends { name: string }>(
+  name: string,
+  candidates: T[],
+): T | undefined {
+  const key = artistNameKey(name);
+  if (!key) return undefined;
+  return candidates.find((candidate) => artistNameKey(candidate.name) === key);
+}
+
 export function releaseTimestamp(album: Album): number | undefined {
   const date = album.metadata?.release_date;
   if (date) {
