@@ -38,6 +38,7 @@
       v-model:speakers="state.speakers"
       :model="current"
       :label="label"
+      :start-from-speaker="startFromSpeaker"
       @load="onLoadFromSpeaker"
     />
   </div>
@@ -54,7 +55,8 @@ import EqExtras from "./EqExtras.vue";
 import EqPresetBar from "./EqPresetBar.vue";
 import EqSpeakerList from "./EqSpeakerList.vue";
 import type { EqModel } from "./model";
-import { useEqualizer } from "./useEqualizer";
+import { EQ_PREFERENCE_KEY, useEqualizer } from "./useEqualizer";
+import { store } from "@/plugins/store";
 
 // what the desktop EQ this is ported from can do, but a speaker's DSP cannot
 const NOT_HERE = [
@@ -68,6 +70,12 @@ const NOT_HERE = [
 ];
 
 const { state, setCurrent } = useEqualizer();
+// nothing saved yet: start from a speaker's own EQ rather than a flat one, so
+// applying right away never flattens it (Claude AI, 2026-11-21)
+const startFromSpeaker = !(
+  store.currentUser?.preferences?.[EQ_PREFERENCE_KEY] as
+    { current?: unknown } | undefined
+)?.current;
 
 const current = computed<EqModel>({
   get: () => state.value.current,
