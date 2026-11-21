@@ -70,6 +70,10 @@ export interface EqModel {
   loudness?: number;
   speakers?: EqSpeakers;
   effects?: EqEffects;
+  /** the user's own FIR (WAV) in MA's IR library, played after the EQ */
+  fir?: { irId: string; name: string; gain: number };
+  /** balance: a boost lowers the floor (preamp) as much as it lifts */
+  autoBalance?: boolean;
 }
 
 export const DEFAULT_EFFECTS: EqEffects = {

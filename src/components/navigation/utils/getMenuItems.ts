@@ -24,6 +24,7 @@ import {
   Sparkles,
 } from "@lucide/vue";
 import { Component } from "vue";
+import { EQUALIZER_MENU_ITEM } from "@/spotify/eq/menu";
 
 export type MenuGroup = "explore" | "library" | "plugins" | "system";
 
@@ -226,6 +227,8 @@ const MENU_ITEM_REGISTRY: MenuItemDefinition[] = [
     group: "plugins",
     available: () => store.enabledPlugins.has("milkdrop_visualizer"),
   },
+  // Spotify layout: the equalizer for the speakers
+  EQUALIZER_MENU_ITEM,
   {
     id: "settings",
     label: "settings.settings",
