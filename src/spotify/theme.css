@@ -727,3 +727,9 @@ html body .main-layout--spotify .sp-sidebar [data-sidebar="menu-button"] > svg {
 .main-layout .detail-hero .item-source-badge {
   border-radius: 999px !important;
 }
+
+/* the header's colour fade reaches behind the first rows; positioned, they
+   paint (and take clicks) above it */
+.sp-home > :not(.sp-home-head) {
+  position: relative;
+}
