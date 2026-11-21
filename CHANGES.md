@@ -115,3 +115,10 @@ API calls were added or removed.
 | `src/layouts/default/ItemContextMenu.vue` | Two hooks: "Start radio" in the play menu and right above "Go to radio" in the item menu. |
 | `src/spotify/useNewReleases.ts`, `newReleases.ts` (+test) | The new releases row asks only YouTube Music (mapped artist, else a YouTube Music name search), never Spotify or a library item the server would resolve through Spotify. Asking Spotify for 30 discographies per device locked the Spotify client IDs for 24 h and made every playback start wait for Spotify's rate limit. 2 calls at a time, stops when the catalog is slow, cache 24 h. |
 | `src/translations/en.json`, `src/spotify/da-overrides.json` | `spotify.start_radio` / `radio_started` / `radio_failed`; Danish "Gå til sangradio/kunstnerradio/…" instead of "Vis endeløst mix …". |
+
+## 2026-11-21 (Claude AI): phone layout edge to edge
+
+| File | Change |
+|---|---|
+| `index.html` | `apple-mobile-web-app-status-bar-style: black-translucent` (+ capable): as a home-screen app on the iPhone the page draws under the status bar and the Dynamic Island instead of iOS painting a black band. |
+| `src/spotify/theme.css` | Phone layout: no top padding on the frame; the page's first block (or a detail hero, inside its own backdrop) is padded by the island inset, and the home header colour reaches the top edge, with a light scrim for the status text. The tab bar sits at the very bottom with its surface over the home indicator and the tabs just above it (60 px + 55 % of the inset). |

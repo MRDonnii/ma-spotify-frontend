@@ -733,3 +733,68 @@ html body .main-layout--spotify .sp-sidebar [data-sidebar="menu-button"] > svg {
 .sp-home > :not(.sp-home-head) {
   position: relative;
 }
+
+/* ---------------------------------------------------------------------
+ * Mobile: edge to edge (Claude AI, 2026-11-21; user: fill the whole
+ * screen, fit around the island at the top, tab bar at the very bottom)
+ * --------------------------------------------------------------------- */
+
+/* The page itself starts at the top edge and only pads its first block by
+   the status bar / Dynamic Island, so the header colour runs up behind it
+   instead of a dark band. A soft scrim keeps the status text readable when
+   content scrolls underneath. */
+/* (main-layout--spotify is the desktop frame; the phone layout is main-layout--mobile) */
+:root .main-layout.main-layout--mobile {
+  padding-top: 0 !important;
+}
+.main-layout--mobile .content-section--mobile > :first-child {
+  padding-top: var(--device-inset-top);
+}
+.main-layout.main-layout--mobile::before {
+  position: fixed;
+  z-index: 5;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: var(--device-inset-top);
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgb(0 0 0 / 0.4), rgb(0 0 0 / 0));
+  content: "";
+}
+
+/* The tab bar reaches the bottom edge: its surface covers the home
+   indicator area, and the tabs sit just above the indicator rather than a
+   full inset higher, which leaves more room for the page. */
+:root {
+  --mobile-navigation-inset-bottom: max(
+    8px,
+    calc(var(--device-inset-bottom) * 0.55)
+  );
+  --mobile-navigation-item-height: 60px;
+}
+:root[data-player-bar-overlay] {
+  --mobile-navigation-inset-bottom: max(
+    8px,
+    calc(var(--device-inset-bottom) * 0.55)
+  );
+  --mobile-navigation-item-height: 60px;
+}
+:root:root .mobile-bottom-navigation {
+  bottom: 0 !important;
+  height: var(--mobile-navigation-height) !important;
+  padding-bottom: var(--mobile-navigation-inset-bottom) !important;
+}
+/* the home header's colour starts at the top edge, behind the island */
+/* (:root lifts this above the header component's own scoped rule) */
+:root .main-layout--mobile .sp-home-head::before {
+  top: calc(-1 * var(--device-inset-top));
+  height: calc(340px + var(--device-inset-top));
+}
+/* detail pages (album, artist, playlist …): the hero's own backdrop covers its
+   padding, so the island inset goes inside the hero instead of above it */
+:root .main-layout--mobile .content-section--mobile > :first-child:has(.detail-hero) {
+  padding-top: 0;
+}
+:root .main-layout--mobile .detail-hero {
+  padding-top: var(--device-inset-top);
+}
