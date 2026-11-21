@@ -393,6 +393,7 @@ import {
   radioRelevant,
   radioSupported,
 } from "@/helpers/radio";
+import { startRadioMenuItem } from "@/spotify/startRadio";
 import {
   getPlaylistMigrationProviders,
   isAudioSource,
@@ -611,6 +612,9 @@ export const showPlayMenuForMediaItem = async function (
       disabled: !store.activePlayer,
     });
   }
+  // Spotify layout: "Start radio" plays the item's radio at once
+  if (playableItems.length == 1)
+    playMenuItems.push(...startRadioMenuItem(playableItems[0]));
   playMenuItems.push(...providerMenuItems(mediaItems, "player"));
 
   if (playMenuItems.length == 0) playMenuItems = [];
@@ -797,6 +801,8 @@ export const getContextMenuItems = async function (
     radioRelevant(firstItem) &&
     itemIsAvailable(firstItem)
   ) {
+    // Spotify layout: "Start radio" right above "Go to radio"
+    contextMenuItems.push(...startRadioMenuItem(firstItem));
     contextMenuItems.push({
       label: radioActionLabelKey(firstItem),
       labelArgs: [],

@@ -3619,6 +3619,9 @@
         "use_spotify_order": "Use Spotify order",
         "spotify_order_applied": "Home now uses Spotify's row order",
         "spotify_order_failed": "Could not change the row order",
+        "start_radio": "Start radio",
+        "radio_started": "Radio started from {0}",
+        "radio_failed": "Could not start a radio from {0}",
         "rec": {
             "mixed_for_you": "Mixed for you",
             "forgotten_favorites": "Forgotten favorites",
