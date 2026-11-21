@@ -3594,6 +3594,9 @@
             "never_played_tracks_subtitle": "Discover what you haven't explored yet"
         },
         "eq": {
+            "replace_title": "Replace EQ?",
+            "replace_text": "{0} already has a different EQ, which will be replaced. Use \"Open\" by the speaker first to keep it.",
+            "replace_confirm": "Replace",
             "title": "Equalizer",
             "subtitle": "A full equalizer for your speakers: draw the curve, use presets or import one, and put it on as many speakers as you like.",
             "graph_label": "Equalizer curve",

@@ -82,7 +82,7 @@
           variant="ghost"
           size="sm"
           :title="$t('spotify.eq.load_from_speaker_help')"
-          @click="$emit('load', playerEq(player.player_id)!, player.name)"
+          @click="emit('load', playerEq(player.player_id)!, player.name)"
         >
           <Download class="size-4" />
           {{ $t("spotify.eq.load_from_speaker") }}
@@ -93,7 +93,7 @@
     <div class="flex flex-wrap items-center gap-3">
       <Button
         :disabled="!selected.size || applying || !canWrite"
-        @click="apply"
+        @click="requestApply"
       >
         <Spinner v-if="applying" class="size-4" />
         <Speaker v-else class="size-4" />
@@ -109,10 +109,39 @@
         {{ $t("spotify.eq.engine_native") }}
       </span>
     </div>
+
+    <AlertDialog v-model:open="confirmReplace">
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{{
+            $t("spotify.eq.replace_title")
+          }}</AlertDialogTitle>
+          <AlertDialogDescription>
+            {{ $t("spotify.eq.replace_text", [replacing.join(", ")]) }}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>{{ $t("cancel") }}</AlertDialogCancel>
+          <AlertDialogAction @click="apply">
+            {{ $t("spotify.eq.replace_confirm") }}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   </section>
 </template>
 
 <script setup lang="ts">
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Spinner } from "@/components/ui/spinner";
@@ -134,8 +163,13 @@ import { fromParametricEq, type EqStatus } from "./maDsp";
 import type { EqModel } from "./model";
 import { eqCandidates, groupNote } from "./speakers";
 
-const props = defineProps<{ model: EqModel; label: string }>();
-defineEmits<{ load: [model: EqModel, speaker: string] }>();
+const props = defineProps<{
+  model: EqModel;
+  label: string;
+  /** no EQ saved yet: start from the richest EQ a speaker already has */
+  startFromSpeaker?: boolean;
+}>();
+const emit = defineEmits<{ load: [model: EqModel, speaker: string] }>();
 /** chosen speakers; null = all */
 const chosen = defineModel<string[] | null>("speakers", { required: true });
 
@@ -198,7 +232,33 @@ async function refresh() {
   }
 }
 
+/** Selected speakers whose own, different EQ would be replaced. */
+const replacing = computed(() =>
+  [...selected.value]
+    .filter((id) => states.value[id]?.status === "differs")
+    .map((id) => api.players[id]?.name ?? id),
+);
+const confirmReplace = ref(false);
+/** Never overwrite a speaker's own EQ without asking first. */
+function requestApply() {
+  if (replacing.value.length) confirmReplace.value = true;
+  else void apply();
+}
+
+/** The speaker EQ with the most bands, to start from instead of a flat one. */
+function richestSpeakerEq(): { model: EqModel; name: string } | null {
+  let best: { model: EqModel; name: string } | null = null;
+  for (const player of candidates.value) {
+    const model = playerEq(player.player_id);
+    if (model && (!best || model.bands.length > best.model.bands.length)) {
+      best = { model, name: player.name };
+    }
+  }
+  return best;
+}
+
 async function apply() {
+  confirmReplace.value = false;
   applying.value = true;
   try {
     const results = await applyEq(props.model, props.label, [
@@ -225,7 +285,12 @@ async function apply() {
   }
 }
 
-onMounted(refresh);
+onMounted(async () => {
+  await refresh();
+  if (!props.startFromSpeaker) return;
+  const best = richestSpeakerEq();
+  if (best) emit("load", best.model, best.name);
+});
 onBeforeUnmount(() => clearTimeout(timer));
 // the status follows the EQ, a little after the last change
 let timer: ReturnType<typeof setTimeout> | undefined;

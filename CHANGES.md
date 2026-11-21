@@ -178,3 +178,5 @@ Group players themselves are not listed; their members are.
 Not available for speakers (said on the page): live spectrum, EQ per app,
 loudness that follows the volume, A/B and blind test, room correction from
 REW measurements, virtual speakers, hearing test.
+
+- 2026-11-21 (Claude AI): safety in the Equalizer – with no EQ saved yet the editor starts from the richest EQ a speaker already has (not a flat one), and "Apply to selected" asks before it replaces a speaker's own different EQ (`EqSpeakerList.vue`, `EqualizerView.vue`, texts `spotify.eq.replace_*`).
