@@ -26,6 +26,12 @@ the second table.
 | `greeting.ts` (+test) | Time-of-day greeting key. |
 | `recommendationTitles.ts` (+test) | Danish names for the server's built-in Home rows ("Favorite Radio stations", "Most Played Tracks", "Your all-time favorites", ...), found by translation_key or by their English text. Rows a server or provider already localized are left alone. Added by Claude AI. |
 | `localizeRecommendations.ts` | Applies `recommendationTitles` with the active locale; called once where Home loads its rows. Added by Claude AI. |
+| `newReleases.ts` (+test) | "Nye udgivelser til dig": ranks the artists (recent artists, favourites, artists of the most played tracks, most played library artists, interleaved, max 30), picks the streaming catalog the artist is mapped to, keeps releases from the last year newest first (release date, else the year), once per title/artist, max 3 per artist. Claude AI. |
+| `useNewReleases.ts` | Fetches the above with existing read-only commands (4 calls at a time), publishes the row as artists come in, caches 50 releases in localStorage for 12 h per server/user. Claude AI. |
+| `SpotifyNewReleasesRow.vue`, `SpotifyReleaseCard.vue`, `releaseLabel.ts`, `SpotifyNewReleasesView.vue` | The row (20 cards, "Single • Kunstner", green "Ny" tag under 14 days) and its "Vis alle" page (`/new-releases`). Claude AI. |
+| `SpotifyPlaylistsRow.vue` | "Dine playlister" as an ordinary Home row (it was part of the header), so it can be moved and hidden. Claude AI. |
+| `homeRows.ts` (+test) | Ids of the two Spotify rows, Spotify's default Home order, and the config the "Brug Spotify-rækkefølge" button writes. Claude AI. |
+| `SpotifyOrderButton.vue` | Edit-mode button that writes Spotify's order (and switches its rows on) through the discover.rows preference. Claude AI. |
 | `SpotifyProfileButton.vue` | Round account button at the top right of Home and Library: the user menu (Profile, Settings, Statistics, Edit menu, Tour, Log out; on mobile also the full upstream menu sheet). |
 
 ## Changed upstream files
@@ -38,12 +44,12 @@ the second table.
 | `src/layouts/default/View.vue` | `main-layout--spotify` class and `<SpotifyRightPanel>`. |
 | `src/layouts/default/PlayerSelect.vue` | Panel body is a reusable template. On wide screens it teleports into the right panel instead of the popover, and stays open after a speaker is picked. |
 | `src/layouts/default/PlayerOSD/Player.vue` | Desktop bar rearranged: heart next to the track, then queue button, speaker chip and volume on the right. The group button is reachable from the speakers panel. The timeline carries an `sp-bar-timeline` class so `theme.css` can lay it out like Spotify's (times beside a 4px bar). |
-| `src/components/HomeWidgetRows.vue` | Recommendation rows pass through `localizeRecommendations` (one line), so untranslated server row names show in Danish. |
+| `src/components/HomeWidgetRows.vue` | Recommendation rows pass through `localizeRecommendations` (one line), so untranslated server row names show in Danish. Row kind `spotify` (new releases / your playlists) with the usual drag and hide controls, `withSpotifyRows` around the default row ids, and `SpotifyOrderButton` in edit mode. |
 | `src/layouts/default/PlayerOSD/useFullscreenQueue.ts` | Optional `isVisible` parameter so the docked panel can use the queue logic. The default behaviour is unchanged. |
 | `src/helpers/player_queue.ts` | The queue button toggles the docked panel when it is available. |
 | `src/components/navigation/AppSidebar.vue` | Spotify layout with a Home/Search card, a library card with playlists, and a plugins/system icon row. Edit mode and the mobile sheet stay upstream. "Discover" is labelled "Home". |
 | `src/components/navigation/BottomNavigation.vue` | Tabs are Home, Search, Library and Speakers. |
-| `src/plugins/router.ts` | `/library` route. |
+| `src/plugins/router.ts` | `/library` and `/new-releases` routes. |
 | `src/views/HomeView.vue` | Toolbar replaced by `SpotifyHomeHeader`. The edit button moves into it. |
 | `src/components/details/DetailHero.vue` | Tinted with the cover colour where upstream used the blurred cover. |
 | `src/translations/en.json`, `da.json` | New `spotify.*` keys, with Danish translations. |
@@ -79,3 +85,24 @@ API calls were added or removed.
   so nothing scrolls past under it; the mini player sits 8px in.
 - `da-extra.json`: 472 Danish strings upstream added since the last sync
   (settings, Marketplace, AI, Home Assistant, ...).
+
+## Spotify Home (Claude AI, 2026-11-21)
+
+- New row "Nye udgivelser til dig" first under the shortcut tiles; see
+  `newReleases.ts` / `useNewReleases.ts`. No server change: it only reads
+  (`music/recommendations/items`, `music/artists/library_items`,
+  `get_artist`, `artist_albums`). Uncached catalogs can take 20-50 s on a
+  first build, so the row fills in as artists answer, and the result is
+  cached for 12 h.
+- Default order like Spotify: new releases, recently played ("Hop ind
+  igen"), Mixed for you ("Lavet til dig"), your playlists, recent artists
+  ("Dine yndlingskunstnere"), recently added albums, favourite radio, most
+  played tracks, forgotten favourites, the rest, then players, statistics
+  and genres. A saved order that lacks the new releases row gets it at the
+  top (it is first in the default order, and mergeOrder puts a row without
+  a default predecessor at index 0).
+- Edit mode: "Brug Spotify-rækkefølge" rewrites the saved order to the
+  above and switches those rows on.
+- Danish names for the YouTube Music rows and Spotify wording for a few
+  library rows in `da-overrides.json`.
+- The header's colour fade no longer takes clicks from the first row.
