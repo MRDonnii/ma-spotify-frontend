@@ -3,21 +3,28 @@
     "playlists": "Playlister",
     "tracks": "Numre",
     "spotify": {
+        "new_releases": "Nye udgivelser til dig",
+        "new_releases_subtitle": "Det nyeste fra de kunstnere, du lytter til",
+        "new_releases_empty": "Ingen nye udgivelser fra dine kunstnere det seneste år",
+        "new": "Ny",
+        "use_spotify_order": "Brug Spotify-rækkefølge",
+        "spotify_order_applied": "Forsiden bruger nu Spotifys rækkefølge",
+        "spotify_order_failed": "Kunne ikke ændre rækkefølgen",
         "rec": {
-            "in_progress_items": "I gang",
-            "recently_played": "Senest afspillet",
+            "in_progress_items": "Fortsæt med at lytte",
+            "recently_played": "Hop ind igen",
             "recently_played_subtitle": "Fortsæt hvor du slap",
             "recently_added_tracks": "Nyligt tilføjede numre",
-            "recently_added_albums": "Nyligt tilføjede albums",
+            "recently_added_albums": "Senest tilføjede album",
             "most_played_albums": "Mest spillede albums",
-            "latest_episodes": "Seneste podcastafsnit",
+            "latest_episodes": "Nye podcastafsnit",
             "episodes_recently_added": "Nyeste podcastafsnit",
             "random_artists": "Tilfældige kunstnere",
             "random_albums": "Tilfældige albums",
             "recent_favorite_tracks": "Senest foretrukne numre",
             "favorite_playlists": "Foretrukne playlister",
             "favorite_radio_stations": "Foretrukne radiostationer",
-            "recent_artists": "Seneste kunstnere",
+            "recent_artists": "Dine yndlingskunstnere",
             "recent_tracks": "Seneste numre",
             "recommended_tracks": "Anbefalede numre",
             "recommended_new_tracks": "Anbefalede nye numre",
@@ -33,7 +40,11 @@
             "most_played_tracks": "Mest spillede numre",
             "most_played_tracks_subtitle": "Dine favoritter gennem tiden",
             "never_played_tracks": "Aldrig eller sjældent spillet",
-            "never_played_tracks_subtitle": "Opdag det, du ikke har udforsket endnu"
+            "never_played_tracks_subtitle": "Opdag det, du ikke har udforsket endnu",
+            "mixed_for_you": "Lavet til dig",
+            "forgotten_favorites": "Glemte favoritter",
+            "from_your_library": "Fra dit bibliotek",
+            "listen_together": "Lyt sammen"
         }
     }
 }
