@@ -49,7 +49,11 @@ the second table.
 | `src/helpers/player_queue.ts` | The queue button toggles the docked panel when it is available. |
 | `src/components/navigation/AppSidebar.vue` | Spotify layout with a Home/Search card, a library card with playlists, and a plugins/system icon row. Edit mode and the mobile sheet stay upstream. "Discover" is labelled "Home". |
 | `src/components/navigation/BottomNavigation.vue` | Tabs are Home, Search, Library and Speakers. |
-| `src/plugins/router.ts` | `/library` and `/new-releases` routes. |
+| `src/plugins/router.ts` | `/library`, `/new-releases` and `/equalizer` routes. |
+| `src/plugins/api/index.ts` | `playMediaResolver` hook in `playMedia` (a new release is swapped for its Spotify version just before playing). |
+| `src/components/navigation/utils/getMenuItems.ts` | The Equalizer menu entry (`spotify/eq/menu.ts`), before Settings. |
+| `src/views/settings/EditPlayerDsp.vue` | One import: the parametric EQ stage of a speaker's DSP opens `spotify/eq/EqFilterEditor.vue` instead of MA's editor. |
+| `src/components/dsp/DSPParametricEQ.vue` | MA's own APO import knows LSC/HSC, reads cuts written without a gain (`spotify/eq/apoLine.ts`) and uses the Q it derives from BW. |
 | `src/views/HomeView.vue` | Toolbar replaced by `SpotifyHomeHeader`. The edit button moves into it. |
 | `src/components/details/DetailHero.vue` | Tinted with the cover colour where upstream used the blurred cover. |
 | `src/translations/en.json`, `da.json` | New `spotify.*` keys, with Danish translations. |
@@ -122,3 +126,55 @@ API calls were added or removed.
 |---|---|
 | `index.html` | `apple-mobile-web-app-status-bar-style: black-translucent` (+ capable): as a home-screen app on the iPhone the page draws under the status bar and the Dynamic Island instead of iOS painting a black band. |
 | `src/spotify/theme.css` | Phone layout: no top padding on the frame; the page's first block (or a detail hero, inside its own backdrop) is padded by the island inset, and the home header colour reaches the top edge, with a light scrim for the status text. The tab bar sits at the very bottom with its surface over the home indicator and the tabs just above it (60 px + 55 % of the inset). |
+
+## 2026-11-22 (Claude AI): Equalizer, and new releases played from Spotify
+
+**New releases from Spotify.** `src/spotify/playFromSpotify.ts` (+test): the
+row's albums are YouTube Music albums; when one is played (play button,
+menu, album page) `api.playMedia` asks `playMediaResolver`, which does ONE
+album search on the user's own Spotify instance at that moment and plays the
+match (same title loosely, an artist in common), else the YouTube Music
+album. Nothing is looked up in advance.
+
+**Equalizer** (`src/spotify/eq/`). The EQ logic is ported to TypeScript from
+the user's own desktop EQ project (filter math, APO/Peace/REW/AutoEQ import,
+presets, "Lyder det forkert?", headroom/balance/Auto preamp, speaker delay,
+preset files, AutoEQ lookup). It runs entirely on Music Assistant's own DSP:
+
+| File | Purpose |
+|---|---|
+| `model.ts` | Bands (PK, LSC/HSC, HP/LP with 12–48 dB/oct and Linkwitz-Riley, NO, BP, AP, per ear), preamp and per-ear preamp, GraphicEQ, loudness, speaker distance/polarity, effects. |
+| `biquad.ts` | RBJ biquads exactly as MA's server builds them, steep cuts as Butterworth sections, GraphicEQ curve. |
+| `apoImport.ts`, `apoLine.ts` | Import/export of APO text; everything not imported is listed with a reason. |
+| `chain.ts` | What plays (loudness, sections), headroom, Auto and balance preamp. |
+| `fir.ts` | The EQ as an impulse response: the biquad cascade's own response (minimum phase, as APO plays it), GraphicEQ by frequency sampling to minimum phase (real cepstrum), delay as leading zeros, polarity as sign, a 32-bit float WAV. |
+| `maDsp.ts` | To/from MA's `parametric_eq` (steep cuts collapse back into one band), the filters a speaker gets, merging into its chain (its other filters kept, DSP switched on), and the status. |
+| `applyEq.ts`, `speakers.ts` | Upload of the IR (once per EQ, named `Equalizer: <name> #<hash>`; our unused ones are removed), saving each speaker (errors per speaker), status, and the group rule. |
+| `useEqualizer.ts` | The EQ, presets and chosen speakers in the user preference `equalizer`. |
+| `EqualizerView.vue`, `EqEditor.vue`, `EqGraph.vue`, `EqBandRow.vue`, `EqPresetBar.vue`, `EqImportButton.vue`, `EqExtras.vue`, `EqAutoEq.vue`, `EqSpeakerList.vue`, `EqFilterEditor.vue`, `menu.ts`, `download.ts` | The page, the editor (curve you drag, scroll for Q, double-click to add, undo/redo, sliders and fields per band), presets, import, placement/loudness/effects, AutoEQ, the speaker list, and the editor inside a speaker's DSP settings. |
+
+Engine choice: an EQ that MA's `parametric_eq` can play (all band types but
+band-pass/all-pass, any slope, per ear, loudness) goes to the speakers as
+`parametric_eq` - exact at every sample rate and editable in the speaker's
+own DSP settings. Band-pass/all-pass, GraphicEQ, speaker distance or
+polarity switch to a convolution filter with the EQ's impulse response
+(48 kHz, 4k–128k taps until it has rung out). MA plays it with
+`afir=irnorm=1` after resampling the IR to the stream rate; irnorm
+normalises the IR, so the filter's gain is set to put the designed level
+back (exact at 48 kHz, close at other rates). Crossfeed, balance, stereo
+width and dynamics (limiter/compressor/night) use MA's own filters, and are
+only touched when "Læg også effekter på højttalerne" is on.
+
+Why a user preference and not MA's DSP presets: DSP presets can only hold
+MA filter values, not bands with slopes, GraphicEQ, speaker placement or the
+preset names of this EQ. The preference is server-side, survives frontend
+updates and follows the user on every device.
+
+Groups: the page warns per speaker when MA turns DSP off - a speaker that
+leads a group without multi-device DSP (Sonos S1 among them), or plays in
+another speaker's group (helpers/audio.py `is_grouping_preventing_dsp`).
+Group players themselves are not listed; their members are.
+
+Not available for speakers (said on the page): live spectrum, EQ per app,
+loudness that follows the volume, A/B and blind test, room correction from
+REW measurements, virtual speakers, hearing test.
