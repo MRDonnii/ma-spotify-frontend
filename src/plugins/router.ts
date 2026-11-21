@@ -210,6 +210,15 @@ export const routes: RouteRecordRaw[] = [
           ),
       },
       {
+        // Spotify layout: the equalizer for many speakers
+        path: "/equalizer",
+        name: "equalizer",
+        component: () =>
+          import(
+            /* webpackChunkName: "equalizer" */ "@/spotify/eq/EqualizerView.vue"
+          ),
+      },
+      {
         // Spotify layout: "Vis alle" of the new releases row
         path: "/new-releases",
         name: "new-releases",
