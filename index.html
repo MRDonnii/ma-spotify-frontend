@@ -10,6 +10,11 @@
     <link rel="manifest" href="manifest.webmanifest">
     <!-- useStatusBarColor keeps this in sync with the active theme background -->
     <meta name="theme-color" content="#181818">
+    <!-- Spotify layout: as an app on the iPhone home screen the page draws under the status bar and the
+         Dynamic Island (white status text over the page), so the header colour reaches the top edge -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>Music Assistant - Your music, Your way</title>
     <meta name="description" content="Music Assistant - Music library manager for Home Assistant">
   </head>
