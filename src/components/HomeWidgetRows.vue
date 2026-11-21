@@ -5,6 +5,8 @@
     </div>
 
     <template v-else>
+      <!-- Spotify layout: reset to Spotify's row order -->
+      <SpotifyOrderButton v-if="editMode" :available-ids="availableRowIds" />
       <div ref="listEl" class="ed-rows">
         <div
           v-for="(row, idx) in displayedRows"
@@ -22,9 +24,42 @@
               : undefined
           "
         >
+          <!-- Spotify layout: new releases / your playlists rows -->
+          <component
+            :is="
+              row.id === NEW_RELEASES_ROW_ID
+                ? SpotifyNewReleasesRow
+                : SpotifyPlaylistsRow
+            "
+            v-if="row.kind === 'spotify'"
+            :edit-mode="editMode"
+            :dimmed="editMode && row.hidden"
+            :active="!row.hidden"
+          >
+            <template v-if="editMode" #actions>
+              <button
+                class="ed-drag-handle"
+                :aria-label="$t('queue_reorder')"
+                @pointerdown.stop.prevent="startItemDrag($event, idx)"
+                @click.stop
+              >
+                <GripVertical />
+              </button>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                :aria-label="$t('tooltip.toggle_row')"
+                @click="toggleRow(row)"
+              >
+                <Eye v-if="!row.hidden" />
+                <EyeOff v-else />
+              </Button>
+            </template>
+          </component>
+
           <!-- Players row -->
           <EditorialShelf
-            v-if="row.kind === 'players'"
+            v-else-if="row.kind === 'players'"
             :ref="setPlayersShelfRef"
             class="ed-players"
             :gap="12"
@@ -440,7 +475,16 @@ import {
 } from "@/plugins/api/interfaces";
 import { getBreakpointValue } from "@/plugins/breakpoint";
 import { $t } from "@/plugins/i18n";
+import {
+  isSpotifyRowId,
+  NEW_RELEASES_ROW_ID,
+  spotifyRowTitleKey,
+  withSpotifyRows,
+} from "@/spotify/homeRows";
 import { localizeRecommendations } from "@/spotify/localizeRecommendations";
+import SpotifyNewReleasesRow from "@/spotify/SpotifyNewReleasesRow.vue";
+import SpotifyOrderButton from "@/spotify/SpotifyOrderButton.vue";
+import SpotifyPlaylistsRow from "@/spotify/SpotifyPlaylistsRow.vue";
 import { store } from "@/plugins/store";
 import { Eye, EyeOff, GripVertical, ListFilter, RefreshCw } from "@lucide/vue";
 import {
@@ -710,7 +754,12 @@ const refreshTopPicks = async () => {
 
 // --- Unified row list: visibility + ordering via the discover.rows pref ---
 type DiscoverRowKind =
-  "players" | "top_picks" | "recommendation" | "genres" | "statistics";
+  | "players"
+  | "top_picks"
+  | "recommendation"
+  | "genres"
+  | "statistics"
+  | "spotify";
 
 interface DiscoverRow {
   id: string;
@@ -746,7 +795,8 @@ const availableRowIds = computed<string[]>(() => {
   }
   ids.push(STATISTICS_ROW_ID);
   if (genres.value.length > 0) ids.push(GENRES_ROW_ID);
-  return ids;
+  // Spotify layout: new releases and your playlists, in Spotify's order
+  return withSpotifyRows(ids);
 });
 
 const allRows = computed<DiscoverRow[]>(() => {
@@ -757,7 +807,14 @@ const allRows = computed<DiscoverRow[]>(() => {
   const folders = new Map(recommendations.value.map((d) => [d.uri, d]));
   const rows: DiscoverRow[] = [];
   for (const id of order) {
-    if (id === PLAYERS_ROW_ID) {
+    if (isSpotifyRowId(id)) {
+      rows.push({
+        id,
+        kind: "spotify",
+        title: $t(spotifyRowTitleKey(id)),
+        hidden: hidden.has(id),
+      });
+    } else if (id === PLAYERS_ROW_ID) {
       rows.push({
         id,
         kind: "players",
