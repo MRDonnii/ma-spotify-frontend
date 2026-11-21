@@ -43,7 +43,9 @@
         "visualizer": "Visualizer",
         "light": "Lys",
         "source": "Lydindgang",
-        "unknown": "Ukendt"
+        "unknown": "Ukendt",
+        "multi_channel": "Flerkanals",
+        "controller": "Controller"
     },
     "players_need_setup": "Der blev fundet en ny enhed, som skal sættes op | Der blev fundet {count} nye enheder, som skal sættes op",
     "previous_episode": "Forrige episode",
@@ -183,7 +185,8 @@
                 "remove_confirm": "Slet \"{0}\"? Alle foldningsfiltre, der bruger det, på alle afspillere eller forudindstillinger, nulstilles til intet impulsrespons.",
                 "mono": "Mono",
                 "stereo": "Stereo",
-                "channel_count": "{0} kanaler"
+                "channel_count": "{0} kanaler",
+                "too_large_remote": "Filen er for stor til at uploade via fjernadgang."
             },
             "safety_limiter": {
                 "help": "Fanger spidser, der ellers ville clippe og kunne skade dine højttalere. Placer den sidst i kæden.",
@@ -277,6 +280,9 @@
             },
             "webserver": {
                 "description": "Konfiguration af webserveren og API'et"
+            },
+            "statistics": {
+                "name": "Statistik"
             }
         },
         "remote_access": "Fjernadgang",
@@ -437,7 +443,9 @@
             "col_pending": "Afventer",
             "col_stale": "Forældet",
             "unavailable": "ikke tilgængelig",
-            "none": "—"
+            "none": "—",
+            "up_to_date": "Opdateret",
+            "waiting": "{count} venter"
         },
         "audio_analysis_description": "Følg lydanalysedækningen på tværs af dine udbydere",
         "audio_analysis_concurrency": {
@@ -477,7 +485,10 @@
             "cleared_one": "Fejl ryddet – nummeret analyseres igen.",
             "cleared_many": "{0} fejl ryddet.",
             "clear_error": "Kunne ikke rydde fejlene. Prøv igen.",
-            "load_error": "Kunne ikke indlæse fejl fra serveren."
+            "load_error": "Kunne ikke indlæse fejl fra serveren.",
+            "failed_tracks": "Mislykkede numre",
+            "failed_tracks_description": "Numre, som analysen springer over, indtil du rydder dem",
+            "state_none": "Ingen"
         },
         "queue_global_settings_hint": "Disse indstillinger gælder kun for denne kø. Du kan også konfigurere de standarder, der gælder for alle afspillerkøer.",
         "queue_global_settings_link": "Åbn globale køindstillinger",
@@ -517,7 +528,10 @@
             "external_default_text": "Et nyt browservindue åbnes, så du kan logge ind og godkende Music Assistant. Kom tilbage hertil, når du er færdig – denne dialog fortsætter automatisk.",
             "external_host": "Åbner {0}",
             "session_ended_title": "Opsætningssession afsluttet",
-            "session_ended_text": "Opsætningssessionen er afsluttet – den er måske fuldført. Tjek dine udbydere eller afspillere for at bekræfte."
+            "session_ended_text": "Opsætningssessionen er afsluttet – den er måske fuldført. Tjek dine udbydere eller afspillere for at bekræfte.",
+            "copy": "Kopiér",
+            "copy_success": "Kopieret til udklipsholderen",
+            "copy_failed": "Kunne ikke kopiere til udklipsholderen"
         },
         "options": "Indstillinger",
         "server_clock_offset": "Tidsforskel (server vs. denne enhed)",
@@ -658,11 +672,305 @@
             "empty_title": "Intet at vælge imellem endnu",
             "empty_text": "Der er endnu ingen mappe, drev eller netværksdeling at vælge imellem. Vælg \"Administrer lager\" for at tilføje en.",
             "empty_text_member": "Der er endnu ingen mappe, drev eller netværksdeling at vælge imellem. Bed en administrator om at tilføje en.",
-            "manage": "Administrer lager"
+            "manage": "Administrer lager",
+            "chosen_hint": "Denne mappe bruges, inklusive mapperne i den.",
+            "empty_text_add": "Der er endnu ingen mappe, drev eller netværksdeling at vælge imellem. Tilføj den, der indeholder dine filer.",
+            "empty_text_container": "Der er endnu ingen mappe, drev eller netværksdeling at vælge imellem. Map mappen med dine filer ind i Music Assistant-containeren, og genstart den."
         },
         "remove_provider_confirm_music": "Fjern \"{0}\"? Al musik, som denne kilde leverer, fjernes fra dit bibliotek sammen med dens afspilningshistorik. Dette kan ikke fortrydes.",
         "remove_provider_confirm_player": "Fjern \"{0}\"? Dens afspillere og deres indstillinger fjernes også. Dette kan ikke fortrydes.",
-        "remove_provider_acknowledge": "Jeg forstår, at dette fjerner musik fra mit bibliotek"
+        "remove_provider_acknowledge": "Jeg forstår, at dette fjerner musik fra mit bibliotek",
+        "setup_reason": {
+            "pairing_required": "Parring påkrævet",
+            "password_required": "Adgangskode påkrævet"
+        },
+        "theme": {
+            "automatic": "Automatisk"
+        },
+        "providers_active": "{count} aktiv | {count} aktive",
+        "music": "Musik",
+        "music_description": "Dine musikkilder, bibliotek, metadata og lydanalyse",
+        "network": {
+            "title": "Netværk",
+            "description": "Fjernadgang, adresser, porte og søgning efter enheder",
+            "web": "Webinterface og API",
+            "streaming": "Lydstreaming",
+            "discovery": "Søgning efter enheder"
+        },
+        "home_assistant": {
+            "title": "Home Assistant",
+            "description": "Forbindelsen til Home Assistant og hvad den giver Music Assistant",
+            "not_connected": "Ikke forbundet til Home Assistant",
+            "connect_description": "Forbind til Home Assistant for at afspille på dets medieafspillere, logge ind med dets konti og gøre dets enheder til afspillerkontroller.",
+            "connect": "Forbind",
+            "connection": "Forbindelse",
+            "connection_description": "Konfigurer, deaktiver eller fjern forbindelsen",
+            "connection_addon": "Music Assistant kører som en Home Assistant-app, som forbinder den",
+            "state_connected": "Forbundet",
+            "state_connecting": "Forbinder",
+            "state_disabled": "Deaktiveret",
+            "state_needs_attention": "Kræver opmærksomhed",
+            "players": "Home Assistant-afspillere",
+            "players_description": "Afspil på medieafspillerne i Home Assistant",
+            "players_add": "Tilføj",
+            "players_choose": "Vælg",
+            "ai": "AI fra Home Assistant",
+            "ai_description": "AI-opgaver og stemmer fra Home Assistant",
+            "ai_none": "Ingen",
+            "sign_in": "Log ind med Home Assistant",
+            "sign_in_new_users": "Home Assistant-brugere uden en konto får en, første gang de logger ind",
+            "remote_access_description": "Home Assistant Link får fjernadgang til at virke på ethvert netværk",
+            "remote_access_ha_cloud": "Home Assistant Link",
+            "remote_access_without_ha_cloud": "Uden Home Assistant Link",
+            "remote_access_details": "Fjern-id og QR-kode"
+        },
+        "ai": {
+            "title": "AI",
+            "description": "De AI-motorer Music Assistant bruger, hvad der bruger dem, og adgang for AI-assistenter",
+            "no_engines": "Ingen AI-motorer endnu",
+            "no_engines_description": "Tilføj en AI-tjeneste til at skrive playlistebeskrivelser, læse meddelelser op, være vært for AI Radio og meget mere.",
+            "add_service": "Tilføj en AI-tjeneste",
+            "usage": "Hvad bruger AI",
+            "services": "AI-tjenester",
+            "kind": {
+                "text": "AI-motor",
+                "speech": "Tekst-til-tale-motor",
+                "image": "Billedmotor"
+            },
+            "engine_count": {
+                "text": "{count} tekst | {count} tekst",
+                "speech": "{count} tale | {count} tale",
+                "image": "{count} billede | {count} billeder"
+            },
+            "follows_default": "Standard · {engine}",
+            "not_available": "Ikke tilgængelig",
+            "engine_unavailable": "Den valgte motor er ikke tilgængelig",
+            "choose_models": "Vælg de modeller, der skal bruges",
+            "assistant_access": "Adgang for AI-assistenter",
+            "mcp_server": "Aktivér den indbyggede MCP-server",
+            "mcp_server_description": "Lader AI-assistenter som Home Assistant Assist, Claude og ChatGPT søge i din musik og styre afspilningen.",
+            "assistant_access_enabled": "Den indbyggede MCP-server er slået til",
+            "assistant_access_disabled": "Den indbyggede MCP-server er slået fra"
+        },
+        "playback": {
+            "title": "Afspilning",
+            "description": "Crossfade, lydstyrkeudligning, autoplay og hvad der sker, når du trykker på afspil"
+        },
+        "library": {
+            "title": "Biblioteksindstillinger",
+            "description": "Hvilken kilde der afspiller et nummer, og vedligeholdelse af biblioteket",
+            "source_selection": "Valg af kilde",
+            "maintenance": "Vedligeholdelse af bibliotek"
+        },
+        "provider_community": "Fællesskab",
+        "provider_community_maintained": "Vedligeholdt af fællesskabet",
+        "provider_maintained_by": "vedligeholdt af {maintainers}",
+        "provider_get_help": "Få hjælp",
+        "settings_load_failed": "Indstillingerne kunne ikke indlæses",
+        "catalog": {
+            "title": "Markedsplads",
+            "description": "Udvid Music Assistant med flere musikkilder, understøttelse af flere afspillere og stærke plugins.",
+            "search": "Søg på Markedspladsen",
+            "search_results": "Søgeresultater",
+            "discover": "Udforsk",
+            "installed": "Installeret",
+            "popular": "Populære",
+            "top_pick": "Topvalg til dig",
+            "discovered_title": "Fundet på dit netværk",
+            "complements_title": "Passer godt til det, du har",
+            "goes_well_with": "Passer godt til {name}",
+            "fits_your_setup": "Passer til din opsætning",
+            "new_in_version": "Nyt i {version}",
+            "dont_suggest": "Foreslå ikke dette",
+            "dont_suggest_named": "Foreslå ikke {name}",
+            "not_suggested_toast": "{name} foreslås ikke længere",
+            "dont_suggest_failed": "{name} kunne ikke fjernes fra forslagene",
+            "suggested_again_toast": "{name} foreslås igen",
+            "suggest_again_failed": "{name} kunne ikke foreslås igen",
+            "undo": "Fortryd",
+            "show_pick": "Vis {name}",
+            "previous": "Forrige",
+            "next": "Næste",
+            "browse_everything": "Gennemse alt",
+            "to_choose_from": "{count} at vælge imellem",
+            "shown_of": "{shown} af {total}",
+            "add": "Tilføj",
+            "add_named": "Tilføj {name}",
+            "added": "Tilføjet",
+            "manage": "Administrer",
+            "manage_named": "Administrer {name}",
+            "by_maintainers": "af {maintainers}",
+            "by_team": "af Music Assistant-teamet",
+            "created_by": "Lavet og vedligeholdt af {maintainers}",
+            "created_by_team": "Lavet og vedligeholdt af Music Assistant-teamet",
+            "request_change": "Anmod om en ændring",
+            "missing": "Mangler du noget? {link}",
+            "request_it": "Anmod om det",
+            "installed_empty_title": "Intet tilføjet endnu",
+            "installed_empty": "Det, du tilføjer fra Markedspladsen, vises her.",
+            "load_failed": "Markedspladsen kunne ikke indlæses",
+            "try_again": "Prøv igen",
+            "no_match": "Intet matcher din søgning eller dit filter",
+            "type": {
+                "music": "Musikkilde",
+                "player": "Understøttelse af afspillere",
+                "metadata": "Metadatakilde",
+                "plugin": "Plugin",
+                "audio_analysis": "Lydanalyse"
+            },
+            "manage_type": {
+                "music": "Administrer dine musikkilder",
+                "player": "Administrer understøttelse af afspillere",
+                "metadata": "Administrer dine metadatakilder",
+                "plugin": "Administrer plugins",
+                "audio_analysis": "Administrer lydanalyse"
+            },
+            "community": {
+                "title": "Fællesskabskatalog",
+                "enable": "Aktivér fællesskabskataloget",
+                "disable": "Deaktiver fællesskabskataloget",
+                "banner_title": "Aktivér fællesskabskataloget",
+                "banner_description": "Få flere musikkilder, understøttelse af afspillere og plugins, lavet og vedligeholdt af folk i fællesskabet i stedet for Music Assistant-teamet.",
+                "banner_enable": "Aktivér",
+                "banner_dismiss": "Vis ikke igen",
+                "unavailable": "Fællesskabskataloget er ikke tilgængeligt",
+                "unavailable_title": "Fællesskabskataloget er ikke tilgængeligt lige nu",
+                "unavailable_message": "Det, du har installeret derfra, vises ikke her, før det er tilgængeligt igen.",
+                "confirm_title": "Aktivér fællesskabskataloget?",
+                "confirm": "Aktivér",
+                "enabled_toast": "Fællesskabskataloget er aktiveret",
+                "disabled_toast": "Fællesskabskataloget er deaktiveret",
+                "note_title": "{name} kommer fra fællesskabet",
+                "note_maintainers": "{name} er lavet og vedligeholdes af {maintainers} i fællesskabet, ikke af Music Assistant-teamet. Det kører som en del af din server.",
+                "note_no_maintainers": "{name} er lavet og vedligeholdes i fællesskabet, ikke af Music Assistant-teamet. Det kører som en del af din server.",
+                "note_help": "Spørg {link} ved spørgsmål og problemer.",
+                "note_help_link": "dets vedligeholder | dets vedligeholdere",
+                "continue": "Fortsæt",
+                "installing": "Installerer…",
+                "installed_toast": "{name} er installeret",
+                "installed_restored_toast": "{name} er installeret, og det, du tidligere satte op med det, er tilbage",
+                "source_code": "Kildekode",
+                "version": "Version {version}",
+                "version_released": "Version {version}, udgivet {date}",
+                "refresh": "Søg efter ændringer",
+                "installed_empty": "Intet fra fællesskabskataloget er installeret.",
+                "remove": "Fjern",
+                "remove_named": "Fjern {name}",
+                "remove_title": "Fjern {name}?",
+                "remove_message": "{name} fjernes fra din server. Det, du har sat op med det, bliver på siden {page}, hvor du også kan fjerne det.",
+                "removed_toast": "{name} er fjernet",
+                "reason_link": "Læs mere",
+                "withdrawn_hint": "Fællesskabskataloget tilbyder ikke længere dette. Det kører videre, indtil du fjerner det.",
+                "update": "Opdater",
+                "update_named": "Opdater {name}",
+                "update_all": "Opdater alle",
+                "updating": "Opdaterer…",
+                "update_available": "Version {version} er tilgængelig.",
+                "update_released": "Version {version} er tilgængelig, udgivet {date}.",
+                "updated_toast": "{name} er opdateret",
+                "update_failed_toast": "Version {version} af {name} kunne ikke indlæses på din server, så Music Assistant har sat den forrige version tilbage.",
+                "updated_all_toast": "Alt er opdateret",
+                "updated_all_restart": "Opdateringerne er klar. Genstart Music Assistant for at gøre dem færdige.",
+                "update_all_failed": "Ikke alle opdateringer kunne installeres. Opdater dem én ad gangen for at se hvorfor.",
+                "updates_waiting": "{count} opdatering venter | {count} opdateringer venter",
+                "no_updates": "Ingen opdateringer venter",
+                "restart_hint": "Version {version} er klar. Genstart Music Assistant for at gøre opdateringen færdig.",
+                "failed_version": "Version {version} kunne ikke indlæses på din server, så Music Assistant har sat den forrige version tilbage.",
+                "retry_version_named": "Prøv {name} igen",
+                "auto_update": "Opdater automatisk",
+                "auto_update_on_toast": "Opdateringer installeres nu automatisk. Intet opdateres, mens noget afspilles.",
+                "auto_update_off_toast": "Opdateringer installeres ikke længere automatisk",
+                "moved_title": "{name} er flyttet til fællesskabskataloget",
+                "moved_message": "Det passes nu af sine egne vedligeholdere, ikke af Music Assistant-teamet. Music Assistant har installeret det fra fællesskabskataloget, så det fortsætter med at virke.",
+                "moved_message_not_running": "Det passes nu af sine egne vedligeholdere, ikke af Music Assistant-teamet. Music Assistant har installeret det fra fællesskabskataloget.",
+                "dismiss": "Afvis",
+                "new_title": "Nyt i fællesskabskataloget",
+                "new_badge": "Ny",
+                "updated_title": "Opdateret for nylig",
+                "state": {
+                    "blocked": "Blokeret",
+                    "restart_required": "Genstart nødvendig",
+                    "unavailable": "Kører ikke",
+                    "withdrawn": "Trukket tilbage"
+                }
+            }
+        },
+        "metadata_description": "Metadatakilder, sprog, onlineopslag, genrer og billedcachen",
+        "metadata_settings_description": "Sprog, onlineopslag, genrer og billedcachen",
+        "audio_analysis_modules": "Analysemoduler",
+        "audio_analysis_settings_description": "Hvor mange numre der analyseres på samme tid",
+        "provider_status_unavailable": "Ikke tilgængelig",
+        "show_letter_index": {
+            "label": "Vis A-Å-indeks",
+            "description": "Tilføjer en bogstavbjælke til listerne over kunstnere, album og numre, så du kan springe direkte til et bogstav. Vises kun, når listen er sorteret efter navn, og du ikke søger."
+        },
+        "log_levels": "Logniveauer",
+        "action_link_refused": "Linket blev ikke åbnet, fordi det fører ind i selve Music Assistant.",
+        "merge_player": "Flet ind i en anden afspiller…",
+        "merge_player_title": "Flet {0} ind i en anden afspiller",
+        "merge_player_description": "Til en enhed, der vises som to afspillere. Vælg den afspiller, der skal blive.",
+        "merge_player_pick": "Vælg en afspiller",
+        "merge_player_confirmation": "{0} forsvinder, og dens udgange flyttes til {1}. Indstillinger, som kun {0} har, bevares. Dens kø ryddes.",
+        "merge_player_confirmation_outputs": "{0} forsvinder, og dens udgange ({2}) flyttes til {1}. Indstillinger, som kun {0} har, bevares. Dens kø ryddes.",
+        "merge_player_confirm": "Flet",
+        "player_merged": "Afspillere flettet",
+        "split_off_output": "Udskil som selvstændig afspiller",
+        "split_off_output_title": "Udskil {0} fra {1}?",
+        "split_off_output_confirmation": "{0} er ikke længere en del af {1} og vises som en ny selvstændig afspiller med standardindstillinger. {1} beholder sit navn, sine indstillinger og sin kø.",
+        "split_off": "Udskil",
+        "output_split_off": "{0} er nu en selvstændig afspiller",
+        "multi_channel": {
+            "make": "Lav flerkanalsafspiller…",
+            "make_title": "Lav flerkanalsafspiller",
+            "make_description": "{0} og en anden højttaler spiller som én afspiller, hver på sin egen kanal.",
+            "channels": {
+                "front_left": "Venstre",
+                "front_right": "Højre"
+            },
+            "this_speaker": "{0} (denne højttaler)",
+            "channel": "Kanal",
+            "output_delay": "Udgangsforsinkelse (ms)",
+            "pick_speaker": "Vælg en højttaler",
+            "swap": "Byt om på kanalerne",
+            "no_speakers": "Der er ingen anden højttaler at tilføje. En højttaler vises her, mens den er tændt og forbundet.",
+            "name": "Navn",
+            "make_note": "{0}-udgangen på hver højttaler flyttes til den nye afspiller. En afspiller uden en anden udgang forsvinder sammen med sine indstillinger.",
+            "created": "{0} oprettet",
+            "speaker_online": "Online",
+            "speaker_offline": "Offline",
+            "take_apart": "Skil ad",
+            "take_apart_title": "Skil {0} ad?",
+            "take_apart_confirmation": "{0} forsvinder sammen med sine indstillinger. Dens højttalere kommer tilbage som selvstændige afspillere med standardindstillinger.",
+            "take_apart_confirm": "Skil ad",
+            "taken_apart": "{0} skilt ad"
+        },
+        "hide_unavailable_players": "Skjul utilgængelige afspillere",
+        "remove_unavailable_players": "Fjern utilgængelige afspillere",
+        "remove_unavailable_players_title": "Fjern utilgængelige afspillere?",
+        "remove_unavailable_players_confirmation": "Dette fjerner én afspiller, hvis enhed ikke længere kan findes, sammen med dens indstillinger: | Dette fjerner {count} afspillere, hvis enheder ikke længere kan findes, sammen med deres indstillinger:",
+        "no_unavailable_players": "Der er ingen utilgængelige afspillere at fjerne",
+        "unavailable_players_removed": "Der blev ikke fundet nogen utilgængelige afspillere | Fjernede én utilgængelig afspiller | Fjernede {count} utilgængelige afspillere",
+        "provider_labels": {
+            "filter": "Filtrér efter, hvad de tilbyder",
+            "all": "Alle"
+        },
+        "source_labels": {
+            "library": "Bibliotek",
+            "radio": "Radio",
+            "podcasts": "Podcasts",
+            "audiobooks": "Lydbøger",
+            "live": "Livekilder"
+        },
+        "plugin_labels": {
+            "ai": "AI",
+            "tts": "Tekst-til-tale",
+            "scrobble": "Scrobbling",
+            "assistant": "Assistenter",
+            "visualizer": "Lys og visuals",
+            "recommendations": "Mix og anbefalinger",
+            "fun": "Sjov og spil",
+            "other": "Andet"
+        }
     },
     "sort": {
         "album_name": "Album",
@@ -676,7 +984,8 @@
         "track_artist_name": "Nummerets kunstner",
         "track_artist_name_desc": "Nummerets kunstner (faldende)",
         "sort_by": "Sortér efter",
-        "sort_by_current": "Sortér efter: {0}"
+        "sort_by_current": "Sortér efter: {0}",
+        "release_date": "Udgivelsesdato"
     },
     "tooltip": {
         "view_mode": "Visningstilstand",
@@ -722,7 +1031,9 @@
         "show_dashboard": "Cast oversigten til en enhed",
         "collapse_collections": "Skjul samlinger",
         "mute": "Slå lyd fra",
-        "unmute": "Slå lyd til"
+        "unmute": "Slå lyd til",
+        "view_all_count": "Se alle {name} ({count})",
+        "energy_level": "Energiniveau, fra 1 (roligst) til 10 (mest energisk)"
     },
     "track_table": {
         "title": "Titel",
@@ -1031,7 +1342,17 @@
             "server": "Server",
             "config_core_read": "Se serverindstillingerne",
             "system_read": "Se baggrundsopgaverne og deres logfiler"
-        }
+        },
+        "profile_pages": {
+            "theme_language": "Tema og sprog",
+            "interface": "Brugerflade",
+            "interface_description": "Præferencer, der følger din konto på alle enheder",
+            "device": "Denne enhed",
+            "device_description": "Indstillinger, der kun gælder på denne enhed",
+            "security": "Sikkerhed",
+            "security_description": "Adgangskode, aktive sessioner og adgangstokens"
+        },
+        "edit_profile": "Rediger profil"
     },
     "login": {
         "subtitle": "Forbind til din musikserver",
@@ -1113,7 +1434,8 @@
     "player_tip": {
         "selected_player": "Valgt afspiller",
         "currently_playing": "Afspiller lige nu på",
-        "click_to_change": "Klik nedenfor for at skifte outputenhed"
+        "click_to_change": "Klik nedenfor for at skifte outputenhed",
+        "selected": "Valgt"
     },
     "more_options": "Flere muligheder",
     "edit": "Rediger",
@@ -1183,7 +1505,10 @@
                 "listen_in_error_no_web_player": "Lyd er ikke tilgængelig på denne enhed.",
                 "listen_in_error_start": "Kunne ikke starte medlytning. Prøv igen.",
                 "listen_in_error_stop": "Kunne ikke stoppe medlytning. Prøv igen.",
-                "listen_in_powered_by": "Drevet af Sendspin"
+                "listen_in_powered_by": "Drevet af Sendspin",
+                "skip_vote_counted": "Stemme talt! {0} af {1} stemmer kræves for at springe over.",
+                "skip_already_voted": "Du har allerede stemt for at springe denne sang over.",
+                "skip_song_changed": "Sangen er allerede skiftet, så din stemme blev ikke talt."
             },
             "add": "Tilføj",
             "boost": "Boost",
@@ -1208,7 +1533,8 @@
             "share_failed": "Kunne ikke dele invitationen",
             "share_invitation": "Del invitation",
             "share_named_title": "Deltag i {0}",
-            "share_title": "Deltag i Music Assistant-festen"
+            "share_title": "Deltag i Music Assistant-festen",
+            "skip_votes": "Spring over {0}/{1}"
         },
         "music_quiz": {
             "title": "Music Quiz",
@@ -1432,7 +1758,43 @@
             "timeline_place_in_year": "I {0}",
             "play_along": "Spil med",
             "host_controls": "Værtskontroller",
-            "return_to_host_panel": "Tilbage til værtspanelet"
+            "return_to_host_panel": "Tilbage til værtspanelet",
+            "game_type_title_reveal": "Titelafsløring",
+            "game_type_title_reveal_description": "Afspil et nummer, og skriv titlen, mens bogstaverne afsløres ét ad gangen.",
+            "how_to_play_title_reveal_description": "Lyt til sangen, der spiller, og skriv titlen. Flere bogstaver afsløres med tiden, og små tastefejl er i orden, men jo hurtigere du gætter, jo flere point får du.",
+            "title_reveal_hint_speed": "Hinthastighed",
+            "title_reveal_hint_speed_slow": "Langsom (få bogstaver)",
+            "title_reveal_hint_speed_normal": "Normal",
+            "title_reveal_hint_speed_fast": "Hurtig (mange bogstaver)",
+            "title_reveal_typo_tolerance": "Tolerance for tastefejl",
+            "title_reveal_typo_tolerance_strict": "Streng",
+            "title_reveal_typo_tolerance_normal": "Normal",
+            "title_reveal_typo_tolerance_lenient": "Mild",
+            "title_reveal_mask_label": "Sangtitel: {0}, {1} bogstaver stadig skjult",
+            "title_reveal_hints_progress": "{0} af {1} hints afsløret",
+            "title_reveal_typos_allowed": "Op til {count} tastefejl tilladt | Op til {count} tastefejl tilladt",
+            "title_reveal_exact_spelling": "Præcis stavning påkrævet",
+            "title_reveal_guess_label": "Sangtitel",
+            "title_reveal_guess_placeholder": "Skriv titlen…",
+            "title_reveal_submit_guess": "Gæt",
+            "title_reveal_attempts_left": "{count} gæt tilbage | {count} gæt tilbage",
+            "title_reveal_your_guesses": "Dine gæt",
+            "title_reveal_close": "Tæt på!",
+            "title_reveal_solved": "Du klarede det!",
+            "title_reveal_points": "+{0} point",
+            "title_reveal_solved_players": "Gættet",
+            "title_reveal_not_solved": "Du gættede ikke titlen i denne runde",
+            "title_reveal_first_bonus": "Først! +{0}",
+            "title_reveal_first_bonus_result": "Første rigtige gæt",
+            "title_reveal_artist_bonus_setting": "Kunstnerbonus",
+            "title_reveal_artist_bonus_setting_help": "Når titlen er gættet, får spillerne ét forsøg på kunstneren for bonuspoint.",
+            "title_reveal_artist_bonus_label": "Bonus: hvem er kunstneren?",
+            "title_reveal_artist_bonus_help": "Ét forsøg for ekstra point.",
+            "title_reveal_artist_placeholder": "Skriv kunstneren…",
+            "title_reveal_artist_skip": "Spring over",
+            "title_reveal_artist_correct": "{0} er rigtigt! +{1}",
+            "title_reveal_artist_wrong": "Ikke helt, det var {0}",
+            "title_reveal_artist_skipped": "Sprunget over, det var {0}"
         },
         "ai_radio": {
             "title": "AI Radio",
@@ -1695,6 +2057,10 @@
             "log_copied": "Opgavelog kopieret til udklipsholderen.",
             "log_copy_failed": "Kunne ikke kopiere opgavelog.",
             "log_download_started": "Download af opgavelog er startet."
+        },
+        "settings": {
+            "title": "Opgaveindstillinger",
+            "description": "Hvor mange opgaver der kører på én gang"
         }
     },
     "not_found_headline": "Ups, denne side er ikke på sætlisten.",
@@ -1807,7 +2173,10 @@
         "unit_months": "måneder",
         "last_played_ago": "siden",
         "op_greater_than": "større end",
-        "op_less_than": "mindre end"
+        "op_less_than": "mindre end",
+        "favorites_only": "Kun favoritter",
+        "favorites_exclude": "Udelad favoritter",
+        "favorites_exclude_hint": "Numre, du har liket, udelades altid, også når de matcher en anden regel."
     },
     "migrate_playlist": {
         "action": "Flyt playliste",
@@ -2144,7 +2513,11 @@
         "beat_switch_description": "Skift til en anden forudindstilling på et downbeat. Tilsidesætter en fast forudindstilling.",
         "beat_dwell": "Mindste tid mellem skift",
         "beat_dwell_description": "Hvor længe en forudindstilling bliver på skærmen, før et downbeat kan skifte den.",
-        "favorites": "Foretrukne forudindstillinger"
+        "favorites": "Foretrukne forudindstillinger",
+        "palette_ramp": "Farv alt efter coverbilledet",
+        "palette_ramp_description": "Omdan hele billedet til coverbilledets farver, men behold forudindstillingens egen lysstyrke, så bevægelse og detaljer bevares. Ved fuld styrke får alle forudindstillinger albummets farvepalet.",
+        "palette_colors": "Farv elementer efter coverbilledet",
+        "palette_colors_description": "Farv forudindstillingens bølgeform og kanter med coverbilledets farvepalet. Kun forudindstillinger, der tegner de elementer, påvirkes."
     },
     "dynamic_radio_heading": "Dynamisk station",
     "tracklist_heading": "Numre",
@@ -2206,17 +2579,27 @@
                 "description": "Dette bestemmer, hvad Music Assistant gør først. Alt forbliver tilgængeligt, uanset hvad du vælger.",
                 "phone_apps": {
                     "label": "Fra apps på min telefon",
-                    "description": "Stream fra Spotify, AirPlay og andre apps til højttalerne i dit hjem."
+                    "description": "Stream fra Spotify, AirPlay og andre apps til højttalerne i dit hjem.",
+                    "title": "Forbind mine musikapps til mine højttalere"
                 },
                 "music_hub": {
                     "label": "Som min musikhub",
-                    "description": "Saml dine streamingtjenester og din lokale musik i ét bibliotek."
+                    "description": "Saml dine streamingtjenester og din lokale musik i ét bibliotek.",
+                    "title": "Den fulde Music Assistant-oplevelse"
                 },
-                "settings_note": "Du kan ændre dette senere i indstillingerne."
+                "settings_note": "Du kan ændre dette senere i indstillingerne.",
+                "intro": "Vælg dit udgangspunkt.",
+                "summary_title": "Dit valg af opsætning",
+                "reassurance": "Bare rolig: dit valg former kun denne opsætning. Du kan tilføje alle funktioner senere i indstillingerne."
             },
             "music_sources": {
                 "title": "Tilføj dine musikkilder",
-                "description": "Forbind en streamingtjeneste eller dine lokale musikfiler, så Music Assistant har noget at afspille."
+                "description": "Forbind en streamingtjeneste eller dine lokale musikfiler, så Music Assistant har noget at afspille.",
+                "features": {
+                    "streaming": "Streamingtjenester som Spotify eller Tidal",
+                    "files": "Dine egne musikfiler på denne server eller en netværksdeling",
+                    "radio": "Radiostationer og podcasts"
+                }
             },
             "players": {
                 "title": "Tilføj dine afspillere",
@@ -2227,11 +2610,24 @@
                 "discovering_hint": "Det kan tage et øjeblik at finde afspillere. Sørg for, at dine højttalere er tændt og på samme netværk som Music Assistant.",
                 "add_more": "Tilføj flere afspillere",
                 "discovered_by": "Fundet af",
-                "rename": "Omdøb {name}"
+                "rename": "Omdøb {name}",
+                "features": {
+                    "found_automatically": "Findes automatisk på dit netværk",
+                    "one_place": "Afspil på dem alle fra ét sted",
+                    "groups": "Gruppér dem, så de spiller sammen"
+                }
             },
             "plugins": {
                 "title": "Tilføj plugins",
-                "description": "Plugins tilføjer ekstra funktioner til Music Assistant, f.eks. Party, Spotify Connect og en AirPlay-modtager. Du kan altid tilføje dem senere."
+                "description": "Plugins tilføjer ekstra funktioner til Music Assistant, f.eks. Party, Spotify Connect og en AirPlay-modtager. Du kan altid tilføje dem senere.",
+                "phone_apps_title": "Forbind dine musikapps",
+                "phone_apps_instructions": "Tilføj Spotify Connect eller AirPlay-modtageren, og vælg den derefter for at vælge de højttalere, den afspiller på.",
+                "connect": "Forbind en musikapp",
+                "features": {
+                    "apps": "Bliv ved med at vælge musik i de apps, du kender",
+                    "spotify_connect": "Afspil fra Spotify med Spotify Connect",
+                    "airplay": "Afspil fra dine Apple-enheder med AirPlay"
+                }
             },
             "core_settings": {
                 "title": "Tjek dine serverindstillinger",
@@ -2265,18 +2661,38 @@
                         "title": "Din egen reverse proxy",
                         "description": "Kør en reverse proxy foran serveren, og indtast den adresse, den nås på udefra, som ekstern adresse.",
                         "set_external": "Angiv den eksterne adresse"
-                    }
+                    },
+                    "features": {
+                        "secure": "Sikkert og krypteret",
+                        "no_setup": "Ingen portvideresendelse eller VPN",
+                        "anywhere": "Forbind hvor som helst fra med dit fjernadgangs-id",
+                        "home_assistant_link": "Bruger Home Assistant Link, når din Home Assistant har det"
+                    },
+                    "turn_on": "Slå fjernadgang til",
+                    "turn_off": "Slå fra",
+                    "on": "Fjernadgang er slået til"
                 },
-                "load_failed": "Serverindstillingerne kunne ikke indlæses. Du kan ændre dem senere i indstillingerne."
+                "load_failed": "Serverindstillingerne kunne ikke indlæses. Du kan ændre dem senere i indstillingerne.",
+                "away_title": "Lyt hjemmefra",
+                "intro_addon": "Overalt, hvor du kan åbne Home Assistant, kan du også åbne Music Assistant. Med fjernadgang kan du også lytte med appen, når du er hjemmefra.",
+                "optional": "Valgfrit: du kan også slå det til senere under Indstillinger › {system} › {network}, hvor du også kan opsætte din egen reverse proxy."
             },
             "invite_members": {
                 "title": "Tilføj brugere",
                 "description": "Alle i dit hjem får deres egen konto med de afspillere og musikkilder, du giver dem adgang til.",
-                "load_failed": "Brugerne kunne ikke indlæses. Du kan tilføje dem senere i indstillingerne."
+                "load_failed": "Brugerne kunne ikke indlæses. Du kan tilføje dem senere i indstillingerne.",
+                "intro": "Giv alle i dit hjem deres egen konto.",
+                "features": {
+                    "sign_in": "Deres eget login",
+                    "players": "De afspillere, du giver dem adgang til",
+                    "music": "Deres egne musiktjenester ved siden af dine"
+                },
+                "optional": "Valgfrit: du kan også tilføje brugere senere under Indstillinger › {users}."
             },
             "finish": {
                 "title": "Afslut opsætning",
-                "description": "Godt gået med opsætningen. Her er en hurtig opsummering, og du kan ændre alt dette senere i indstillingerne."
+                "description": "Godt gået med opsætningen. Her er en hurtig opsummering, og du kan ændre alt dette senere i indstillingerne.",
+                "phone_apps_description": "Her er en oversigt over dine højttalere og app-forbindelser. Du kan tilføje et musikbibliotek og andre funktioner senere fra indstillingerne."
             },
             "welcome": {
                 "title": "Føl dig hjemme",
@@ -2307,13 +2723,57 @@
                 "description": "Tilføj dine egne musiktjenester, så dine playlister og dit bibliotek dukker op sammen med alle andres. Du kan altid gøre det senere i dine indstillinger.",
                 "add": "Tilføj en musikkilde",
                 "empty": "Du har ikke forbundet nogen egne musikkilder endnu.",
-                "connected": "Dine musikkilder"
+                "connected": "Dine musikkilder",
+                "intro": "Tilføj de musiktjenester, du selv bruger.",
+                "features": {
+                    "accounts": "Dine egne streamingkonti, som Spotify",
+                    "library": "Dine playlister og dit bibliotek ved siden af alle andres"
+                },
+                "optional": "Valgfrit: du kan også tilføje dem senere under Indstillinger › {music}."
             },
             "all_set": {
                 "title": "Du er klar",
                 "description": "Det var det hele. Du kan ændre alt dette senere i indstillingerne."
+            },
+            "get_started": {
+                "title": "Velkommen til Music Assistant",
+                "intro": "Lad os sætte dig op, ét trin ad gangen.",
+                "features": {
+                    "account": "Opret din konto",
+                    "intent": "Vælg, hvordan du vil bruge Music Assistant",
+                    "music": "Tilføj din musik og dine højttalere",
+                    "extras": "Tilføj ekstra som Home Assistant, hvis du vil"
+                },
+                "start": "Kom i gang"
+            },
+            "home_assistant": {
+                "title": "Forbind Home Assistant",
+                "intro": "Forbind Home Assistant for at få endnu mere ud af Music Assistant.",
+                "features": {
+                    "players": "Afspil på Home Assistants medieafspillere",
+                    "controls": "Styr dine afspillere med Home Assistant-entiteter",
+                    "sign_in": "Log ind med din Home Assistant-konto",
+                    "remote_access": "Få adgang til Music Assistant udefra via Home Assistant Link"
+                },
+                "connect": "Forbind til Home Assistant",
+                "optional": "Valgfrit: du kan også forbinde det senere under Indstillinger › {system} › {home_assistant}."
+            },
+            "ai": {
+                "enrich_title": "Berig Music Assistant med AI",
+                "intro": "Bring AI's kræfter til Music Assistant.",
+                "intro_examples": "Bring AI's kræfter til Music Assistant. Et par eksempler, med flere på vej:",
+                "features": {
+                    "announcements": "Læs meddelelser op",
+                    "ai_radio": "Vær vært for AI Radio",
+                    "smart_playlists": "Byg smarte playlister",
+                    "music_quiz": "Kør musikquizzen",
+                    "playlist_covers": "Lav playlistecovers"
+                },
+                "optional": "Valgfrit: du kan også tilføje AI-tjenester senere under Indstillinger › {ai}."
             }
-        }
+        },
+        "spotify_connect_hint": "Vælg de højttalere, du vil bruge, i indstillingerne for Spotify Connect. Åbn derefter Spotifys enhedsvælger, og vælg en af højttalerne.",
+        "airplay_receiver_hint": "Vælg de højttalere, du vil bruge, i indstillingerne for AirPlay-modtageren. Åbn derefter AirPlay-lydvælgeren på din Apple-enhed, og vælg modtageren til din højttaler."
     },
     "screens": "Skærme",
     "tour": {
@@ -2359,5 +2819,99 @@
     "web_player_name": "{owner}s {device} ({client})",
     "play_on_this_device": "Afspil på denne enhed",
     "play_announcement_explanation_this_device": "Læs en besked højt op på denne enhed.",
-    "play_announcement_sent_this_device": "Meddelelse sendt til denne enhed"
+    "play_announcement_sent_this_device": "Meddelelse sendt til denne enhed",
+    "add_queue_to_playlist": "Føj køen til playliste...",
+    "alphabet_jump": "Gå til bogstav",
+    "channel_layout": {
+        "stereo": "Stereopar"
+    },
+    "favorites_song_add": "Føj sang til favoritter",
+    "favorites_song_remove": "Fjern sang fra favoritter",
+    "favorites_song_added": "{name} er føjet til dine favoritter",
+    "favorites_station_add": "Føj station til favoritter",
+    "favorites_station_remove": "Fjern station fra favoritter",
+    "favorites_station_dislike": "Kan ikke lide stationen",
+    "favorites_station_dislike_remove": "Fjern \"kan ikke lide\" fra stationen",
+    "add_song_playlist": "Føj sang til playliste...",
+    "add_station_playlist": "Føj station til playliste...",
+    "radio_song_not_found": "{name} blev ikke fundet i dine musikkilder",
+    "transfer_queue_no_audio": "Lyd er ikke tilgængelig på denne enhed endnu.",
+    "stream_held": {
+        "title": "Afspil her i stedet?",
+        "message": "{0} afspilles allerede på {1}. Den kan kun afspilles på én afspiller ad gangen.",
+        "stop_and_play_here": "Stop der og afspil her"
+    },
+    "chapter_of": "Kapitel {current} af {total}",
+    "chapter_progress_show_audiobook": "Vis hele lydbogen",
+    "chapter_progress_show_episode": "Vis hele episoden",
+    "chapter_progress_show_chapter": "Vis kun dette kapitel",
+    "collection_refresh_failed": "Samlingens afspillet-status kunne ikke opdateres",
+    "metadata": "Metadata",
+    "share": {
+        "title": "Delt musik",
+        "open_preview": "Del link…",
+        "preview_title": "Del {title}",
+        "preview_description": "Se elementet, før du kopierer dets delingslink.",
+        "copy_share_link": "Kopiér delingslink",
+        "copy_provider_link": "Kopiér {0}-link",
+        "copy_all": "Kopiér alle",
+        "link_copied": "Delingslink kopieret",
+        "link_copy_failed": "Delingslinket kunne ikke oprettes eller kopieres.",
+        "preview_failed": "Delingsforhåndsvisningen kunne ikke oprettes.",
+        "preview_loading": "Forbereder delingsforhåndsvisning…",
+        "loading": "Finder elementet i dit bibliotek…",
+        "plugin_unavailable": "Dette link kræver pluginet Share Links. Bed serveradministratoren om at aktivere det.",
+        "resolve_failed": "Elementet blev ikke fundet i dit bibliotek.",
+        "invalid_link": "Delingslinket er ugyldigt eller ufuldstændigt."
+    },
+    "statistics_subtitle_other_users": "Hvad der er afspillet på Music Assistant",
+    "statistics_users": "Brugere",
+    "statistics_users_me": "Kun mig",
+    "statistics_users_all": "Alle brugere",
+    "statistics_users_count": "{count} brugere",
+    "statistics_users_removed": "Nogle valgte brugere findes ikke længere og er blevet fjernet.",
+    "statistics_busiest_sentence_hour_other_users": "{label} var den travleste time.",
+    "statistics_busiest_sentence_day_other_users": "{label} var den travleste dag.",
+    "statistics_busiest_sentence_month_other_users": "{label} var den travleste måned.",
+    "statistics_busiest_sentence_year_other_users": "{label} var det travleste år.",
+    "statistics_top_artist_other_users": "Kunstner nummer ét",
+    "statistics_top_artist_accessible_other_users": "{name}: {share}% af afspilningerne",
+    "statistics_when_you_listen_other_users": "Lyttetidspunkter",
+    "statistics_window_share_other_users": "{share}% af afspilningerne startede mellem {start} og {end}",
+    "statistics_heatmap_other_users": "Ugen time for time",
+    "statistics_library_based_albums": "Omfatter afspilninger knyttet til biblioteksnumre med albuminformation. Andre afspilninger kan mangle.",
+    "statistics_library_based_genres": "Omfatter afspilninger knyttet til biblioteksnumre med genreinformation. Andre afspilninger kan mangle.",
+    "statistics_library_based_decades": "Omfatter afspilninger knyttet til biblioteksnumre med et udgivelsesår for albummet. Andre afspilninger kan mangle.",
+    "statistics_library_based_listening_time": "Beregnet ud fra fuldførte afspilninger knyttet til biblioteksnumre med kendt varighed. Andre afspilninger kan mangle.",
+    "view_all_count": "Se alle ({count})",
+    "discography_first_row": "Diskografi (første række)",
+    "discography_second_row": "Diskografi (anden række)",
+    "discography_types_summary": "{first} +{count}",
+    "discography_types_empty": "Ingen udgivelser af de valgte typer.",
+    "album_type_plural": {
+        "album": "Album",
+        "single": "Singler",
+        "ep": "EP'er",
+        "compilation": "Opsamlinger",
+        "live": "Live",
+        "soundtrack": "Soundtracks"
+    },
+    "source_auto": "Automatisk",
+    "edit_rows_subtitle_podcast_episode": "Gælder for alle podcastepisodesider",
+    "edit_rows_subtitle_audiobook": "Gælder for alle lydbogssider",
+    "sleep_timer_end_of_chapter": "Slutningen af kapitlet",
+    "sleep_timer_end_of_item": {
+        "track": "Slutningen af nummeret",
+        "podcast_episode": "Slutningen af episoden",
+        "audiobook": "Slutningen af lydbogen",
+        "other": "Slutningen af det aktuelle element"
+    },
+    "energy_level": "Energi",
+    "audio_inputs": "Lydindgange",
+    "controllers": "Controllere",
+    "provider_pages": {
+        "heading": "Ekstra",
+        "home_network": "Siden blev åbnet på Music Assistants adresse på hjemmenetværket, så den indlæses kun, mens du er hjemme.",
+        "unavailable": "Siden kan kun åbnes på dit hjemmenetværk, men Music Assistants adresse på hjemmenetværket er ukendt."
+    }
 }
