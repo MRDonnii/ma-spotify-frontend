@@ -324,3 +324,43 @@ describe("speakers and groups", () => {
     expect(groupNote(player({ group_members: ["x"] }))).toBeNull();
   });
 });
+
+describe("the user's own FIR", () => {
+  it("plays right after the EQ, replaces an older one, and counts in the status", async () => {
+    const { userFirFilter } = await import("./maDsp");
+    const peq = toParametricEq(model([newBand(100)]));
+    const m = model([newBand(100)], {
+      fir: { irId: "room2", name: "Rum", gain: -3 },
+    });
+    const fir = { filter: userFirFilter(m), ids: new Set(["room1", "room2"]) };
+    const config: DSPConfig = {
+      enabled: true,
+      input_gain: 0,
+      output_gain: 0,
+      filters: [
+        {
+          type: DSPFilterType.CONVOLUTION,
+          enabled: true,
+          ir_id: "room1",
+          gain: 0,
+        },
+        {
+          type: DSPFilterType.CONVOLUTION,
+          enabled: true,
+          ir_id: "mine",
+          gain: 0,
+        },
+      ],
+    };
+    const merged = mergeDsp(config, peq, {}, new Set(), fir);
+    expect(
+      merged.filters.map((f) =>
+        f.type === DSPFilterType.CONVOLUTION ? f.ir_id : f.type,
+      ),
+    ).toEqual([DSPFilterType.PARAMETRIC_EQ, "room2", "mine"]);
+    expect(eqStatus(merged, peq, {}, new Set(), fir)).toBe("ok");
+    expect(
+      eqStatus(merged, peq, {}, new Set(), { filter: null, ids: fir.ids }),
+    ).toBe("differs");
+  });
+});

@@ -1,7 +1,10 @@
 // Presets, "Lyder det forkert?" moves, preset files and AutoEQ lookup of the equalizer.
 // Ported from the user's own desktop EQ (Claude AI, 2026-11-22).
 import {
+  DEFAULT_EFFECTS,
   EQ_BAND_TYPES,
+  type EqDynamicsMode,
+  type EqEffects,
   newBand,
   onEar,
   type EqBand,
@@ -255,7 +258,44 @@ function cleanModel(raw: Partial<EqModel> | null | undefined): EqModel {
       invertR: !!s.invertR,
     };
   }
+  if (raw?.effects) out.effects = cleanEffects(raw.effects);
+  if (raw?.autoBalance === true) out.autoBalance = true;
+  if (raw?.fir?.irId) {
+    out.fir = {
+      irId: String(raw.fir.irId),
+      name: String(raw.fir.name ?? "").slice(0, 80),
+      gain: clamp(raw.fir.gain, -60, 60, 0),
+    };
+  }
   return out;
+}
+
+const clamp = (v: unknown, lo: number, hi: number, fallback: number) => {
+  const n = Number(v);
+  return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : fallback;
+};
+
+function cleanEffects(raw: Partial<EqEffects>): EqEffects {
+  const d = DEFAULT_EFFECTS;
+  const dynamics: EqDynamicsMode[] = ["off", "limiter", "compressor", "night"];
+  return {
+    manage: raw.manage === true,
+    crossfeed: {
+      enabled: raw.crossfeed?.enabled === true,
+      strength: clamp(raw.crossfeed?.strength, 0, 1, d.crossfeed.strength),
+      soundstage: clamp(
+        raw.crossfeed?.soundstage,
+        0,
+        1,
+        d.crossfeed.soundstage,
+      ),
+    },
+    balance: clamp(raw.balance, -100, 100, 0),
+    width: clamp(raw.width, 0, 2, 1),
+    dynamics: dynamics.includes(raw.dynamics as EqDynamicsMode)
+      ? (raw.dynamics as EqDynamicsMode)
+      : "off",
+  };
 }
 
 /** All presets as one file (to keep, or to give to someone). */
