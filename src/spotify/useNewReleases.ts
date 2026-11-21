@@ -10,7 +10,7 @@ import {
   type MediaItemTypeOrItemMapping,
 } from "@/plugins/api/interfaces";
 import { store } from "@/plugins/store";
-import { ref } from "vue";
+import { ref, watch } from "vue";
 import {
   catalogSource,
   mapLimited,
@@ -18,6 +18,7 @@ import {
   rankArtists,
   selectNewReleases,
 } from "./newReleases";
+import { installSpotifyPlayback, markNewReleases } from "./playFromSpotify";
 
 /**
  * The catalog asked for releases. Only YouTube Music: Spotify's Web API quota
@@ -53,6 +54,9 @@ interface CachedReleases {
 }
 
 const releases = ref<Album[]>([]);
+// pressing play on a new release plays its Spotify version (one search, at that moment)
+installSpotifyPlayback();
+watch(releases, (albums) => markNewReleases(albums));
 const loading = ref(false);
 let inFlight: Promise<void> | undefined;
 
