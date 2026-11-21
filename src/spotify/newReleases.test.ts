@@ -2,6 +2,7 @@ import type { Album, Artist } from "@/plugins/api/interfaces";
 import { describe, expect, it } from "vitest";
 import {
   catalogSource,
+  matchArtistByName,
   mapLimited,
   rankArtists,
   releaseTimestamp,
@@ -119,10 +120,31 @@ describe("catalogSource", () => {
       itemId: "sp-7",
       provider: "spotify--1",
     });
-    expect(catalogSource(artist, () => false)).toEqual({
-      itemId: "7",
-      provider: "library",
-    });
+    // no fallback to the library item: the server would ask every provider
+    // the artist is mapped to, Spotify included
+    expect(catalogSource(artist, () => false)).toBeUndefined();
+  });
+});
+
+describe("matchArtistByName", () => {
+  const c = (name: string) => ({ name });
+  it("matches loosely on case, accents, 'the' and punctuation", () => {
+    expect(matchArtistByName("Bjôrk", [c("Muse"), c("Bjork")])).toEqual(
+      c("Bjork"),
+    );
+    expect(
+      matchArtistByName("The Tony Rich Project", [c("Tony Rich Project")]),
+    ).toBeDefined();
+    expect(matchArtistByName("L.O.C.", [c("LOC")])).toEqual(c("LOC"));
+    expect(
+      matchArtistByName("Dead by April", [c("DEAD BY APRIL")]),
+    ).toBeDefined();
+  });
+  it("does not take a different artist", () => {
+    expect(
+      matchArtistByName("Annika", [c("Anika"), c("Annika Aakjær")]),
+    ).toBeUndefined();
+    expect(matchArtistByName("", [c("")])).toBeUndefined();
   });
 });
 

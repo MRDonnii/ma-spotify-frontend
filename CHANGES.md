@@ -106,3 +106,12 @@ API calls were added or removed.
 - Danish names for the YouTube Music rows and Spotify wording for a few
   library rows in `da-overrides.json`.
 - The header's colour fade no longer takes clicks from the first row.
+
+## 2026-11-21 (Claude AI): Start radio, and new releases without Spotify
+
+| File | Change |
+|---|---|
+| `src/spotify/startRadio.ts` (+test) | "Start radio" like Spotify's: fetches the server's `radio_playlist` for the item and plays it at once on the active speaker (replacing the queue), with a toast. |
+| `src/layouts/default/ItemContextMenu.vue` | Two hooks: "Start radio" in the play menu and right above "Go to radio" in the item menu. |
+| `src/spotify/useNewReleases.ts`, `newReleases.ts` (+test) | The new releases row asks only YouTube Music (mapped artist, else a YouTube Music name search), never Spotify or a library item the server would resolve through Spotify. Asking Spotify for 30 discographies per device locked the Spotify client IDs for 24 h and made every playback start wait for Spotify's rate limit. 2 calls at a time, stops when the catalog is slow, cache 24 h. |
+| `src/translations/en.json`, `src/spotify/da-overrides.json` | `spotify.start_radio` / `radio_started` / `radio_failed`; Danish "Gå til sangradio/kunstnerradio/…" instead of "Vis endeløst mix …". |
