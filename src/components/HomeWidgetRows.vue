@@ -440,6 +440,7 @@ import {
 } from "@/plugins/api/interfaces";
 import { getBreakpointValue } from "@/plugins/breakpoint";
 import { $t } from "@/plugins/i18n";
+import { localizeRecommendations } from "@/spotify/localizeRecommendations";
 import { store } from "@/plugins/store";
 import { Eye, EyeOff, GripVertical, ListFilter, RefreshCw } from "@lucide/vue";
 import {
@@ -867,7 +868,9 @@ const loadRecommendationRows = async () => {
     api.getRecommendations(),
     api.getRecentlyPlayedItems(12),
   ]);
-  if (rows.status === "fulfilled") recommendations.value = rows.value;
+  // Spotify layout: the server's built-in rows arrive in English
+  if (rows.status === "fulfilled")
+    recommendations.value = localizeRecommendations(rows.value);
   else console.error("Failed to load recommendations:", rows.reason);
   if (recent.status === "fulfilled") recentlyPlayed.value = recent.value;
   else console.error("Failed to load recently played:", recent.reason);
