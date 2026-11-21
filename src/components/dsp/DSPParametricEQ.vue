@@ -249,6 +249,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { APO_EXTRA_TYPES, withApoGain } from "@/spotify/eq/apoLine";
 
 const apoToBandType: Record<string, ParametricEQBandType> = {
   PK: ParametricEQBandType.PEAK,
@@ -260,6 +261,8 @@ const apoToBandType: Record<string, ParametricEQBandType> = {
   LS: ParametricEQBandType.LOW_SHELF,
   HS: ParametricEQBandType.HIGH_SHELF,
   NO: ParametricEQBandType.NOTCH,
+  // Spotify layout: LSC/HSC (shelves with Q), as Equalizer APO writes them
+  ...APO_EXTRA_TYPES,
   // Currently not supported are:
   // Modal, BP, LSC x dB, HS x dB, AP, LS with dB slope, HS with dB slope
   // and any other non Parametric EQ types
@@ -333,7 +336,8 @@ const importApoSettings = (content: string) => {
       // Matches patterns like:
       // - "Filter 1: ON PK Fc 29.15 Hz Gain -9.60 dB Q 1.007" (REW)
       // - "Filter: ON PK 29.15 Hz -9.60 dB 1.007" (EQ APO)
-      const match = line.match(
+      // Spotify layout: cuts and notches are written without a gain
+      const match = withApoGain(line).match(
         /Filter(?:\s+\d+)?:\s+(ON|OFF)\s+(\w+)\s+(?:Fc\s+)?(\d+\.?\d*)\s*(?:Hz)?\s+(?:Gain\s+)?(-?\d+\.?\d*)\s+dB\s+(?:(?:Q\s+)?(\d+\.?\d*)|(?:BW\s+Oct\s+)(\d+\.?\d*))/,
       );
 
@@ -345,7 +349,7 @@ const importApoSettings = (content: string) => {
           bands.push({
             frequency: parseFloat(frequency),
             gain: parseFloat(gain),
-            q: parseFloat(q),
+            q: finalQ,
             type: apoToBandType[type] || ParametricEQBandType.PEAK,
             enabled: enabled === "ON",
             channel: currentChannel,
