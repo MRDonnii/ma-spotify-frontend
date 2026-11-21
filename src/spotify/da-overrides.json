@@ -50,6 +50,9 @@
         "radio_started": "Radio startet ud fra {0}",
         "radio_failed": "Kunne ikke starte radio ud fra {0}",
         "eq": {
+            "replace_title": "Erstat EQ?",
+            "replace_text": "{0} har allerede en anden EQ, som bliver erstattet. Tryk først \"Åbn\" ved højttaleren, hvis du vil beholde den.",
+            "replace_confirm": "Erstat",
             "title": "Equalizer",
             "subtitle": "En fuld equalizer til dine højttalere: træk i kurven, brug presets eller importér et, og læg det på så mange højttalere, du vil.",
             "graph_label": "Equalizer-kurve",
