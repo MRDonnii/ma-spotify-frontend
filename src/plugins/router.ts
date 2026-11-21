@@ -210,6 +210,15 @@ export const routes: RouteRecordRaw[] = [
           ),
       },
       {
+        // Spotify layout: "Vis alle" of the new releases row
+        path: "/new-releases",
+        name: "new-releases",
+        component: () =>
+          import(
+            /* webpackChunkName: "new-releases" */ "@/spotify/SpotifyNewReleasesView.vue"
+          ),
+      },
+      {
         path: "/statistics",
         name: "statistics",
         component: () =>
