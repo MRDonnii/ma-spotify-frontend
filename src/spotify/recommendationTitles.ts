@@ -51,6 +51,11 @@ export const KNOWN_RECOMMENDATION_ROWS: Record<string, KnownRow> = {
     name: "Most Played Tracks",
     subtitle: "Your all-time favorites",
   },
+  // rows of the YouTube Music provider
+  mixed_for_you: { name: "Mixed for you" },
+  forgotten_favorites: { name: "Forgotten favorites" },
+  from_your_library: { name: "From your library" },
+  listen_together: { name: "Listen together" },
   never_played_tracks: {
     name: "Never / Rarely Played",
     subtitle: "Discover what you haven't explored yet",
