@@ -2941,6 +2941,22 @@ export class MusicAssistantApi {
 
   // Play Media related functions
 
+  // Spotify layout: may swap what is played for another version first (new releases)
+  public playMediaResolver?: (
+    media:
+      | MediaItemTypeOrItemMapping
+      | MediaItemTypeOrItemMapping[]
+      | string
+      | string[],
+  ) =>
+    | Promise<
+        | MediaItemTypeOrItemMapping
+        | MediaItemTypeOrItemMapping[]
+        | string
+        | string[]
+      >
+    | undefined;
+
   public playMedia(
     media:
       | MediaItemTypeOrItemMapping
@@ -2949,7 +2965,12 @@ export class MusicAssistantApi {
       | string[],
     option?: QueueOption,
     options: PlayMediaOptions = {},
+    resolved = false,
   ): Promise<void> {
+    const swap = resolved ? undefined : this.playMediaResolver?.(media);
+    if (swap) {
+      return swap.then((media) => this.playMedia(media, option, options, true));
+    }
     const payload = {
       // a player's own queue id is its player id; the server routes a grouped
       // or synced player's request to the queue that should handle it
