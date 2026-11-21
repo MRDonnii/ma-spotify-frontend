@@ -42,7 +42,11 @@
           </div>
         </div>
         <!-- progress bar -->
-        <PlayerTimeline v-if="getBreakpointValue('bp6')" show-labels />
+        <PlayerTimeline
+          v-if="getBreakpointValue('bp6')"
+          show-labels
+          class="sp-bar-timeline"
+        />
       </div>
       <div class="mediacontrols-bottom-right sp-bar-right">
         <QueueBtn
