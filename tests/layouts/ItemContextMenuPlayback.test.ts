@@ -27,7 +27,10 @@ const { apiMock, emittedMenus, storeMock } = vi.hoisted(() => ({
   apiMock: {
     getCoreConfigValue: vi.fn(),
     playMedia: vi.fn(),
-    providers: { "test_provider--1": { available: true } },
+    // Spotify layout: the play menu asks radioSupported(), which reads supported_features
+    providers: {
+      "test_provider--1": { available: true, supported_features: [] },
+    },
     providerManifests: {},
     players: {},
   },
