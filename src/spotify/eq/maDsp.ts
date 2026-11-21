@@ -169,6 +169,27 @@ export function fromParametricEq(filter: ParametricEQFilter): EqModel {
 /** Our impulse responses are named "Equalizer: <name> #<hash>". */
 export const IR_PREFIX = "Equalizer: ";
 export const OWN_IR_RE = /^Equalizer: .* #[0-9a-f]{8}$/;
+/** A speaker FIR (WAV) the user added on the Equalizer page: "Equalizer-FIR: <file>". */
+export const USER_FIR_PREFIX = "Equalizer-FIR: ";
+export const isUserFirName = (name: string) => name.startsWith(USER_FIR_PREFIX);
+
+/** The user's own FIR next to the EQ, and every IR that is one (to replace the old). */
+export interface UserFir {
+  filter: DSPFilter | null;
+  ids: Set<string>;
+}
+export const NO_USER_FIR: UserFir = { filter: null, ids: new Set() };
+
+export function userFirFilter(model: EqModel): DSPFilter | null {
+  if (!model.fir?.irId) return null;
+  return {
+    type: DSPFilterType.CONVOLUTION,
+    enabled: model.enabled,
+    ir_id: model.fir.irId,
+    gain: Math.max(-60, Math.min(60, model.fir.gain || 0)),
+  };
+}
+
 export const irName = (label: string, hash: string) =>
   `${IR_PREFIX}${label.slice(0, 60)} #${hash}`;
 
@@ -256,6 +277,7 @@ export function mergeDsp(
   eq: DSPFilter,
   effects: Partial<Record<DSPFilterType, DSPFilter | null>>,
   ownIrIds: Set<string>,
+  userFir: UserFir = NO_USER_FIR,
 ): DSPConfig {
   const slot = new Set(eqSlot(config, ownIrIds));
   const at = slot.size ? Math.min(...slot) : 0;
@@ -267,6 +289,8 @@ export function mergeDsp(
   config.filters.forEach((f, i) => {
     if (i === at) filters.push(eq);
     if (slot.has(i)) return;
+    if (f.type === DSPFilterType.CONVOLUTION && userFir.ids.has(f.ir_id))
+      return;
     if (managed.has(f.type)) {
       // the first filter of a managed type takes the new value, others of that type go
       if (pending.has(f.type)) {
@@ -280,6 +304,9 @@ export function mergeDsp(
   });
   if (!config.filters.length || at >= config.filters.length) filters.push(eq);
   for (const next of pending.values()) if (next) filters.push(next);
+  // the user's own FIR plays right after the EQ
+  if (userFir.filter)
+    filters.splice(filters.indexOf(eq) + 1, 0, userFir.filter);
   return { ...config, enabled: true, filters, preset_id: null };
 }
 
@@ -327,6 +354,7 @@ export function eqStatus(
   eq: DSPFilter,
   effects: Partial<Record<DSPFilterType, DSPFilter | null>>,
   ownIrIds: Set<string>,
+  userFir: UserFir = NO_USER_FIR,
 ): EqStatus {
   const slot = eqSlot(config, ownIrIds);
   if (!slot.length) return "missing";
@@ -340,6 +368,12 @@ export function eqStatus(
       ? have.length === 1 && sameFilter(have[0], want)
       : have.length === 0;
   });
-  if (!eqOk || !fxOk) return "differs";
+  const firs = config.filters.filter(
+    (f) => f.type === DSPFilterType.CONVOLUTION && userFir.ids.has(f.ir_id),
+  );
+  const firOk = userFir.filter
+    ? firs.length === 1 && sameFilter(firs[0], userFir.filter)
+    : firs.length === 0;
+  if (!eqOk || !fxOk || !firOk) return "differs";
   return config.enabled ? "ok" : "dsp_off";
 }
