@@ -22,7 +22,7 @@
       />
       <NativeSelect
         :model-value="band.type"
-        class="h-8 w-36 text-sm"
+        class="h-8 w-36 py-0 text-sm leading-8"
         :aria-label="$t('spotify.eq.type')"
         @update:model-value="setType(String($event) as EqBandType)"
       >
@@ -78,7 +78,7 @@
       <NativeSelect
         v-if="typeHasSlope(band.type)"
         :model-value="slopeValue"
-        class="h-8 w-32 text-sm"
+        class="h-8 w-32 py-0 text-sm leading-8"
         :aria-label="$t('spotify.eq.slope')"
         @update:model-value="setSlope(String($event))"
       >
