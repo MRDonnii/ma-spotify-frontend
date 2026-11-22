@@ -180,3 +180,29 @@ loudness that follows the volume, A/B and blind test, room correction from
 REW measurements, virtual speakers, hearing test.
 
 - 2026-11-21 (Claude AI): safety in the Equalizer – with no EQ saved yet the editor starts from the richest EQ a speaker already has (not a flat one), and "Apply to selected" asks before it replaces a speaker's own different EQ (`EqSpeakerList.vue`, `EqualizerView.vue`, texts `spotify.eq.replace_*`).
+
+## 2026-11-22 (Claude AI): room measurement and automatic correction
+
+"Mål rummet" (top of the Equalizer page and "Mål" per speaker) measures a
+speaker in its room with the phone or a USB measurement microphone in the
+browser and turns the result into an EQ. Code in `src/spotify/eq/measure/`:
+
+| File | Purpose |
+|---|---|
+| `sweep.ts` | Exponential (Farina) log sweep 20 Hz–20 kHz, 9 s, −12 dBFS, faded, 1 s silence before and after; the same function writes `public/room-sweep-48k.wav` (48 kHz mono 16-bit, no tags) and gives the reference for the analysis at the microphone's rate. |
+| `session.ts` | Plays the WAV as a plain URL from Music Assistant's own address (`internal_url`/`base_url` + `/room-sweep-48k.wav`, `QueueOption.PLAY` on that speaker). The builtin provider turns an untagged URL into a sound effect, which MA plays without volume normalization (`helpers/audio.py`), so the sweep is not levelled. Records 22 s, so 1–10 s of speaker/server delay does not matter. Switches the speaker's DSP off for the measurement when it has filters that cannot be modelled, and puts the exact original back in a `finally` (also kept in localStorage and restored on the next visit if the tab was closed). |
+| `recorder.ts` | `getUserMedia` without echo cancellation, noise suppression or gain control, choice of microphone, level meter, recording via an AudioWorklet (script processor as fallback). Needs a secure context: over plain http the dialog explains it instead. |
+| `analysis.ts` | Deconvolution by regularised spectral division (finds the start itself, so any delay works), 0.8 s window, 1/12 octave smoothing in the bass widening to 1/3 octave from 2 kHz, signal/noise and clipping checks, power average of 1–5 positions, UMIK-style calibration files. |
+| `dspResponse.ts` | The response of the speaker's current DSP (parametric EQ, tone control, high/low pass), taken out of the result; anything else asks for DSP off. |
+| `autofit.ts` | Target curves (room curve, flat, own bass/treble) and the automatic fit: up to 10 peak bands, in the room range (≤500 Hz) mostly cuts, boosts ≤ +3 dB and never in the speaker's own roll-off; above that broad ±3 dB only, nothing above 12 kHz. |
+| `RoomMeasureDialog.vue`, `MeasureResult.vue`, `MeasureGraph.vue`, `MeterBar.vue` | The guided flow (speaker, microphone, calibration, positions, warnings, one position after the other with quality feedback) and the result: measured, target and expected curves, target and "new EQ / on top of the current EQ", into the editor. |
+
+The smoothed measurement (240 points) is stored per speaker in the
+`equalizer` user preference (`measurements`) and can be shown again.
+Tests: `measure.test.ts` (sweep and the public file, deconvolution of a
+synthetic room with delay and noise within 1 dB from 35 Hz to 16 kHz,
+quality checks, averaging, calibration, DSP model, auto fit). The whole flow
+was run in headless Chrome against the mock server with a fake microphone
+playing the sweep through a synthetic room. Note: Music Assistant lists the
+files of the frontend folder when it starts, so the sweep is served after
+the server has been restarted with this frontend.
