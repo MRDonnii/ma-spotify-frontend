@@ -78,6 +78,15 @@
           {{ $t(`spotify.eq.status.${states[player.player_id].status}`) }}
         </span>
         <Button
+          variant="ghost"
+          size="sm"
+          :title="$t('spotify.eq.measure.title')"
+          @click="emit('measure', player.player_id)"
+        >
+          <AudioLines class="size-4" />
+          {{ $t("spotify.eq.measure.short") }}
+        </Button>
+        <Button
           v-if="playerEq(player.player_id)"
           variant="ghost"
           size="sm"
@@ -154,7 +163,13 @@ import {
 } from "@/plugins/api/interfaces";
 import { authManager } from "@/plugins/auth";
 import { $t } from "@/plugins/i18n";
-import { Download, RefreshCw, Speaker, TriangleAlert } from "@lucide/vue";
+import {
+  AudioLines,
+  Download,
+  RefreshCw,
+  Speaker,
+  TriangleAlert,
+} from "@lucide/vue";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { toast } from "vue-sonner";
 import { applyEq, speakerStates, type SpeakerState } from "./applyEq";
@@ -169,7 +184,10 @@ const props = defineProps<{
   /** no EQ saved yet: start from the richest EQ a speaker already has */
   startFromSpeaker?: boolean;
 }>();
-const emit = defineEmits<{ load: [model: EqModel, speaker: string] }>();
+const emit = defineEmits<{
+  load: [model: EqModel, speaker: string];
+  measure: [playerId: string];
+}>();
 /** chosen speakers; null = all */
 const chosen = defineModel<string[] | null>("speakers", { required: true });
 

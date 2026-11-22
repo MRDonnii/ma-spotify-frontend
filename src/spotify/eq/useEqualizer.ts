@@ -19,6 +19,33 @@ export interface EqState {
   presets: Record<string, EqModel>;
   /** chosen speakers; null = all */
   speakers: string[] | null;
+  /** the last room measurement per speaker */
+  measurements: Record<string, StoredMeasurement>;
+}
+
+/** A room measurement, smoothed: dB on RESPONSE_FREQS (speaker and room, without its DSP). */
+export interface StoredMeasurement {
+  date: string;
+  positions: number;
+  db: number[];
+}
+
+const MEASUREMENT_POINTS = 240;
+function cleanMeasurements(raw: unknown): Record<string, StoredMeasurement> {
+  const out: Record<string, StoredMeasurement> = {};
+  if (!raw || typeof raw !== "object") return out;
+  for (const [id, m] of Object.entries(
+    raw as Record<string, Partial<StoredMeasurement>>,
+  )) {
+    if (!Array.isArray(m?.db) || m.db.length !== MEASUREMENT_POINTS) continue;
+    if (!m.db.every((v) => Number.isFinite(v))) continue;
+    out[id] = {
+      date: String(m.date ?? ""),
+      positions: Number(m.positions) || 1,
+      db: m.db.map((v) => Math.round(Number(v) * 10) / 10),
+    };
+  }
+  return out;
 }
 
 function readState(): EqState {
@@ -34,6 +61,7 @@ function readState(): EqState {
       raw?.presetName && raw.presetName in presets ? raw.presetName : null,
     presets,
     speakers: Array.isArray(raw?.speakers) ? raw.speakers : null,
+    measurements: cleanMeasurements(raw?.measurements),
   };
 }
 
@@ -65,6 +93,13 @@ export function useEqualizer() {
     state.value.presetName = presetName;
   };
 
+  const saveMeasurement = (playerId: string, m: StoredMeasurement) => {
+    state.value.measurements = {
+      ...state.value.measurements,
+      [playerId]: { ...m, db: m.db.map((v) => Math.round(v * 10) / 10) },
+    };
+  };
+
   const savePreset = (name: string) => {
     state.value.presets = {
       ...state.value.presets,
@@ -91,6 +126,7 @@ export function useEqualizer() {
   return {
     state,
     current: computed(() => state.value.current),
+    saveMeasurement,
     setCurrent,
     savePreset,
     deletePreset,
