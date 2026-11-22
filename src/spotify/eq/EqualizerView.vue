@@ -12,6 +12,12 @@
       <p class="m-0 text-sm text-muted-foreground">
         {{ $t("spotify.eq.subtitle") }}
       </p>
+      <div class="mt-2">
+        <Button variant="secondary" size="sm" @click="openMeasure(null)">
+          <AudioLines class="size-4" />
+          {{ $t("spotify.eq.measure.title") }}
+        </Button>
+      </div>
     </header>
 
     <EqPresetBar />
@@ -40,22 +46,33 @@
       :label="label"
       :start-from-speaker="startFromSpeaker"
       @load="onLoadFromSpeaker"
+      @measure="openMeasure"
+    />
+    <RoomMeasureDialog
+      v-model:open="measureOpen"
+      :initial-player="measurePlayer"
+      :current="current"
+      @apply="onMeasured"
     />
   </div>
 </template>
 
 <script setup lang="ts">
 import { $t } from "@/plugins/i18n";
-import { SlidersHorizontal } from "@lucide/vue";
-import { computed } from "vue";
+import { Button } from "@/components/ui/button";
+import { AudioLines, SlidersHorizontal } from "@lucide/vue";
+import { computed, onMounted, ref } from "vue";
 import { toast } from "vue-sonner";
 import EqAutoEq from "./EqAutoEq.vue";
 import EqEditor from "./EqEditor.vue";
 import EqExtras from "./EqExtras.vue";
 import EqPresetBar from "./EqPresetBar.vue";
 import EqSpeakerList from "./EqSpeakerList.vue";
+import RoomMeasureDialog from "./measure/RoomMeasureDialog.vue";
+import { restorePendingDsp } from "./measure/session";
 import type { EqModel } from "./model";
 import { EQ_PREFERENCE_KEY, useEqualizer } from "./useEqualizer";
+import { api } from "@/plugins/api";
 import { store } from "@/plugins/store";
 
 // what the desktop EQ this is ported from can do, but a speaker's DSP cannot
@@ -92,6 +109,26 @@ function onImported(model: EqModel) {
     speakers: state.value.current.speakers,
   });
 }
+// ---------- room measurement ----------
+const measureOpen = ref(false);
+const measurePlayer = ref<string | null>(null);
+function openMeasure(playerId: string | null) {
+  measurePlayer.value = playerId;
+  measureOpen.value = true;
+}
+function onMeasured(model: EqModel, speaker: string) {
+  setCurrent(model);
+  toast.success($t("spotify.eq.measure.applied", [speaker]));
+}
+// a measurement that switched a speaker's DSP off and never finished puts it back
+onMounted(async () => {
+  const id = await restorePendingDsp();
+  if (id)
+    toast.success(
+      $t("spotify.eq.measure.restored", [api.players[id]?.name ?? id]),
+    );
+});
+
 function onLoadFromSpeaker(model: EqModel, speaker: string) {
   setCurrent({ ...model, effects: state.value.current.effects });
   toast.success($t("spotify.eq.loaded_from_speaker", [speaker]));
