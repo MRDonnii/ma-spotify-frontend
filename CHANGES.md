@@ -206,3 +206,5 @@ was run in headless Chrome against the mock server with a fake microphone
 playing the sweep through a synthetic room. Note: Music Assistant lists the
 files of the frontend folder when it starts, so the sweep is served after
 the server has been restarted with this frontend.
+
+- 2026-11-22 (Claude AI): EQ band selects (type, slope) without vertical padding and with line height = height, so the text is not clipped on iPhone (`EqBandRow.vue`).
