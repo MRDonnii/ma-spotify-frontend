@@ -114,7 +114,10 @@ function play(e: MouseEvent) {
 .sp-tile:focus-within .sp-tile__play {
   opacity: 1;
 }
-@media (hover: none) {
+/* hidden only on touch-only devices: a touch screen PC with a mouse still
+   reports "hover: none" for its primary input, so ask whether ANY input
+   can hover */
+@media (any-hover: none) {
   .sp-tile__play {
     display: none;
   }
