@@ -5,10 +5,11 @@
 # onto that upstream tag and rebuilt. After a good rebase + build the new base
 # is committed and the branch is pushed back to origin (old tip kept as
 # spotify-ui-pre-<version>), so the next rebase only covers one small upstream
-# step. If the rebase or build fails, the stock frontend of that version is
-# deployed instead, so the UI never runs out of step with the server; the
-# conflicting files are written to sync.log and STATUS.txt, and the same failure
-# is not retried until the branch on origin changes (or FORCE=1).
+# step. If the rebase or build fails, the newest working Spotify build stays in
+# use (with the Equalizer and everything else), even though it is a few upstream
+# versions behind the server; set ON_FAIL=stock to deploy the stock frontend
+# instead. The conflicting files are written to sync.log and STATUS.txt, and the
+# same failure is not retried until the branch on origin changes (or FORCE=1).
 #
 # Config (not in git): ~/.config/ma-spotify/deploy.env
 #   MA_URL=http://<server>:8095        # MA server base URL
@@ -41,7 +42,7 @@ fi
 # a failed rebase is only retried when the branch on origin has changed
 failed_file="$UI_DIR/last-failed"
 origin_sha=$(git -C "$REPO_DIR" ls-remote origin refs/heads/spotify-ui | cut -f1) || true
-if [[ "$current" == "stock $frontend_version "* && "${FORCE:-0}" != 1 && -n "$origin_sha" &&
+if [[ -n "$current" && "${FORCE:-0}" != 1 && -n "$origin_sha" &&
   "$(cat "$failed_file" 2>/dev/null)" == "$frontend_version $origin_sha" ]]; then
   exit 0
 fi
@@ -76,6 +77,27 @@ deploy_stock() {
   local conflicts
   conflicts=$(cat "$work/conflicts" 2>/dev/null || true)
   status "FALLBACK stock $frontend_version (server $server_version): spotify-ui needs a manual rebase${conflicts:+ (conflicts: $conflicts)}, see sync.log"
+}
+
+# the newest build of our own that is complete enough to serve
+last_spotify_build() {
+  local dir
+  while read -r dir; do
+    [[ -f "$dir/index.html" && -f "$dir/__init__.py" && -d "$dir/assets" ]] && { echo "$dir"; return 0; }
+  done < <(ls -td "$UI_DIR"/builds/*/ 2>/dev/null)
+  return 1
+}
+
+keep_spotify() {
+  local dir name conflicts
+  dir=$(last_spotify_build) || return 1
+  name=$(basename "$dir")
+  # already in use: leave the files alone
+  [[ "$current" == "spotify-ui ${name%-*} ${name##*-}" ]] ||
+    deploy "${dir%/}" "spotify-ui ${name%-*} ${name##*-}" || return 1
+  conflicts=$(cat "$work/conflicts" 2>/dev/null || true)
+  log "kept spotify-ui $name for server $server_version"
+  status "BEHIND spotify-ui $name kept (server $server_version wants $frontend_version): needs a manual rebase${conflicts:+ (conflicts: $conflicts)}, see sync.log"
 }
 
 work=$(mktemp -d)
@@ -131,8 +153,11 @@ build_spotify() {
 if (build_spotify); then
   rm -f "$failed_file"
 else
-  log "spotify-ui rebase/build onto $frontend_version failed, falling back to stock"
-  deploy_stock
+  log "spotify-ui rebase/build onto $frontend_version failed"
+  if [[ "${ON_FAIL:-keep}" == stock ]] || ! keep_spotify; then
+    log "falling back to stock"
+    deploy_stock
+  fi
   # remember what failed, so the timer does not redo it every 10 minutes
   [[ -z "$origin_sha" ]] || echo "$frontend_version $origin_sha" > "$failed_file"
 fi

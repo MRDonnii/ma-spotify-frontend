@@ -41,9 +41,7 @@ const TAB_ITEMS = new Set(["discover", "search"]);
 const ICON_ITEMS = new Set(["settings"]);
 
 const visibleItems = computed(() =>
-  getMenuItems().filter(
-    (item) => !item.hidden && !item.disabled && !item.action,
-  ),
+  getMenuItems().filter((item) => !item.hidden && !item.action),
 );
 const chipItems = computed(() =>
   visibleItems.value.filter(

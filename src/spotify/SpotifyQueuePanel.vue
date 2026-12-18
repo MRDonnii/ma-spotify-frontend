@@ -1,75 +1,89 @@
 <template>
-  <div
-    ref="queueScrollRef"
-    class="sp-queue ma-scroll"
-    :style="`--queue-title-size: ${queueTitleFontSize}; --queue-subtitle-size: ${queueSubtitleFontSize};`"
-  >
-    <div v-if="queueEnded" class="sp-queue__note">
-      {{ $t("queue_ended") }}
-    </div>
-    <div v-if="!totalItems" class="sp-queue__note">
-      {{ $t("queue_empty") }}
-    </div>
-    <!-- virtual spacer sized to the whole queue; only visible rows render -->
+  <div class="flex min-h-0 flex-1 flex-col">
+    <QueueContextBar class="px-4" :containers="playingFrom" />
     <div
-      v-else
-      class="relative w-full"
-      :class="{ 'sp-queue--dragging': isDragging }"
-      :style="{ height: `${totalSize}px` }"
+      ref="queueScrollRef"
+      class="sp-queue ma-scroll"
+      :style="`--queue-title-size: ${queueTitleFontSize}; --queue-subtitle-size: ${queueSubtitleFontSize};`"
     >
+      <div v-if="queueEnded" class="sp-queue__note">
+        {{ $t("queue_ended") }}
+      </div>
+      <div v-if="!totalItems" class="sp-queue__note">
+        {{ $t("queue_empty") }}
+      </div>
+      <!-- virtual spacer sized to the whole queue; only visible rows render -->
       <div
-        v-for="row in virtualRows"
-        :key="row.index"
-        :ref="measureRow"
-        :data-index="row.index"
-        class="sp-queue__row"
-        :style="{
-          transform: `translateY(${row.vItem.start + rowOffset(row.index)}px)`,
-        }"
+        v-else
+        class="relative w-full"
+        :class="{ 'sp-queue--dragging': isDragging }"
+        :style="{ height: `${totalSize}px` }"
       >
-        <div v-if="row.divider" class="sp-queue__divider">
-          <span>{{ $t(row.divider) }}</span>
-          <span
-            v-if="row.divider === 'up_next' && upNextCount"
-            class="sp-queue__count"
-            >{{ upNextCount }}</span
+        <div
+          v-for="row in virtualRows"
+          :key="row.index"
+          :ref="measureRow"
+          :data-index="row.index"
+          class="sp-queue__row"
+          :style="{
+            transform: `translateY(${row.vItem.start}px)`,
+          }"
+        >
+          <div v-if="row.divider" class="sp-queue__divider">
+            <span>{{ $t(row.divider) }}</span>
+            <span
+              v-if="row.divider === 'up_next' && upNextCount"
+              class="sp-queue__count"
+              >{{ upNextCount }}</span
+            >
+          </div>
+          <!-- only the item slides aside during a drag, not the divider -->
+          <div
+            class="sp-queue__item"
+            :class="{ 'opacity-80': row.autoplay }"
+            :style="{ transform: `translateY(${rowOffset(row.index)}px)` }"
           >
+            <QueueListItem
+              v-if="row.item"
+              :item="row.item"
+              :state="row.state"
+              :is-playing="playerActive"
+              :dragging="draggingIndex === row.index"
+              :marquee-sync="hoveredMarqueeSync"
+              :request-badge-color="requestBadgeColor"
+              :boost-badge-color="boostBadgeColor"
+              @menu="(e: Event) => openQueueItemMenu(e, row.index)"
+              @dragstart="(e: PointerEvent) => startItemDrag(e, row.index)"
+            />
+            <div v-else class="sp-queue__skeleton"></div>
+          </div>
         </div>
-        <QueueModeBanner v-if="row.divider === 'up_next'" />
-        <QueueListItem
-          v-if="row.item"
-          :item="row.item"
-          :state="row.state"
-          :is-playing="playerActive"
-          :dragging="draggingIndex === row.index"
-          :marquee-sync="hoveredMarqueeSync"
-          :request-badge-color="requestBadgeColor"
-          :boost-badge-color="boostBadgeColor"
-          @menu="(e: Event) => openQueueItemMenu(e, row.index)"
-          @dragstart="(e: PointerEvent) => startItemDrag(e, row.index)"
-        />
-        <div v-else class="sp-queue__skeleton"></div>
+        <div
+          v-if="isDragging && draggedItem"
+          class="sp-queue__ghost"
+          :style="{ transform: `translateY(${ghostY}px)` }"
+        >
+          <QueueListItem
+            :item="draggedItem"
+            state="upcoming"
+            ghost
+            :request-badge-color="requestBadgeColor"
+            :boost-badge-color="boostBadgeColor"
+          />
+        </div>
       </div>
-      <div
-        v-if="isDragging && draggedItem"
-        class="sp-queue__ghost"
-        :style="{ transform: `translateY(${ghostY}px)` }"
-      >
-        <QueueListItem
-          :item="draggedItem"
-          state="upcoming"
-          ghost
-          :request-badge-color="requestBadgeColor"
-          :boost-badge-color="boostBadgeColor"
-        />
-      </div>
+      <QueueAutoplayFooter
+        v-if="totalItems"
+        :has-autoplay-items="hasAutoplayItems"
+      />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import QueueListItem from "@/layouts/default/PlayerOSD/QueueListItem.vue";
-import QueueModeBanner from "@/layouts/default/PlayerOSD/QueueModeBanner.vue";
+import QueueAutoplayFooter from "@/layouts/default/PlayerOSD/QueueAutoplayFooter.vue";
+import QueueContextBar from "@/layouts/default/PlayerOSD/QueueContextBar.vue";
 import { useFullscreenQueue } from "@/layouts/default/PlayerOSD/useFullscreenQueue";
 import { ref } from "vue";
 import { sidePanelTab } from "./panel";
@@ -82,6 +96,8 @@ const {
   virtualRows,
   totalItems,
   upNextCount,
+  hasAutoplayItems,
+  playingFrom,
   queueEnded,
   totalSize,
   measureRow,
@@ -120,7 +136,7 @@ const {
   left: 0;
   width: 100%;
 }
-.sp-queue--dragging .sp-queue__row {
+.sp-queue--dragging .sp-queue__item {
   transition: transform 0.18s cubic-bezier(0.2, 0, 0, 1);
 }
 .sp-queue__divider {
