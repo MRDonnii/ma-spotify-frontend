@@ -38,11 +38,11 @@ the second table.
 
 | File | Change |
 |---|---|
-| `src/main.ts` | Imports `spotify/theme.css`. |
+| `src/main.ts` | Imports `spotify/theme.css` and `spotify/vuetifyTheme.ts` (the green accent). |
 | `src/components/navigation/NavUser.vue` | Menu entries moved to the new `NavUserMenuItems.vue` (+ `useNavUserIdentity.ts`) so the avatar button shares them; the menu gains a Settings entry. |
 | `vite.config.ts` | Adds the Figtree web font. |
 | `src/layouts/default/View.vue` | `main-layout--spotify` class and `<SpotifyRightPanel>`. |
-| `src/layouts/default/PlayerSelect.vue` | Panel body is a reusable template. On wide screens it teleports into the right panel instead of the popover, and stays open after a speaker is picked. |
+| `src/layouts/default/PlayerSelect.vue` | Only swaps the `PopoverContent` import for `spotify/SpotifyPlayerPanelContent.vue`, which docks the same body in the right panel on wide screens; the docked panel stays open after a pick. The template is untouched, so upstream edits to it rebase cleanly. |
 | `src/layouts/default/PlayerOSD/Player.vue` | Desktop bar rearranged: heart next to the track, then queue button, speaker chip and volume on the right. The group button is reachable from the speakers panel. The timeline carries an `sp-bar-timeline` class so `theme.css` can lay it out like Spotify's (times beside a 4px bar). |
 | `src/components/HomeWidgetRows.vue` | Recommendation rows pass through `localizeRecommendations` (one line), so untranslated server row names show in Danish. Row kind `spotify` (new releases / your playlists) with the usual drag and hide controls, `withSpotifyRows` around the default row ids, and `SpotifyOrderButton` in edit mode. |
 | `src/layouts/default/PlayerOSD/useFullscreenQueue.ts` | Optional `isVisible` parameter so the docked panel can use the queue logic. The default behaviour is unchanged. |
@@ -58,10 +58,9 @@ the second table.
 | `src/components/details/DetailHero.vue` | Tinted with the cover colour where upstream used the blurred cover. |
 | `src/translations/en.json`, `da.json` | New `spotify.*` keys, with Danish translations. |
 | `src/plugins/i18n.ts` | Merges `spotify/da-extra.json` (≈2000 Danish strings upstream lacks) and `spotify/da-overrides.json` (Playlister/Numre wording) into the Danish locale. |
-| `src/plugins/vuetify.ts` | Primary colour is the Spotify green. |
 | `src/composables/useThemePreference.ts` | "Auto" means the dark Spotify look instead of following the OS. Explicit light/dark still apply. |
 | `tests/…` (BottomNavigation, DetailHero, useThemePreference) | Updated to the intended new behaviour, marked "Spotify layout:". |
-| `deploy/`, `UPSTREAM_BASE` | `ma-ui-sync` script + systemd units that rebase/build/deploy when the server's frontend version changes (fallback: stock frontend). |
+| `deploy/`, `UPSTREAM_BASE` | `ma-ui-sync` script + systemd units that rebase/build/deploy when the server's frontend version changes (on failure the last working Spotify build is kept; `ON_FAIL=stock` for the old behaviour). |
 
 ## Design polish (Claude AI, 2026-11-21)
 

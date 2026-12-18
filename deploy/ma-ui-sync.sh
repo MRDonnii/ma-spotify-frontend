@@ -23,6 +23,10 @@ PATH="$HOME/.local/bin:$PATH"
 log() { echo "$(date '+%F %T') $*" | tee -a "$UI_DIR/sync.log"; }
 status() { echo "$(date '+%F %T') $*" > "$UI_DIR/STATUS.txt"; }
 
+# one run at a time: a manual run and the timer must not write active/ together
+exec 9>"${XDG_RUNTIME_DIR:-/tmp}/ma-ui-sync.lock"
+flock -n 9 || exit 0
+
 # a PAUSE file in UI_DIR holds the current active/ (e.g. the stock UI while debugging)
 [[ -f "$UI_DIR/PAUSE" ]] && exit 0
 
