@@ -217,7 +217,9 @@
                 "mode": {
                     "high_pass": "Højpas"
                 }
-            }
+            },
+            "enable": "Slå DSP til",
+            "reset_confirm": "Det fjerner alle filtre og slår DSP fra for denne afspiller."
         },
         "playerprovider": "Afspillerudbyder",
         "providers_total": "{count} i alt | {count} i alt",
@@ -335,7 +337,9 @@
             "protocol_settings": "Outputprotokol(ler)",
             "preferences": "Præferencer",
             "display_settings": "Visning",
-            "dsp": "DSP"
+            "dsp": "DSP",
+            "group_members": "Gruppemedlemmer",
+            "player_controls": "Afspillerknapper"
         },
         "remote_access_qr_code": "QR-kode",
         "remote_access_qr_code_description": "Scan med din telefons kamera for at forbinde med det samme.",
@@ -2913,5 +2917,46 @@
         "heading": "Ekstra",
         "home_network": "Siden blev åbnet på Music Assistants adresse på hjemmenetværket, så den indlæses kun, mens du er hjemme.",
         "unavailable": "Siden kan kun åbnes på dit hjemmenetværk, men Music Assistants adresse på hjemmenetværket er ukendt."
+    },
+    "add_podcast_url": "Tilføj podcast via URL",
+    "discover_row_empty_hidden": "Her er intet endnu, så rækken er skjult på Hjem, indtil den får indhold.",
+    "nothing_playing": "Intet afspilles",
+    "live_sources": "Livekilder",
+    "move_or_join": {
+        "offer": "Tilbyd at flytte eller deltage i musik",
+        "is_playing": "{player} spiller",
+        "is_playing_title": "{player} spiller {title}",
+        "is_playing_title_artist": "{player} spiller {title} · {artist}",
+        "join": "Spil med",
+        "move_here": "Flyt hertil",
+        "move_playback_here": "Flyt musikken hertil",
+        "hide": "Skjul",
+        "hidden": "Skjult",
+        "hidden_description": "Slå det til igen i afspillerlisten under Visningsindstillinger.",
+        "hidden_for_now": "Skjult for nu",
+        "hidden_for_now_description": "Vises igen, næste gang du skifter afspiller.",
+        "dont_show_again": "Vis ikke igen",
+        "undo": "Fortryd"
+    },
+    "queue_option": {
+        "add_to_mix": "Føj til mixet"
+    },
+    "disc_with_subtitle": "Disk {number} - {subtitle}",
+    "autoplay_next": "Næste: Autoplay",
+    "autoplay_off_queue_end": "Autoplay er slået fra: afspilningen stopper, når køen er slut.",
+    "autoplay_on_queue_end": "Autoplay spiller videre, når din kø er slut.",
+    "queue_playing_from": "Spiller fra",
+    "endless_mix_of": "Endeløst mix af",
+    "endless_mix_queue_end": "Endeløst mix: der tilføjes flere numre undervejs.",
+    "all_genres": "Alle {count} genrer",
+    "genres_of_item": "Alle genrer for {name}",
+    "grouped_with": "Grupperet med {name}",
+    "player_select": {
+        "active_players": "Aktive",
+        "idle_players": "Inaktive",
+        "list_grouped_players": "Vis grupperede afspillere",
+        "web_player_decline": "Nej tak",
+        "web_player_failed": "Kunne ikke starte afspilleren på denne enhed",
+        "web_player_prompt": "Brug denne browser som afspiller."
     }
 }
