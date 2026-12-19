@@ -3,6 +3,8 @@ export const VOLUME_STEP = 1;
 /** Holding a button starts repeating after this long, then steps this often. */
 export const HOLD_DELAY_MS = 450;
 export const HOLD_INTERVAL_MS = 160;
+/** One hold moves the volume at most this much; press again to go on. */
+export const HOLD_MAX_STEPS = 15;
 /** The own target is dropped this long after the last step: by then the player reports it. */
 const TARGET_LIFETIME_MS = 2000;
 
