@@ -60,7 +60,7 @@ the second table.
 | `src/plugins/i18n.ts` | Merges `spotify/da-extra.json` (≈2000 Danish strings upstream lacks) and `spotify/da-overrides.json` (Playlister/Numre wording) into the Danish locale. |
 | `src/composables/useThemePreference.ts` | "Auto" means the dark Spotify look instead of following the OS. Explicit light/dark still apply. |
 | `tests/…` (BottomNavigation, DetailHero, useThemePreference) | Updated to the intended new behaviour, marked "Spotify layout:". |
-| `deploy/`, `UPSTREAM_BASE` | `ma-ui-sync` script + systemd units that rebase/build/deploy when the server's frontend version changes (on failure the last working Spotify build is kept; `ON_FAIL=stock` for the old behaviour). |
+| `deploy/`, `UPSTREAM_BASE` | `deploy-local.sh` puts this working copy straight on the server (push afterwards). `ma-ui-sync` script + systemd units that rebase/build/deploy when the server's frontend version changes (on failure the last working Spotify build is kept; `ON_FAIL=stock` for the old behaviour). |
 
 ## Design polish (Claude AI, 2026-11-21)
 
