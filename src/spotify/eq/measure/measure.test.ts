@@ -30,7 +30,7 @@ import {
   SWEEP_FILE_RATE,
   sweepSignal,
 } from "./sweep";
-import { RECORD_SECONDS } from "./session";
+import { RECORD_SECONDS, RECORD_SECONDS_SLOW, sweepCutOff } from "./session";
 
 const FS = 48000;
 const PUBLIC_FILE = resolve(__dirname, "../../../../public", SWEEP_FILE);
@@ -113,7 +113,12 @@ describe("the sweep", () => {
 describe("sweep file length", () => {
   it("outlasts the recording, so the queue never plays music into it", () => {
     const fileSeconds = SWEEP.leadIn + SWEEP.seconds + SWEEP.tail;
-    expect(fileSeconds).toBeGreaterThan(RECORD_SECONDS + 2);
+    expect(fileSeconds).toBeGreaterThan(RECORD_SECONDS_SLOW + 2);
+  });
+
+  it("records again, longer, only when a slow speaker is cut off", () => {
+    expect(sweepCutOff(SWEEP.leadIn + 1, RECORD_SECONDS)).toBe(false);
+    expect(sweepCutOff(SWEEP.leadIn + 5, RECORD_SECONDS)).toBe(true);
   });
 });
 
