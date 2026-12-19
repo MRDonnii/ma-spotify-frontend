@@ -30,6 +30,7 @@ import {
   SWEEP_FILE_RATE,
   sweepSignal,
 } from "./sweep";
+import { RECORD_SECONDS } from "./session";
 
 const FS = 48000;
 const PUBLIC_FILE = resolve(__dirname, "../../../../public", SWEEP_FILE);
@@ -106,6 +107,13 @@ describe("the sweep", () => {
     for (let i = 0; i < ref.length; i++)
       worst = Math.max(worst, Math.abs(onDisk.samples[i] - ref[i]));
     expect(worst).toBeLessThan(2 / 32767);
+  });
+});
+
+describe("sweep file length", () => {
+  it("outlasts the recording, so the queue never plays music into it", () => {
+    const fileSeconds = SWEEP.leadIn + SWEEP.seconds + SWEEP.tail;
+    expect(fileSeconds).toBeGreaterThan(RECORD_SECONDS + 2);
   });
 });
 

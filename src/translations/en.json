@@ -4322,7 +4322,7 @@
                 "positions": "Microphone positions",
                 "dsp_modelled": "The speaker's own EQ is in the sound while measuring; its known effect is taken out of the result again.",
                 "dsp_off": "The speaker's DSP has filters the measurement cannot take out ({0}). Allow switching its DSP off during each measurement – it is put back exactly as it was afterwards.",
-                "warn_music": "What plays on the speaker stops while it measures; the queue goes on afterwards.",
+                "warn_music": "What plays on the speaker stops, and it stays silent until you press play again yourself.",
                 "warn_volume": "The volume is not changed: set it to a normal, fairly loud listening level and watch the meter.",
                 "warn_quiet": "Keep the room quiet and hold the phone still, pointing up, at ear height where you sit.",
                 "show_last": "Show the last measurement ({0})",

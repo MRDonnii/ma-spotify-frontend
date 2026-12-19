@@ -286,7 +286,7 @@
                 "positions": "Mikrofonplaceringer",
                 "dsp_modelled": "Højttalerens egen EQ er med i lyden under målingen; dens kendte virkning trækkes fra resultatet igen.",
                 "dsp_off": "Højttalerens DSP har filtre, målingen ikke kan trække fra ({0}). Tillad at slå dens DSP fra under hver måling – den sættes præcis tilbage bagefter.",
-                "warn_music": "Det, der spiller på højttaleren, stopper under målingen; køen fortsætter bagefter.",
+                "warn_music": "Det, der spiller på højttaleren, stopper, og den er stille, til du selv trykker play igen.",
                 "warn_volume": "Lydstyrken ændres ikke: skru op til et normalt, ret højt lytteniveau, og hold øje med måleren.",
                 "warn_quiet": "Hold rummet stille, og hold telefonen roligt, pegende opad, i ørehøjde dér hvor du sidder.",
                 "show_last": "Vis sidste måling ({0})",

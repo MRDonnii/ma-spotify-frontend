@@ -7,9 +7,10 @@ export const SWEEP = {
   f2: 20000,
   /** seconds of sweep */
   seconds: 9,
-  /** seconds of silence before and after it in the file */
+  /** seconds of silence before and after it in the file. The tail makes the file outlast the
+   *  recording (RECORD_SECONDS): when the file ends, the queue plays on with music. */
   leadIn: 1,
-  tail: 1,
+  tail: 16,
   /** peak level, dBFS */
   levelDb: -12,
   /** fades, seconds (the low end is slow, so its fade is longer) */
@@ -17,8 +18,10 @@ export const SWEEP = {
   fadeOut: 0.02,
 } as const;
 
-/** The file the speaker plays, served by Music Assistant's web server next to the app. */
-export const SWEEP_FILE = "room-sweep-48k.wav";
+/** The file the speaker plays, served by Music Assistant's web server next to the app. In
+ *  assets/ the server picks up a new file without a restart; a changed sweep needs a new name,
+ *  as the length of the old one may be cached. */
+export const SWEEP_FILE = "assets/room-sweep-48k-26s.wav";
 export const SWEEP_FILE_RATE = 48000;
 
 /** The sweep itself (no silence) at a sample rate. */
