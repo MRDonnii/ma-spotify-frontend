@@ -15,7 +15,8 @@
       :load-paged-data="loadItems"
       :path="listingPath"
       :allow-key-hooks="true"
-      :icon="Folder"
+      :icon="isRoot ? Folder : ArrowLeft"
+      :icon-action="isRoot ? undefined : () => browseUp(router, path!)"
     >
       <template #title>
         <ToolbarHeading
@@ -69,9 +70,12 @@ import {
   MediaType,
 } from "@/plugins/api/interfaces";
 import { store } from "@/plugins/store";
-import { Folder, Shuffle } from "@lucide/vue";
+// Spotify layout: a back arrow inside a folder, the path alone is hard to hit
+import { browseUp } from "@/spotify/browseBack";
+import { ArrowLeft, Folder, Shuffle } from "@lucide/vue";
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import { useRouter } from "vue-router";
 
 export interface Props {
   path?: string;
@@ -79,6 +83,7 @@ export interface Props {
 
 const props = defineProps<Props>();
 const { t } = useI18n();
+const router = useRouter();
 const hasOnlyFolders = ref(false);
 const currentFolder = ref<BrowseFolder>();
 
