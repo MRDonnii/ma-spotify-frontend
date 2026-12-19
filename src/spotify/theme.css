@@ -798,3 +798,11 @@ html body .main-layout--spotify .sp-sidebar [data-sidebar="menu-button"] > svg {
 :root .main-layout--mobile .detail-hero {
   padding-top: var(--device-inset-top);
 }
+
+/* phones: a toolbar back arrow is a full thumb-sized target */
+.main-layout--mobile
+  .v-toolbar.header:not(.detail-hero__toolbar)
+  .v-toolbar__prepend
+  .v-btn:not(:disabled) {
+  height: 44px !important;
+}

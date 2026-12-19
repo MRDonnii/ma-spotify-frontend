@@ -55,6 +55,7 @@ the second table.
 | `src/components/navigation/utils/getMenuItems.ts` | The Equalizer menu entry (`spotify/eq/menu.ts`), before Settings. |
 | `src/views/settings/EditPlayerDsp.vue` | One import: the parametric EQ stage of a speaker's DSP opens `spotify/eq/EqFilterEditor.vue` instead of MA's editor. |
 | `src/components/dsp/DSPParametricEQ.vue` | MA's own APO import knows LSC/HSC, reads cuts written without a gain (`spotify/eq/apoLine.ts`) and uses the Q it derives from BW. |
+| `src/views/BrowseView.vue` | Back arrow in the toolbar inside a folder (`spotify/browseBack.ts`). |
 | `src/views/HomeView.vue` | Toolbar replaced by `SpotifyHomeHeader`. The edit button moves into it. |
 | `src/components/details/DetailHero.vue` | Tinted with the cover colour where upstream used the blurred cover. |
 | `src/translations/en.json`, `da.json` | New `spotify.*` keys, with Danish translations. |
