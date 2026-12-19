@@ -8,11 +8,15 @@ import { QueueOption, type DSPConfig } from "@/plugins/api/interfaces";
 import { analyse, RESPONSE_FREQS, type Analysis } from "./analysis";
 import { dspResponse } from "./dspResponse";
 import type { MicSession } from "./recorder";
-import { logSweep, SWEEP_FILE } from "./sweep";
+import { logSweep, SWEEP, SWEEP_FILE } from "./sweep";
 
-/** Recording length: the 10 s up to the end of the sweep plus room for the speaker's and the
- *  server's delay. The file is longer (SWEEP.tail), so no music plays into the recording. */
-export const RECORD_SECONDS = 22;
+/** Recording length: the 10 s up to the end of the sweep plus a few for the delay. */
+export const RECORD_SECONDS = 15;
+/** Used once more when a slow speaker's sweep ran past the end of the short recording. The
+ *  file is longer still (SWEEP.tail), so no music plays into either of them. */
+export const RECORD_SECONDS_SLOW = 22;
+/** What the room still needs after the sweep to ring out. */
+const RING_OUT_SECONDS = 0.7;
 const PLAY_AFTER_MS = 400;
 const PENDING_KEY = "sp-eq-measure-dsp";
 
@@ -31,14 +35,17 @@ export function playSweep(playerId: string): Promise<void> {
   });
 }
 
-/** One microphone position: record, play the sweep, stop the speaker, analyse. The speaker
- *  stays silent afterwards; music starts only when the user presses play. */
-export async function measurePosition(
+/** Whether the sweep, heard `delayS` into the recording, was cut off by its end. */
+export const sweepCutOff = (delayS: number, recordSeconds: number) =>
+  delayS + SWEEP.seconds + RING_OUT_SECONDS > recordSeconds;
+
+async function recordSweep(
   mic: MicSession,
   playerId: string,
+  seconds: number,
   onProgress?: (fraction: number) => void,
 ): Promise<Analysis> {
-  const recording = mic.record(RECORD_SECONDS, onProgress);
+  const recording = mic.record(seconds, onProgress);
   await new Promise((r) => setTimeout(r, PLAY_AFTER_MS));
   let samples: Float32Array;
   try {
@@ -50,6 +57,18 @@ export async function measurePosition(
   // let the page show "analysing" before the heavy part
   await new Promise((r) => setTimeout(r, 50));
   return analyse(samples, logSweep(mic.sampleRate), mic.sampleRate);
+}
+
+/** One microphone position: record, play the sweep, stop the speaker, analyse. The speaker
+ *  stays silent afterwards; music starts only when the user presses play. */
+export async function measurePosition(
+  mic: MicSession,
+  playerId: string,
+  onProgress?: (fraction: number) => void,
+): Promise<Analysis> {
+  const short = await recordSweep(mic, playerId, RECORD_SECONDS, onProgress);
+  if (short.problem || !sweepCutOff(short.delayS, RECORD_SECONDS)) return short;
+  return recordSweep(mic, playerId, RECORD_SECONDS_SLOW, onProgress);
 }
 
 export interface DspPlan {

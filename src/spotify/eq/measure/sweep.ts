@@ -8,7 +8,7 @@ export const SWEEP = {
   /** seconds of sweep */
   seconds: 9,
   /** seconds of silence before and after it in the file. The tail makes the file outlast the
-   *  recording (RECORD_SECONDS): when the file ends, the queue plays on with music. */
+   *  recording (RECORD_SECONDS_SLOW): when the file ends, the queue plays on with music. */
   leadIn: 1,
   tail: 16,
   /** peak level, dBFS */
