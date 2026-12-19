@@ -46,6 +46,7 @@ import {
   createVolumeStepper,
   HOLD_DELAY_MS,
   HOLD_INTERVAL_MS,
+  HOLD_MAX_STEPS,
 } from "./volumeStepper";
 
 defineOptions({ inheritAttrs: false });
@@ -89,8 +90,14 @@ function startHold(event: PointerEvent, direction: Direction) {
   if (disabled.value || event.button !== 0) return;
   stopHold();
   step(direction);
+  // a release the page never hears about must not run an amplifier to the top:
+  // one hold is limited, and it ends when the app loses the screen
+  window.addEventListener("pointerup", stopHold, { once: true });
+  window.addEventListener("blur", stopHold, { once: true });
+  document.addEventListener("visibilitychange", stopHold, { once: true });
+  let steps = 0;
   const repeat = () => {
-    if (disabled.value) return;
+    if (disabled.value || ++steps > HOLD_MAX_STEPS) return;
     step(direction);
     holdTimer = setTimeout(repeat, HOLD_INTERVAL_MS);
   };
@@ -98,6 +105,9 @@ function startHold(event: PointerEvent, direction: Direction) {
 }
 function stopHold() {
   clearTimeout(holdTimer);
+  window.removeEventListener("pointerup", stopHold);
+  window.removeEventListener("blur", stopHold);
+  document.removeEventListener("visibilitychange", stopHold);
 }
 // the pointer already stepped; only a keyboard or screen reader click is left
 function onClick(event: MouseEvent, direction: Direction) {
