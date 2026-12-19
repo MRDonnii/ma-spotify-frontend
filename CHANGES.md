@@ -43,6 +43,7 @@ the second table.
 | `vite.config.ts` | Adds the Figtree web font. |
 | `src/layouts/default/View.vue` | `main-layout--spotify` class and `<SpotifyRightPanel>`. |
 | `src/layouts/default/PlayerSelect.vue` | Only swaps the `PopoverContent` import for `spotify/SpotifyPlayerPanelContent.vue`, which docks the same body in the right panel on wide screens; the docked panel stays open after a pick. The template is untouched, so upstream edits to it rebase cleanly. |
+| `src/layouts/default/PlayerOSD/PlayerFullscreen.vue` | Only swaps the `PlayerVolume` import for `spotify/SpotifyFullscreenVolume.vue`: minus/plus buttons beside the volume slider on phones. |
 | `src/layouts/default/PlayerOSD/Player.vue` | Desktop bar rearranged: heart next to the track, then queue button, speaker chip and volume on the right. The group button is reachable from the speakers panel. The timeline carries an `sp-bar-timeline` class so `theme.css` can lay it out like Spotify's (times beside a 4px bar). |
 | `src/components/HomeWidgetRows.vue` | Recommendation rows pass through `localizeRecommendations` (one line), so untranslated server row names show in Danish. Row kind `spotify` (new releases / your playlists) with the usual drag and hide controls, `withSpotifyRows` around the default row ids, and `SpotifyOrderButton` in edit mode. |
 | `src/layouts/default/PlayerOSD/useFullscreenQueue.ts` | Optional `isVisible` parameter so the docked panel can use the queue logic. The default behaviour is unchanged. |
