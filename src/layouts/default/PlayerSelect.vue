@@ -7,7 +7,7 @@
       leave-to-class="opacity-0"
     >
       <button
-        v-if="store.showPlayersMenu"
+        v-if="store.showPlayersMenu && !docked"
         type="button"
         :class="[
           'modal-backdrop player-select-backdrop fixed inset-x-0 top-0 z-[997]',
@@ -240,11 +240,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  Popover,
-  PopoverAnchor,
-  PopoverContent,
-} from "@/components/ui/popover";
+import { Popover, PopoverAnchor } from "@/components/ui/popover";
 import { SearchInput } from "@/components/ui/search-input";
 import {
   OFFER_MOVE_OR_JOIN_PREFERENCE,
@@ -285,6 +281,9 @@ import { companionMode } from "@/plugins/companion";
 import { eventbus } from "@/plugins/eventbus";
 import { store } from "@/plugins/store";
 import { webPlayer } from "@/plugins/web_player";
+import { sidePanelTab } from "@/spotify/panel";
+// Spotify layout: docks the panel body in the right panel on wide screens
+import PopoverContent from "@/spotify/SpotifyPlayerPanelContent.vue";
 import { EllipsisVertical } from "@lucide/vue";
 import {
   computed,
@@ -313,6 +312,8 @@ const SECTION_TITLE_KEYS: Record<PlayerSection, string> = {
   idle: "player_select.idle_players",
 };
 
+// the docked panel stays open after a pick, like Spotify's device list
+const docked = computed(() => sidePanelTab.value === "players");
 const playerSearchQuery = ref("");
 const expandedVolumePlayerIds = reactive(new Set<string>());
 const expandedMemberPlayerIds = reactive(new Set<string>());
@@ -553,7 +554,7 @@ function selectPlayer(player: Player) {
   // a pick made while this device's own player starts up wins over it
   cancelWebPlayerSelect();
   activatePlayer(player.player_id);
-  store.showPlayersMenu = false;
+  if (!docked.value) store.showPlayersMenu = false;
 }
 
 // the arrow takes the place of the group button as well: on an idle row that
@@ -567,7 +568,7 @@ function moveMusicHere(player: Player) {
   // a pick made while this device's own player starts up wins over it
   cancelWebPlayerSelect();
   moveHere(player);
-  store.showPlayersMenu = false;
+  if (!docked.value) store.showPlayersMenu = false;
 }
 
 function activatePlayer(playerId: string) {

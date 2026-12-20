@@ -777,5 +777,25 @@
     "recent_searches": "Seneste søgninger",
     "command_center_navigate": "naviger",
     "command_center_open": "åben",
-    "command_center_keep_typing": "Fortsæt med at skrive for at søge..."
+    "command_center_keep_typing": "Fortsæt med at skrive for at søge...",
+    "spotify": {
+        "greeting_morning": "Godmorgen",
+        "greeting_afternoon": "God eftermiddag",
+        "greeting_evening": "Godaften",
+        "greeting_night": "Godnat",
+        "home": "Hjem",
+        "your_library": "Dit bibliotek",
+        "your_playlists": "Dine playlister",
+        "show_all": "Vis alle",
+        "playing_on": "Spiller på",
+        "speakers": "Højttalere",
+        "close_panel": "Luk panel",
+        "more": "Mere",
+        "no_playlists": "Ingen playlister endnu",
+        "playlists_load_failed": "Kunne ikke hente dine playlister",
+        "recents_load_failed": "Kunne ikke hente dine senest afspillede",
+        "sidebar_pinned": "Fastgjort",
+        "account": "Konto",
+        "full_menu": "Hele menuen"
+    }
 }
