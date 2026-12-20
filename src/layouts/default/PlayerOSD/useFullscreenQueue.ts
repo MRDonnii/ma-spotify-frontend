@@ -43,7 +43,12 @@ import { useDisplay } from "vuetify";
 
 export type QueueItemState = "played" | "playing" | "buffered" | "upcoming";
 
-export function useFullscreenQueue(showLyrics: Ref<boolean>) {
+export function useFullscreenQueue(
+  showLyrics: Ref<boolean>,
+  // whether the list is on screen; the docked queue panel passes its own
+  isVisible: () => boolean = () =>
+    store.showFullscreenPlayer && store.showQueueItems && !showLyrics.value,
+) {
   const { name } = useDisplay();
 
   // Marquee sync group shared by the (non-playing) hovered rows.
@@ -391,8 +396,7 @@ export function useFullscreenQueue(showLyrics: Ref<boolean>) {
 
   // Focus the now-playing track when the queue list becomes visible.
   watch(
-    () =>
-      store.showFullscreenPlayer && store.showQueueItems && !showLyrics.value,
+    isVisible,
     (visible) => {
       if (!visible) return;
       followCurrent.value = true;
@@ -406,13 +410,7 @@ export function useFullscreenQueue(showLyrics: Ref<boolean>) {
   watch(
     () => store.activePlayerQueue?.current_index,
     (index) => {
-      if (
-        index == null ||
-        !store.showFullscreenPlayer ||
-        !store.showQueueItems ||
-        showLyrics.value
-      )
-        return;
+      if (index == null || !isVisible()) return;
       if (followCurrent.value) nextTick(() => focusCurrent("smooth"));
     },
   );
@@ -428,11 +426,7 @@ export function useFullscreenQueue(showLyrics: Ref<boolean>) {
       (evt: EventMessage) => {
         if (evt.object_id != store.activePlayerQueue?.queue_id) return;
         invalidate();
-        if (
-          store.showFullscreenPlayer &&
-          store.showQueueItems &&
-          followCurrent.value
-        ) {
+        if (isVisible() && followCurrent.value) {
           nextTick(() => requestAnimationFrame(() => focusCurrent("auto")));
         }
       },
@@ -445,11 +439,7 @@ export function useFullscreenQueue(showLyrics: Ref<boolean>) {
     () => store.activePlayerId,
     () => {
       invalidate(true);
-      if (
-        store.showFullscreenPlayer &&
-        store.showQueueItems &&
-        !showLyrics.value
-      ) {
+      if (isVisible()) {
         followCurrent.value = true;
         nextTick(() => requestAnimationFrame(() => focusCurrent("auto")));
       }
