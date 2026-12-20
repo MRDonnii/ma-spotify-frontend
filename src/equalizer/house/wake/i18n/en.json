@@ -55,7 +55,10 @@
                 "guide_3": "Choose the speaker instead of media_player.CHANGE_ME and save. To switch the wake-up off for holidays, make a toggle helper and choose it.",
                 "guide_4": "Try it: run the automation from Home Assistant while the speaker is quiet. If it plays already, the wake-up does nothing.",
                 "blueprint": "Download blueprint",
-                "blueprint_saved": "The blueprint is downloaded"
+                "blueprint_saved": "The blueprint is downloaded",
+                "remove_title": "Delete {0}?",
+                "remove_help": "The wake-up goes from here. You delete the automation in Home Assistant yourself afterwards.",
+                "remove_yes": "Delete"
             }
         }
     }

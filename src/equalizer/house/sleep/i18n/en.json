@@ -1,0 +1,34 @@
+{
+    "equalizer": {
+        "house": {
+            "sleep": {
+                "title": "Sleep timer",
+                "help": "The music plays on for a while, goes slowly down at the end and stops. Afterwards the volume comes back, so the room starts normally next time.",
+                "page_note": "Music Assistant itself stops the music on time, also when no page is open. The slow fade only works while a page of the app is open. Otherwise the music stops without the fade, and the volume comes back the next time a page opens. To run all of it with no page open, use Home Assistant below.",
+                "none": "There are no rooms right now.",
+                "minutes": "{0} min",
+                "custom": "Min",
+                "custom_of": "Minutes for {0}",
+                "start": "Start",
+                "stop": "Stop timer",
+                "other_time": "Other time …",
+                "moon": "Sleep timer for {0}",
+                "moon_running": "Sleep timer for {0}: {1} left",
+                "only_stops": "Stops without a fade (the timer was set somewhere else).",
+                "will_fade": "Goes slowly down over the last {0} min.",
+                "fading_now": "Going slowly down now.",
+                "started": "Sleep timer in {0}: the music stops in {1} min.",
+                "started_no_fade": "The sleep timer in {0} runs, but the fade could not be saved. The music stops without the fade.",
+                "start_failed": "The sleep timer in {0} could not start: {1}",
+                "stopped": "The sleep timer in {0} is stopped.",
+                "stop_failed": "The sleep timer in {0} could not be stopped: {1}",
+                "newer": "The sleep timers were saved by a newer version of the app. Update the app to change them.",
+                "save_failed": "The sleep timer could not be saved.",
+                "ha_title": "With no page open: Home Assistant",
+                "ha_help": "Download the blueprint, put it in Home Assistant as {0} and make a script for each room. It fades, stops and puts the volume back with no page open.",
+                "blueprint": "Download blueprint",
+                "blueprint_saved": "The blueprint is downloaded."
+            }
+        }
+    }
+}

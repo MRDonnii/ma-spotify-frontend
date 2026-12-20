@@ -27,9 +27,15 @@ export function someoneElse(playerId: string): boolean {
 }
 
 let names: Promise<UserSummary[]> | null = null;
+/** The users every member may see (the share candidates, the signed-in user included), asked
+ *  once; empty when they cannot be read. */
+export function knownUsers(): Promise<UserSummary[]> {
+  names ??= api.getShareCandidates().catch(() => []);
+  return names;
+}
+
 /** The name to show for a user id; null when it is not known. */
 export async function userName(userId: string): Promise<string | null> {
-  names ??= api.getShareCandidates().catch(() => []);
-  const user = (await names).find((u) => u.user_id === userId);
+  const user = (await knownUsers()).find((u) => u.user_id === userId);
   return user ? user.display_name || user.username : null;
 }

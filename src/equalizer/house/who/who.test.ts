@@ -13,7 +13,7 @@ import { queueItem } from "../../../../tests/fixtures/queueItem";
 import { user } from "../../../../tests/fixtures/user";
 import { startedBy } from "./nowPlaying";
 import { whoRooms } from "./rooms";
-import { resetTakeOver, watchTakeOver } from "./takeover";
+import { resetTakeOver, RESTORE_MS, watchTakeOver } from "./takeover";
 
 vi.mock("vue-sonner", () => ({
   toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() },
@@ -72,10 +72,14 @@ describe("taking over a room", () => {
     playing("z", null);
     store.activePlayerId = undefined;
     resetTakeOver();
+    vi.useFakeTimers();
     stop = watchTakeOver();
   });
+  /** the app has opened and put back the speaker it had */
+  const opened = () => vi.advanceTimersByTime(RESTORE_MS + 1);
   afterEach(() => {
     stop();
+    vi.useRealTimers();
     for (const id of ["x", "y", "z"]) {
       delete api.players[id];
       delete api.queues[id];
@@ -94,6 +98,7 @@ describe("taking over a room", () => {
 
   it("warns once when someone else listens there", async () => {
     expect(startedBy(api.players.x)).toBe(OTHER);
+    opened();
     await pick("y");
     await pick("x");
     expect(toast.warning).toHaveBeenCalledOnce();
@@ -109,7 +114,30 @@ describe("taking over a room", () => {
     expect(toast.warning).not.toHaveBeenCalled();
   });
 
+  it("warns on the very first pick once the app has opened", async () => {
+    opened();
+    await pick("x");
+    expect(toast.warning).toHaveBeenCalledOnce();
+  });
+
+  it("waits for the speakers before the app counts as opened", async () => {
+    stop();
+    const saved = { ...api.players };
+    for (const id of Object.keys(api.players)) delete api.players[id];
+    stop = watchTakeOver();
+    vi.advanceTimersByTime(RESTORE_MS * 3);
+    Object.assign(api.players, saved);
+    await nextTick();
+    await pick("x");
+    expect(toast.warning).not.toHaveBeenCalled();
+    opened();
+    await pick("y");
+    await pick("x");
+    expect(toast.warning).toHaveBeenCalledOnce();
+  });
+
   it("does not warn for your own music or music nobody is noted for", async () => {
+    opened();
     await pick("y");
     await pick("z");
     expect(toast.warning).not.toHaveBeenCalled();
@@ -117,6 +145,7 @@ describe("taking over a room", () => {
 
   it("does not warn when the music is paused", async () => {
     api.players.x.playback_state = PlaybackState.PAUSED;
+    opened();
     await pick("y");
     await pick("x");
     expect(toast.warning).not.toHaveBeenCalled();

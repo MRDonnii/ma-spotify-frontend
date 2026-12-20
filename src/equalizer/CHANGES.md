@@ -121,8 +121,14 @@ folder with a `section.ts` that `house/sections.ts` finds by itself, and its tex
 queue item (`userid`); names come from the share candidates, which every member may read. The
 parts and their READMEs: `who/` (who plays where, and a warning before taking over a room someone
 else listens in), `scenes/` and `move/` (user preferences `equalizer_scenes`, `equalizer_move`),
-`wake/` (`equalizer_wake`), `limits/` and `check/` (the speaker check). What has to run while no page
-is open lives in Home Assistant, as generic blueprints with a guide in English and Danish in
+`wake/` (`equalizer_wake`), `limits/` and `check/` (the speaker check), `history/` (what has played,
+from Music Assistant's play history), `wrapped/` (the period's music in big cards, from its
+statistics), `sleep/` (a sleep timer per room that fades and puts the volume back,
+`equalizer_sleep`) and `bedtime/` (one button per child: rooms, volume, tonight's story and the
+sleep timer, `equalizer_bedtime`; it plays as a chosen Music Assistant user, by default the
+room's person, with the command's `user` argument so that user's own music account streams,
+which needs `users.impersonate`; and suggestions for new Danish stories, found for that user and
+added to a Music Assistant playlist). What has to run while no page is open lives in Home Assistant, as generic blueprints with a guide in English and Danish in
 `house/*/homeassistant/`. One rule for the volume: the room's limit (Music Assistant's
 `max_volume`) always applies; in the evening, evening mode can set a lower one, and then the lower
 of the two applies; when the evening ends, the room's limit applies again. Music Assistant counts

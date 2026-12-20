@@ -55,7 +55,10 @@
                 "guide_3": "Vælg højttaleren i stedet for media_player.CHANGE_ME, og gem. Vil du kunne slå vækningen fra i ferier, så lav en til/fra-hjælper og vælg den.",
                 "guide_4": "Prøv den: kør automatiseringen fra Home Assistant, mens højttaleren er stille. Spiller den allerede, gør vækningen ingenting.",
                 "blueprint": "Hent blueprint",
-                "blueprint_saved": "Blueprintet er hentet"
+                "blueprint_saved": "Blueprintet er hentet",
+                "remove_title": "Slet {0}?",
+                "remove_help": "Vækningen forsvinder her. Automatiseringen i Home Assistant skal du selv slette bagefter.",
+                "remove_yes": "Slet"
             }
         }
     }

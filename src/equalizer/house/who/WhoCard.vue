@@ -74,6 +74,11 @@
             : $t("equalizer.house.who.select")
         }}
       </Button>
+      <SleepMoon
+        v-if="room.state === 'playing' || room.state === 'paused'"
+        :player-id="room.player.player_id"
+        :name="room.player.name"
+      />
       <Button v-if="speaker" size="sm" variant="ghost" as-child>
         <RouterLink :to="roomPage(room.player.player_id)">
           <DoorOpen class="size-4" />
@@ -99,6 +104,7 @@ import {
 } from "@lucide/vue";
 import { computed } from "vue";
 import { roomPage } from "../../speakers";
+import SleepMoon from "../sleep/SleepMoon.vue";
 import { nowPlaying, startedBy } from "./nowPlaying";
 import type { WhoRoom } from "./rooms";
 import { useNames } from "./useNames";
