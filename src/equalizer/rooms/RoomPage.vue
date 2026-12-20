@@ -39,6 +39,7 @@
     </header>
 
     <template v-if="player">
+      <MoveHere :player-id="playerId" />
       <div class="flex flex-wrap gap-2">
         <Button
           class="max-sm:w-full"
@@ -262,6 +263,7 @@
 </template>
 
 <script setup lang="ts">
+import MoveHere from "../house/move/MoveHere.vue";
 import {
   AlertDialog,
   AlertDialogAction,

@@ -1,0 +1,33 @@
+{
+    "equalizer": {
+        "house": {
+            "who": {
+                "title": "Who plays where",
+                "intro": "Every room, what it plays and who started it. It updates by itself.",
+                "state": {
+                    "playing": "Playing",
+                    "paused": "Paused",
+                    "idle": "Quiet",
+                    "off": "Switched off",
+                    "unavailable": "Not available"
+                },
+                "started_by": "Started by {0}",
+                "you": "you",
+                "unknown": "unknown",
+                "someone_else": "{0} is listening here",
+                "someone_else_unknown": "Someone else is listening here",
+                "together": "Plays along with: {0}",
+                "volume": "Volume {0} %",
+                "muted": "Sound off",
+                "nothing": "Nothing playing",
+                "room_page": "Room page",
+                "select": "Control this room",
+                "selected": "You control this room",
+                "selected_toast": "You now control {0}",
+                "empty": "No speakers found.",
+                "takeover": "{0} is listening in {1} right now. What you start replaces what {0} is hearing.",
+                "takeover_unknown": "Someone else is listening in {0} right now. What you start replaces their music."
+            }
+        }
+    }
+}

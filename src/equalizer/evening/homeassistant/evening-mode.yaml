@@ -84,12 +84,17 @@ blueprint:
       input:
         evening_volume:
           name: In the evening
-          description: At 100 the volume limit is never touched.
+          description: >
+            Evening mode's limit. It only ever lowers the room's limit: the lower of the two
+            applies in the evening. At 100 the room's limit applies.
           default: 100
           selector:
             number: { min: 10, max: 100, unit_of_measurement: "%" }
         normal_volume:
           name: Otherwise
+          description: >
+            The room's limit, which applies at all other times. The Equalizer page fills it in;
+            copy the automation again after changing the room's limit there.
           default: 100
           selector:
             number: { min: 10, max: 100, unit_of_measurement: "%" }
@@ -186,10 +191,10 @@ actions:
         then:
           - stop: "The sound was not changed. Make the presets again on the Equalizer page."
             error: true
-  - alias: The highest volume
+  - alias: The highest volume (the room's limit, or the evening's when that is lower)
     if:
       - condition: template
-        value_template: "{{ evening_volume | int < 100 }}"
+        value_template: "{{ evening_volume | int < 100 or normal_volume | int < 100 }}"
     then:
       - action: rest_command.music_assistant_command
         data:
@@ -197,5 +202,5 @@ actions:
           args:
             player_id: "{{ ma_player }}"
             values:
-              max_volume: "{{ (evening_volume if evening else normal_volume) | int }}"
+              max_volume: "{{ ([evening_volume | int, normal_volume | int] | min) if evening else normal_volume | int }}"
         response_variable: limited

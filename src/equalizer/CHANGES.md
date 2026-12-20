@@ -10,16 +10,18 @@ Every hook is marked `Equalizer:`.
 
 | File                                                               | Change                                                                                                                                            |
 | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/plugins/router.ts`                                            | The route `/equalizer/:playerId?`, loaded when it is opened.                                                                                      |
+| `src/plugins/router.ts`                                            | The route `/equalizer/:playerId?`, loaded when it is opened, and `/house/:section?` (the house page).                                             |
 | `src/plugins/i18n.ts`                                              | Merges the texts of `i18n/` into each language (`messages.ts`).                                                                                   |
-| `src/components/navigation/utils/getMenuItems.ts`                  | The menu entry (`menu.ts`), before Settings.                                                                                                      |
+| `src/components/navigation/utils/getMenuItems.ts`                  | The menu entries (`menu.ts`, `house/menu.ts`), before Settings.                                                                                   |
 | `src/views/settings/EditPlayerDsp.vue`                             | One import: the parametric EQ of a speaker's DSP opens `EqFilterEditor.vue`.                                                                      |
 | `src/layouts/default/PlayerOSD/PlayerFullscreenHeaderControls.vue` | The EQ button of the full-screen player (`EqPlayerButton.vue`).                                                                                   |
 | `src/App.vue`                                                      | Starts evening mode's runner (`evening/runner.ts`) once signed in. Puts a speaker's DSP back when the app opens after a cut-off test (`menu.ts`). |
+| `src/App.vue`                                                      | Starts the warning before taking over a room someone else listens in (`house/who/takeover.ts`).                                                   |
 | `tests/components/navigation/getMenuItems.test.ts`                 | Expects the menu entry.                                                                                                                           |
 
-New files outside the module: `public/assets/room-sweep-48k-26s.wav` (the test sound) and
-`public/assets/room-silence-20s.wav` (starts a speaker without a sound of its own in the way).
+New files outside the module: `public/assets/room-sweep-48k-26s.wav` (the test sound),
+`public/assets/room-silence-20s.wav` (starts a speaker without a sound of its own in the way) and
+`public/assets/house-test-chime.wav` (the speaker check's short test sound).
 
 ## What is where
 
@@ -37,6 +39,7 @@ New files outside the module: `public/assets/room-sweep-48k-26s.wav` (the test s
 | `measure/*.vue`                                                                                                                                                                                    | The measuring dialog.                                                                                                                                   |
 | `placement/`                                                                                                                                                                                       | Where the speakers should stand, see below.                                                                                                             |
 | `taste/`                                                                                                                                                                                           | The listening test ("My taste"): the search, its sounds, the test on a speaker, and the layer it becomes.                                               |
+| `house/`                                                                                                                                                                                           | The house page: who plays where, scenes, moving the music, waking up, volume limits and the speaker check.                                              |
 
 ## How it works
 
@@ -110,6 +113,21 @@ gain are in the user preference `equalizer_levels`, together with what it had be
 gain has arrived, so a closed page or a lost connection never mixes the two up. A DSP that was off is
 switched on with its filters and gains off, and goes back exactly. The volume a speaker had before a
 check is kept in the browser (`sp-eq-level-volume`) until it is back.
+
+**Whole house** (`house/`, route `/house/<section>`). One page for all rooms. Each part is a
+folder with a `section.ts` that `house/sections.ts` finds by itself, and its texts in its own
+`i18n/`, which `house/messages.ts` finds by itself, so a new part changes no shared file.
+`house/owner.ts` says who started what a speaker plays: Music Assistant notes the user on every
+queue item (`userid`); names come from the share candidates, which every member may read. The
+parts and their READMEs: `who/` (who plays where, and a warning before taking over a room someone
+else listens in), `scenes/` and `move/` (user preferences `equalizer_scenes`, `equalizer_move`),
+`wake/` (`equalizer_wake`), `limits/` and `check/` (the speaker check). What has to run while no page
+is open lives in Home Assistant, as generic blueprints with a guide in English and Danish in
+`house/*/homeassistant/`. One rule for the volume: the room's limit (Music Assistant's
+`max_volume`) always applies; in the evening, evening mode can set a lower one, and then the lower
+of the two applies; when the evening ends, the room's limit applies again. Music Assistant counts
+the volume within the limit (100 % is the limit), it does not cut it off. The rule is in
+`evening/rule.ts`; reading and setting a room's limit is in `evening/control.ts`.
 
 ## Not included
 

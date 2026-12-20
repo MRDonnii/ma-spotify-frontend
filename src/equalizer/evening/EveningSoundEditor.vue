@@ -97,7 +97,7 @@
           :disabled="noVolume"
           @update:model-value="
             (v) => {
-              draft.maxVolume = v ? START_VOLUME : null;
+              draft.maxVolume = v ? capEvening(START_VOLUME, room) : null;
               save();
             }
           "
@@ -106,18 +106,28 @@
       <div v-if="draft.maxVolume !== null" class="flex items-center gap-3">
         <Slider
           class="min-h-11"
-          :model-value="[draft.maxVolume]"
+          :model-value="[shownMax]"
           :min="MAX_VOLUME_RANGE.min"
-          :max="MAX_VOLUME_RANGE.max"
+          :max="top"
           :step="5"
+          :disabled="top <= MAX_VOLUME_RANGE.min"
           :thumb-label="$t('equalizer.evening.max_volume')"
           @update:model-value="(v) => v && (draft.maxVolume = v[0])"
           @value-commit="save"
         />
         <span class="w-12 shrink-0 text-right text-sm tabular-nums"
-          >{{ draft.maxVolume }} %</span
+          >{{ shownMax }} %</span
         >
       </div>
+      <p
+        v-if="draft.maxVolume !== null && capped"
+        class="m-0 mt-1 text-xs text-muted-foreground"
+      >
+        {{ $t("equalizer.evening.max_volume_cap", [room]) }}
+      </p>
+      <p v-if="!noVolume" class="m-0 mt-1 text-xs text-muted-foreground">
+        {{ $t("equalizer.evening.volume_rule") }}
+      </p>
     </div>
   </div>
 </template>
@@ -137,7 +147,7 @@ import { $t } from "@/plugins/i18n";
 import { useDebounceFn } from "@vueuse/core";
 import { computed, reactive, ref, watch } from "vue";
 import { toast } from "vue-sonner";
-import { hasVolume, readEvening, switchEvening } from "./control";
+import { hasVolume, readEvening, roomLimit, switchEvening } from "./control";
 import {
   BASS_RANGE,
   MAX_VOLUME_RANGE,
@@ -147,6 +157,7 @@ import {
   type EveningSound,
   type Strength,
 } from "./layer";
+import { capEvening, eveningTop } from "./rule";
 import { soundFor, without } from "./state";
 import { eveningState as state, updateEvening } from "./store";
 
@@ -172,6 +183,25 @@ const noVolume = computed(
   () =>
     !!target.value &&
     !hasVolume(props.speakers.find((p) => p.player_id === target.value)),
+);
+
+// the one rule: an evening limit is never above the room's own
+const FULL_VOLUME = 100;
+const room = ref(FULL_VOLUME);
+watch(
+  target,
+  async (id) => {
+    room.value = FULL_VOLUME;
+    if (!id || noVolume.value) return;
+    const limit = await roomLimit(id).catch(() => FULL_VOLUME);
+    if (target.value === id) room.value = limit;
+  },
+  { immediate: true },
+);
+const top = computed(() => eveningTop(room.value));
+const capped = computed(() => top.value < MAX_VOLUME_RANGE.max);
+const shownMax = computed(() =>
+  capEvening(draft.maxVolume ?? START_VOLUME, room.value),
 );
 
 async function apply(ids: string[]) {
@@ -202,6 +232,8 @@ const saveLater = useDebounceFn(async (id: string, sound: EveningSound) => {
 }, SAVE_DELAY_MS);
 function save() {
   dirty = true;
+  if (draft.maxVolume !== null)
+    draft.maxVolume = capEvening(draft.maxVolume, room.value);
   void saveLater(target.value, { ...draft });
 }
 function choose(strength: Strength) {

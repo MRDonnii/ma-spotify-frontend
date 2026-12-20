@@ -1,0 +1,24 @@
+{
+    "equalizer": {
+        "house": {
+            "limits": {
+                "title": "Volume limits",
+                "help": "The highest volume in each room. It holds whoever or whatever turns it up: the app, Home Assistant or the speaker itself.",
+                "scaled": "The volume counts within the limit, so full volume is the most the room may play.",
+                "amplifier": "If the speaker drives an amplifier, set a limit here.",
+                "read_only": "You can see the limits, but only a user who may change the speakers' settings can change them.",
+                "none": "There are no speakers.",
+                "read_failed": "The limit could not be read.",
+                "most": "At most",
+                "most_of": "Highest volume in {0}",
+                "volume_now": "Volume now {0} %",
+                "volume_muted": "Muted ({0} %)",
+                "evening_now": "In the evening at most {0} %",
+                "saved": "Saved",
+                "failed": "Not saved",
+                "saved_toast": "{0} now plays at most {1} %",
+                "failed_toast": "The limit for {0} was not saved: {1}"
+            }
+        }
+    }
+}

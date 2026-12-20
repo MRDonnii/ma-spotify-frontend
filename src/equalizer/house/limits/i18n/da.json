@@ -1,0 +1,24 @@
+{
+    "equalizer": {
+        "house": {
+            "limits": {
+                "title": "Grænser",
+                "help": "Den højeste lydstyrke i hvert rum. Den gælder, uanset hvem eller hvad der skruer op: appen, Home Assistant eller højttaleren selv.",
+                "scaled": "Lydstyrken regnes inden for grænsen, så fuld lydstyrke er det højeste, rummet må.",
+                "amplifier": "Styrer højttaleren en forstærker, så sæt en grænse her.",
+                "read_only": "Du kan se grænserne, men kun en bruger, der må ændre højttalernes indstillinger, kan ændre dem.",
+                "none": "Der er ingen højttalere.",
+                "read_failed": "Grænsen kunne ikke læses.",
+                "most": "Højst",
+                "most_of": "Højeste lydstyrke i {0}",
+                "volume_now": "Lydstyrke nu {0} %",
+                "volume_muted": "Lyden er slået fra ({0} %)",
+                "evening_now": "Om aftenen højst {0} %",
+                "saved": "Gemt",
+                "failed": "Blev ikke gemt",
+                "saved_toast": "{0} spiller nu højst {1} %",
+                "failed_toast": "Grænsen for {0} blev ikke gemt: {1}"
+            }
+        }
+    }
+}

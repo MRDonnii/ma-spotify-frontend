@@ -13,6 +13,7 @@ import levelsDa from "./levels/i18n/da.json";
 import levelsEn from "./levels/i18n/en.json";
 import movesDa from "./moves/i18n/da.json";
 import movesEn from "./moves/i18n/en.json";
+import { applyHouseMessages } from "./house/messages";
 
 interface MessageTarget {
   mergeLocaleMessage: (
@@ -35,4 +36,5 @@ export function applyEqualizerMessages(target: MessageTarget) {
   target.mergeLocaleMessage("da", levelsDa);
   target.mergeLocaleMessage("en", movesEn);
   target.mergeLocaleMessage("da", movesDa);
+  applyHouseMessages(target);
 }

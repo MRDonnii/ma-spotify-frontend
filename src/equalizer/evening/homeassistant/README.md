@@ -53,6 +53,18 @@ blueprint calls Music Assistant's web API through `rest_command`.
   not change them here.
 - The automation checks what the speaker plays first and does nothing when it is right already.
 
+## The highest volume
+
+One rule: the room's limit always applies. In the evening, evening mode can set a lower one;
+then the lower of the two applies. When the evening ends, the room's limit applies again.
+
+- _Otherwise_ (`normal_volume`) is the room's limit. The Equalizer page fills it in from the room's
+  limit (Whole house → Volume limits). If you change the room's limit there, copy the automation
+  again, or the next morning puts the old one back.
+- _In the evening_ (`evening_volume`) is evening mode's limit. It only ever lowers: in the evening
+  the speaker gets the lower of the two.
+- With both at 100 the automation never touches the limit.
+
 ---
 
 # Aftentilstand med Home Assistant
@@ -93,3 +105,15 @@ blueprintet bruger Music Assistants web-API gennem `rest_command`.
   ikke her.
 - Automatiseringen ser først efter, hvad højttaleren spiller med, og gør ingenting, hvis det
   allerede er rigtigt.
+
+## Højeste lydstyrke
+
+Én regel: Rummets grænse gælder altid. Om aftenen kan aftentilstand sætte en lavere grænse; så
+gælder den laveste af de to. Når aftenen slutter, gælder rummets grænse igen.
+
+- _Otherwise_ (`normal_volume`) er rummets grænse. Equalizer-siden udfylder den med rummets grænse
+  (Hele huset → Grænser). Ændrer du rummets grænse dér, så kopiér automatiseringen igen, ellers
+  sætter næste morgen den gamle tilbage.
+- _In the evening_ (`evening_volume`) er aftentilstandens grænse. Den kan kun sænke: om aftenen får
+  højttaleren den laveste af de to.
+- Står begge på 100, rører automatiseringen aldrig grænsen.
