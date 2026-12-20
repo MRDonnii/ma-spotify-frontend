@@ -28,7 +28,12 @@ else
   if [[ ! "$source" -ef "$UI_DIR/$saved" ]]; then
     # under another name until it is whole: a folder in builds/ can be trusted
     mkdir -p "$UI_DIR/$saved.part"
-    rsync -rt --delete "$source/" "$UI_DIR/$saved.part/"
+    # in place: a network drive sometimes refuses rsync's temporary files. Once more if it fails
+    for try in 1 2; do
+      rsync -rt --inplace --delete "$source/" "$UI_DIR/$saved.part/" && break
+      [[ $try == 1 ]] || exit 1
+      sleep 3
+    done
     rm -rf "${UI_DIR:?}/$saved"
     mv "$UI_DIR/$saved.part" "$UI_DIR/$saved"
   fi
