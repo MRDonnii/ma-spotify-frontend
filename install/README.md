@@ -20,7 +20,7 @@ På den maskine, hvor Docker kører (på Unraid: brug en mappe under `/mnt/user/
 
 ```bash
 export MA_UI_DIR=/opt/ma-ui          # Unraid: /mnt/user/appdata/ma-ui
-export GITHUB_TOKEN=...              # kun mens projektet er privat
+curl -fsSLO https://raw.githubusercontent.com/MRDonnii/ma-spotify-frontend/spotify-ui/install/install.sh
 bash install.sh
 ```
 
@@ -48,10 +48,10 @@ Venstre side er mappen på maskinen (`MA_UI_DIR`), højre side skal stå præcis
 
 ## 3. Hold den opdateret
 
-Kør scriptet jævnligt, fx hver time med cron. Det henter kun noget, når der er en ny udgave til din server:
+Læg scriptet i mappen, og kør det jævnligt, fx hver time med cron. Det henter kun noget, når der er en ny udgave til din server:
 
 ```
-17 * * * * MA_UI_DIR=/opt/ma-ui GITHUB_TOKEN=... bash /opt/ma-ui/install.sh
+17 * * * * MA_UI_DIR=/opt/ma-ui bash /opt/ma-ui/install.sh
 ```
 
 Opdateres Music Assistant, før der er en udgave til den nye version, bliver den gamle brugerflade stående, til den er klar.

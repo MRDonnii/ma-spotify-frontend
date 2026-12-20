@@ -5,7 +5,7 @@
 #
 #   MA_URL        address of Music Assistant   (default http://localhost:8095)
 #   MA_UI_DIR     where the files are kept     (default /opt/ma-ui)
-#   GITHUB_TOKEN  needed while the repository is private
+#   GITHUB_TOKEN  optional, for a private copy of the repository
 set -euo pipefail
 
 MA_URL=${MA_URL:-http://localhost:8095}
@@ -27,7 +27,7 @@ current=$(cat "$DEST/VERSION.txt" 2>/dev/null || true)
 echo "Music Assistant $server bruger brugerflade $wanted (installeret her: ${current:-intet})"
 
 releases=$(curl -fsSL -m 30 "${auth[@]}" "https://api.github.com/repos/$REPO/releases?per_page=100") ||
-  die "kan ikke læse udgivelserne på $REPO (privat repo kræver GITHUB_TOKEN)"
+  die "kan ikke læse udgivelserne på $REPO (et privat repo kræver GITHUB_TOKEN)"
 # newest release for exactly this frontend version; tags are eq-<version>-<sha>
 tag=$(grep -oE '"tag_name": ?"eq-[^"]+"' <<<"$releases" | sed -E 's/.*"(eq-[^"]+)"/\1/' |
   grep -F "eq-$wanted-" | head -1) || true
