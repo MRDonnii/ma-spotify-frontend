@@ -26,6 +26,7 @@ import {
 import { Component } from "vue";
 // Equalizer:
 import { EQUALIZER_MENU_ITEM } from "@/equalizer/menu";
+import { HOUSE_MENU_ITEM } from "@/equalizer/house/menu";
 
 export type MenuGroup = "explore" | "library" | "plugins" | "system";
 
@@ -226,6 +227,7 @@ const MENU_ITEM_REGISTRY: MenuItemDefinition[] = [
   },
   // Equalizer: the speakers' equalizer
   EQUALIZER_MENU_ITEM,
+  HOUSE_MENU_ITEM, // Equalizer: the house page
   {
     id: "settings",
     label: "settings.settings",

@@ -37,6 +37,8 @@
     :note="note"
     @toggle="evening.toggle"
   />
+  <!-- the house page: move what plays to another room, for everyone who may control players -->
+  <MoveMusicButton />
 </template>
 
 <script setup lang="ts">
@@ -57,6 +59,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import EveningButton from "./evening/EveningButton.vue";
 import EveningMenu from "./evening/EveningMenu.vue";
+import MoveMusicButton from "./house/move/MoveMusicButton.vue";
 import { useEvening } from "./evening/useEvening";
 import { hasEq } from "./hasEq";
 import { eqSpeaker, groupNote, roomPage } from "./speakers";

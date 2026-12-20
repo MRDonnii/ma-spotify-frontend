@@ -2,6 +2,7 @@ import { api, ConnectionState } from "@/plugins/api";
 import {
   DSPFilterType,
   PlaybackState,
+  PlayerType,
   type DSPConfig,
   type DSPConfigPreset,
   type User,
@@ -22,6 +23,9 @@ import {
   keepPresets,
   liftLimit,
   makePresets,
+  readLimits,
+  roomLimit,
+  setRoomLimit,
   switchByHand,
   switchEvening,
 } from "./control";
@@ -326,6 +330,7 @@ describe("evening mode with the server", () => {
   let held: Record<string, DSPConfig>;
   let presets: DSPConfigPreset[];
   let maxVolume: number | null;
+  let minVolume: number;
   const saves = () => vi.mocked(api.saveDSPConfig).mock.calls.length;
   const saved = () => readState(server.preferences![EVENING_PREFERENCE_KEY]);
   const set = (part: object) => {
@@ -343,6 +348,7 @@ describe("evening mode with the server", () => {
     held = { a: dsp(), b: dsp({ enabled: false }) };
     presets = [];
     maxVolume = 80;
+    minVolume = 0;
     for (const id of ["a", "b"])
       api.players[id] = player({
         player_id: id,
@@ -378,7 +384,12 @@ describe("evening mode with the server", () => {
       return next;
     });
     vi.spyOn(api, "getPlayerConfigValue").mockImplementation(
-      async () => maxVolume,
+      async (_id, key) =>
+        key === "max_volume"
+          ? maxVolume
+          : key === "min_volume"
+            ? minVolume
+            : null,
     );
     vi.spyOn(api, "savePlayerConfig").mockImplementation(async (_id, v) => {
       maxVolume = v.max_volume as number;
@@ -441,6 +452,94 @@ describe("evening mode with the server", () => {
     set({ sound: { ...DEFAULT_SOUND, maxVolume: 40 } });
     await switchEvening("a", true);
     expect(maxVolume).toBe(30);
+  });
+
+  describe("the room's limit (one rule with evening mode)", () => {
+    const evening40 = { sound: { ...DEFAULT_SOUND, maxVolume: 40 } };
+
+    it("is Music Assistant's limit outside the evening", async () => {
+      expect(await roomLimit("a")).toBe(80);
+      expect(await readLimits("a")).toEqual({ room: 80, evening: null });
+      await setRoomLimit("a", 60);
+      expect(maxVolume).toBe(60);
+      expect(await roomLimit("a")).toBe(60);
+      expect(saved().limits).toEqual({});
+    });
+
+    it("is the one from before while evening mode has lowered it", async () => {
+      set(evening40);
+      await switchEvening("a", true);
+      expect(maxVolume).toBe(40);
+      expect(await readLimits("a")).toEqual({ room: 80, evening: 40 });
+      expect(await roomLimit("a")).toBe(80);
+    });
+
+    it("keeps the evening's lower limit when the room's is changed in the evening", async () => {
+      set(evening40);
+      await switchEvening("a", true);
+      await setRoomLimit("a", 60);
+      expect(maxVolume).toBe(40);
+      expect(saved().limits.a).toEqual({ before: 60, set: 40 });
+      // below the evening's: the room's applies, and nothing is left to put back
+      await setRoomLimit("a", 30);
+      expect(maxVolume).toBe(30);
+      expect(saved().limits).toEqual({});
+      await switchEvening("a", false);
+      expect(maxVolume).toBe(30);
+    });
+
+    it("puts the changed room limit back when the evening ends", async () => {
+      set(evening40);
+      await switchEvening("a", true);
+      await setRoomLimit("a", 70);
+      await switchEvening("a", false);
+      expect(maxVolume).toBe(70);
+      expect(saved().limits).toEqual({});
+      expect(await roomLimit("a")).toBe(70);
+    });
+
+    it("lowers to the evening's when the room's is raised above it in the evening", async () => {
+      maxVolume = 30;
+      set(evening40);
+      await switchEvening("a", true);
+      // the room's was lower, so evening mode left it alone
+      expect(saved().limits).toEqual({});
+      await setRoomLimit("a", 90);
+      expect(maxVolume).toBe(40);
+      expect(saved().limits.a).toEqual({ before: 90, set: 40 });
+      await switchEvening("a", false);
+      expect(maxVolume).toBe(90);
+    });
+
+    it("counts a limit changed by hand as the room's", async () => {
+      set(evening40);
+      await switchEvening("a", true);
+      maxVolume = 55;
+      expect(await readLimits("a")).toEqual({ room: 55, evening: null });
+      // set again in the evening, the rule holds: the lower of the two
+      await setRoomLimit("a", 65);
+      expect(maxVolume).toBe(40);
+      expect(saved().limits.a).toEqual({ before: 65, set: 40 });
+    });
+
+    it("counts no value as no limit", async () => {
+      maxVolume = null;
+      expect(await roomLimit("a")).toBe(100);
+    });
+
+    it("refuses a limit below the speaker's lowest volume", async () => {
+      minVolume = 20;
+      await expect(setRoomLimit("a", 10)).rejects.toThrow();
+      expect(maxVolume).toBe(80);
+    });
+
+    it("refuses a speaker without volume control and groups", async () => {
+      api.players.a = { ...api.players.a, volume_control: "none" };
+      await expect(setRoomLimit("a", 50)).rejects.toThrow();
+      api.players.b = { ...api.players.b, type: PlayerType.GROUP };
+      await expect(setRoomLimit("b", 50)).rejects.toThrow();
+      expect(maxVolume).toBe(80);
+    });
   });
 
   it("waits while the speaker is measured", async () => {

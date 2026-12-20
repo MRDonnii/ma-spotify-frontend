@@ -1,0 +1,9 @@
+{
+    "equalizer": {
+        "house": {
+            "title": "Whole house",
+            "subtitle": "All rooms at once: what plays where, scenes, waking up, volume limits and a check of every speaker.",
+            "sections": "Parts of the page"
+        }
+    }
+}

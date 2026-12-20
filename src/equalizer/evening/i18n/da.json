@@ -40,7 +40,7 @@
             "compressor": "Dæmp de høje steder",
             "compressor_help": "Skruer ned, når musikken bliver kraftig, så der er mindre forskel på højt og lavt.",
             "max_volume": "Højeste lydstyrke",
-            "max_volume_help": "Skyderen går så kun op til den. Når aftentilstand slutter, er grænsen væk, men lydstyrken bliver, hvor den er.",
+            "max_volume_help": "Skyderen går så kun op til den. Når aftenen slutter, gælder rummets grænse igen, men lydstyrken bliver, hvor den er.",
             "max_volume_none": "Music Assistant styrer ikke lydstyrken på den her højttaler.",
             "plan": "Til og fra af sig selv",
             "plan_help": "Vælg, hvornår aftentilstand skal slås til og fra. Det, du selv slår til eller fra, gælder indtil næste skift.",
@@ -98,7 +98,12 @@
             "sum_times": "Til kl. {0}, fra kl. {1}",
             "sum_plans": "{0} planer",
             "sum_by_app": "kun mens appen er åben",
-            "sum_by_ha": "styres af Home Assistant"
+            "sum_by_ha": "styres af Home Assistant",
+            "max_volume_cap": "Kan ikke være højere end rummets grænse, {0} %.",
+            "volume_rule": "Rummets grænse gælder altid. Om aftenen kan aftentilstand sætte en lavere grænse; så gælder den laveste af de to. Når aftenen slutter, gælder rummets grænse igen.",
+            "limit_no_volume": "Music Assistant styrer ikke lydstyrken på den her højttaler, så den kan ikke få en grænse.",
+            "limit_below_min": "Grænsen kan ikke være lavere end højttalerens laveste lydstyrke, {0} %. Den kan ændres under højttalerens indstillinger.",
+            "ha_limit_hint": "Har du ændret rummets grænse, så kopiér automatiseringen igen."
         }
     }
 }

@@ -1,0 +1,218 @@
+blueprint:
+  name: Music Assistant - wake up with music
+  description: >
+    Starts a playlist (or any other music) on one Music Assistant speaker at a chosen time on
+    chosen weekdays, and turns the volume up slowly from low to a target. Fading stops when the
+    music stops or someone changes the volume by hand. It does nothing when the speaker already
+    plays, so it never takes over music someone else listens to. The volumes count within the
+    room's limit in Music Assistant: 100 % is the most the room may play.
+  domain: automation
+  homeassistant:
+    min_version: "2024.10.0"
+  input:
+    speaker:
+      name: Speaker and music
+      icon: mdi:speaker
+      input:
+        player:
+          name: Speaker
+          description: The speaker as Home Assistant knows it (from Music Assistant).
+          selector:
+            entity:
+              filter:
+                - domain: media_player
+                  integration: music_assistant
+        media_id:
+          name: Music
+          description: >
+            What to play: a Music Assistant uri such as library://playlist/12, or a name. The
+            Music Assistant page fills it in for you.
+          selector:
+            text:
+        media_type:
+          name: Type of music
+          default: playlist
+          selector:
+            select:
+              options:
+                - { value: playlist, label: Playlist }
+                - { value: album, label: Album }
+                - { value: artist, label: Artist }
+                - { value: track, label: Track }
+                - { value: radio, label: Radio }
+        shuffle:
+          name: Shuffle
+          default: false
+          selector:
+            boolean:
+    times:
+      name: When
+      icon: mdi:alarm
+      input:
+        wake_at:
+          name: Time
+          default: "07:00:00"
+          selector:
+            time:
+        days:
+          name: Days
+          default: [mon, tue, wed, thu, fri]
+          selector:
+            select:
+              multiple: true
+              options:
+                - { value: mon, label: Monday }
+                - { value: tue, label: Tuesday }
+                - { value: wed, label: Wednesday }
+                - { value: thu, label: Thursday }
+                - { value: fri, label: Friday }
+                - { value: sat, label: Saturday }
+                - { value: sun, label: Sunday }
+        enabled_switch:
+          name: Only when this is on (optional)
+          description: >
+            A toggle helper, for example "Wake-up on", to switch the wake-up off for holidays.
+            Leave it empty to wake up every chosen day.
+          default: []
+          selector:
+            entity:
+              filter:
+                - domain: input_boolean
+    volume:
+      name: Volume
+      icon: mdi:volume-medium
+      input:
+        start_volume:
+          name: Start at
+          default: 5
+          selector:
+            number: { min: 0, max: 100, unit_of_measurement: "%" }
+        target_volume:
+          name: Turn up to
+          default: 25
+          selector:
+            number: { min: 1, max: 100, unit_of_measurement: "%" }
+        fade_minutes:
+          name: Over (minutes)
+          default: 10
+          selector:
+            number: { min: 1, max: 60, unit_of_measurement: min }
+
+# one wake-up at a time; a second start while it fades is ignored
+mode: single
+max_exceeded: silent
+
+triggers:
+  - trigger: time
+    at: !input wake_at
+
+variables:
+  player: !input player
+  media_id: !input media_id
+  media_type: !input media_type
+  shuffle: !input shuffle
+  days: !input days
+  enabled_switch: !input enabled_switch
+  start_volume: !input start_volume
+  target_volume: !input target_volume
+  fade_minutes: !input fade_minutes
+  # how often the volume goes up a little
+  step_seconds: 20
+  # a volume that has moved more than this since the last step was moved by hand
+  hand_margin: 2
+  steps: "{{ [1, ((fade_minutes | float(10)) * 60 / step_seconds) | round(0, 'ceil') | int] | max }}"
+  start: "{{ [0, [start_volume | int(5), 100] | min] | max }}"
+  target: "{{ [0, [target_volume | int(25), 100] | min] | max }}"
+
+conditions:
+  - alias: On the chosen days only
+    condition: template
+    value_template: >-
+      {{ ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'][now().weekday()] in days }}
+  - alias: Only when the helper is on, if one was chosen
+    condition: template
+    value_template: "{{ not enabled_switch or is_state(enabled_switch, 'on') }}"
+  - alias: Never take over music that plays already
+    condition: template
+    value_template: "{{ not is_state(player, 'playing') }}"
+
+actions:
+  - alias: Start quietly
+    action: media_player.volume_set
+    target:
+      entity_id: "{{ player }}"
+    data:
+      volume_level: "{{ start / 100 }}"
+  - alias: Shuffle or not, as chosen
+    action: media_player.shuffle_set
+    target:
+      entity_id: "{{ player }}"
+    data:
+      shuffle: "{{ shuffle }}"
+    continue_on_error: true
+  - alias: Play the music
+    action: music_assistant.play_media
+    target:
+      entity_id: "{{ player }}"
+    data:
+      media_id: "{{ media_id }}"
+      media_type: "{{ media_type }}"
+      enqueue: replace
+  - alias: Wait until it plays
+    wait_template: "{{ is_state(player, 'playing') }}"
+    timeout: "00:01:00"
+    continue_on_timeout: true
+  - alias: Stop when the music did not start
+    if:
+      - condition: template
+        value_template: "{{ not is_state(player, 'playing') }}"
+    then:
+      - stop: "The music did not start. Check the speaker and the music."
+        error: true
+  - alias: The start volume once more, as some speakers set their own when they start
+    action: media_player.volume_set
+    target:
+      entity_id: "{{ player }}"
+    data:
+      volume_level: "{{ start / 100 }}"
+  - alias: Turn up slowly
+    if:
+      - condition: template
+        value_template: "{{ target > start }}"
+    then:
+      - repeat:
+          count: "{{ steps }}"
+          sequence:
+            - alias: Stop when the music stopped
+              if:
+                - condition: template
+                  value_template: "{{ not is_state(player, 'playing') }}"
+              then:
+                - stop: "The music stopped, so the volume is left as it is."
+            - variables:
+                level: "{{ (start + (target - start) * repeat.index / steps) | round(0) | int }}"
+            - action: media_player.volume_set
+              target:
+                entity_id: "{{ player }}"
+              data:
+                volume_level: "{{ level / 100 }}"
+            - alias: Wait for the new volume, and only then look again
+              if:
+                - condition: template
+                  value_template: "{{ repeat.index < steps }}"
+              then:
+                - delay:
+                    seconds: 3
+                # what the speaker reports, which can differ a little from what was asked
+                - variables:
+                    reported: "{{ ((state_attr(player, 'volume_level') | float(0)) * 100) | round(0) }}"
+                - delay:
+                    seconds: "{{ step_seconds - 3 }}"
+                - alias: Stop when someone changed the volume by hand
+                  if:
+                    - condition: template
+                      value_template: >-
+                        {{ (((state_attr(player, 'volume_level') | float(0)) * 100) | round(0)
+                            - reported) | abs > hand_margin }}
+                  then:
+                    - stop: "The volume was changed by hand, so it is left there."

@@ -10,6 +10,7 @@
       </h4>
       <p class="m-0 text-xs text-muted-foreground">
         {{ $t("equalizer.evening.ha_step_1_help") }}
+        {{ $t("equalizer.evening.ha_limit_hint") }}
       </p>
       <ul
         class="m-0 flex list-none flex-col divide-y divide-border rounded-md border p-0"
@@ -109,6 +110,7 @@ import {
   makePresets,
   readEvening,
   removePresets,
+  roomLimit,
 } from "./control";
 import { automationYaml, restCommand, SECRET_LINE } from "./homeassistant";
 import blueprint from "./homeassistant/evening-mode.yaml?raw";
@@ -236,10 +238,19 @@ async function copy(text: string) {
   else toast.error($t("equalizer.evening.copy_failed"));
 }
 async function copyAutomation(id: string, name: string) {
-  const limit = state.value.limits[id]?.before;
-  const own = await api
-    .getPlayerConfigValue(id, "max_volume")
-    .catch(() => null);
+  // the room's own limit, also while evening mode has lowered it
+  let limit: number;
+  try {
+    limit = await roomLimit(id);
+  } catch (err) {
+    toast.error(
+      $t("equalizer.evening.failed", [
+        name,
+        (err as Error)?.message ?? String(err),
+      ]),
+    );
+    return;
+  }
   await copy(
     automationYaml({
       name: $t("equalizer.evening.ha_automation", [name]),
@@ -247,7 +258,7 @@ async function copyAutomation(id: string, name: string) {
       presets: state.value.presets[id],
       plan: planFor(state.value.plans, id),
       sound: soundFor(state.value, id),
-      normalVolume: limit ?? (Number(own ?? 100) || 100),
+      normalVolume: limit,
     }),
   );
 }

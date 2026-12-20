@@ -1,0 +1,90 @@
+{
+    "equalizer": {
+        "house": {
+            "check": {
+                "title": "Tjek højttalerne",
+                "intro": "Alle højttalere på én gang. Er der noget galt, står knappen, der retter det, lige ved siden af.",
+                "all_ok": "Alle {0} højttalere er OK.",
+                "need_look": "{0} af {1} højttalere trænger til et kig.",
+                "ok": "OK",
+                "empty": "Ingen højttalere fundet.",
+                "problem": {
+                    "disabled": "Slået fra i Music Assistants indstillinger",
+                    "unavailable": "Ikke tilgængelig. Tjek at den har strøm og er på wifi.",
+                    "off": "Slukket",
+                    "muted": "Lyden er slået fra",
+                    "grouped": "Spiller sammen med {0}",
+                    "dsp_group": "EQ'en er slået fra, mens den er i en gruppe",
+                    "volume_zero": "Lydstyrken står på 0"
+                },
+                "last_seen": "Sidst set {0}",
+                "fix": {
+                    "power": "Tænd",
+                    "unmute": "Slå lyd til",
+                    "ungroup": "Tag ud af gruppen"
+                },
+                "fixed": {
+                    "power": "{0} er tændt",
+                    "unmute": "Lyden er slået til igen i {0}",
+                    "ungroup": "{0} spiller nu for sig selv"
+                },
+                "fix_failed": "Det lykkedes ikke for {0}. Prøv igen om lidt.",
+                "test": "Afspil testlyd",
+                "test_playing": "Spiller…",
+                "test_done": "Testlyden blev spillet i {0}",
+                "test_failed": "Testlyden kunne ikke spilles i {0}. Tjek at højttaleren er tændt, og prøv igen.",
+                "test_no_address": "Music Assistants adresse kendes ikke, så testlyden kan ikke sendes. Tjek webserveren i Music Assistants indstillinger.",
+                "test_hint": "En kort lyd med to bløde toner. Det, der spiller, holder en lille pause og fortsætter så; køen bliver som den var.",
+                "confirm_test": "{0} lytter her lige nu. Testlyden afbryder et øjeblik, og så fortsætter musikken.",
+                "confirm_ungroup": "{0} lytter i gruppen lige nu. Musikken stopper i {1}.",
+                "someone": "En anden",
+                "yes_test": "Spil alligevel",
+                "yes_ungroup": "Tag ud alligevel",
+                "cancel": "Fortryd",
+                "details_show": "Vis detaljer",
+                "details_hide": "Skjul detaljer",
+                "refresh": "Læs igen",
+                "yes": "Ja",
+                "no": "Nej",
+                "on": "Til",
+                "off": "Fra",
+                "reading": "Læser…",
+                "unreadable": "Kunne ikke læses",
+                "fact": {
+                    "available": "Tilgængelig",
+                    "powered": "Tændt",
+                    "playing": "Afspilning",
+                    "volume": "Lydstyrke",
+                    "muted": "Lyd slået fra",
+                    "group": "Gruppe",
+                    "dsp": "Lydindstillinger (DSP)",
+                    "evening": "Aftentilstand",
+                    "eq": "EQ-version",
+                    "limit": "Grænse for lydstyrken"
+                },
+                "percent": "{0} %",
+                "alone": "Spiller for sig selv",
+                "with": "Spiller sammen med {0}",
+                "leads": "Styrer en gruppe med {0}",
+                "no_limit": "Ingen",
+                "change_limit": "Skift grænse",
+                "rule": "Rummets grænse gælder altid. Om aftenen kan aftentilstand sætte en lavere grænse; så gælder den laveste af de to. Når aftenen slutter, gælder rummets grænse igen.",
+                "eq": {
+                    "flat": "Ingen EQ",
+                    "before": "Som før den første måling",
+                    "changed": "En EQ, der ikke er gemt som version"
+                },
+                "eq_off": "{0} (lydindstillingerne er slået fra)",
+                "ha": {
+                    "title": "Besked fra Home Assistant, når en højttaler falder ud",
+                    "intro": "Denne side tjekker kun, mens den er åben. Home Assistant kan holde øje med højttalerne hele tiden og sende dig en besked, når en har været væk i nogle minutter.",
+                    "step_blueprint": "Gem blueprintet som {0} i Home Assistants mappe blueprints/automation, og genindlæs automatiseringer. Vejledningen ligger ved siden af i appens kildekode.",
+                    "step_paste": "Kopiér automatiseringen, sæt den ind i en ny automatisering i YAML-tilstand, og skriv Home Assistants navn for hver højttaler, hvor der står CHANGE_ME.",
+                    "copy": "Kopiér automatisering",
+                    "copied": "Kopieret",
+                    "copy_failed": "Det kunne ikke kopieres"
+                }
+            }
+        }
+    }
+}

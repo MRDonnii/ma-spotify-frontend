@@ -12,6 +12,21 @@
       </p>
     </header>
 
+    <!-- Equalizer: the house page (house/) -->
+    <RouterLink
+      :to="{ name: 'house' }"
+      class="eq-target flex items-center gap-3 rounded-lg border bg-card p-4 text-foreground no-underline hover:bg-muted/50 max-[600px]:p-3"
+    >
+      <House class="size-6 shrink-0 text-primary" />
+      <span class="flex min-w-0 flex-1 flex-col">
+        <span class="font-bold">{{ $t("equalizer.house.title") }}</span>
+        <span class="text-sm text-muted-foreground">{{
+          $t("equalizer.house.subtitle")
+        }}</span>
+      </span>
+      <ChevronRight class="size-4 shrink-0 text-muted-foreground" />
+    </RouterLink>
+
     <section class="flex flex-col gap-3 rounded-lg border bg-card p-4">
       <div>
         <h2 class="m-0 text-lg font-bold">{{ $t("equalizer.room.rooms") }}</h2>
@@ -83,7 +98,7 @@
 
 <script setup lang="ts">
 import { $t } from "@/plugins/i18n";
-import { ChevronRight, SlidersHorizontal, Speaker } from "@lucide/vue";
+import { ChevronRight, House, SlidersHorizontal, Speaker } from "@lucide/vue";
 import { computed, onMounted } from "vue";
 import { toast } from "vue-sonner";
 import EqAutoEq from "./EqAutoEq.vue";

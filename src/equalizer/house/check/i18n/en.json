@@ -1,0 +1,90 @@
+{
+    "equalizer": {
+        "house": {
+            "check": {
+                "title": "Speaker check",
+                "intro": "Every speaker at a glance. When something is wrong, the button to put it right is next to it.",
+                "all_ok": "All {0} speakers are OK.",
+                "need_look": "{0} of {1} speakers need a look.",
+                "ok": "OK",
+                "empty": "No speakers found.",
+                "problem": {
+                    "disabled": "Switched off in Music Assistant's settings",
+                    "unavailable": "Not available. Check that it has power and is on the wifi.",
+                    "off": "Switched off",
+                    "muted": "Sound is off",
+                    "grouped": "Plays along with {0}",
+                    "dsp_group": "The EQ is off while it is in a group",
+                    "volume_zero": "The volume is at 0"
+                },
+                "last_seen": "Last seen {0}",
+                "fix": {
+                    "power": "Switch on",
+                    "unmute": "Sound on",
+                    "ungroup": "Take out of the group"
+                },
+                "fixed": {
+                    "power": "{0} is switched on",
+                    "unmute": "Sound is on again in {0}",
+                    "ungroup": "{0} now plays on its own"
+                },
+                "fix_failed": "That did not work for {0}. Try again in a moment.",
+                "test": "Play test sound",
+                "test_playing": "Playing…",
+                "test_done": "The test sound played in {0}",
+                "test_failed": "The test sound could not be played in {0}. Check that the speaker is on and try again.",
+                "test_no_address": "Music Assistant's address is not known, so the test sound cannot be sent. Check the web server in Music Assistant's settings.",
+                "test_hint": "A short sound of two soft tones. What plays pauses for a moment and then carries on; the queue stays as it was.",
+                "confirm_test": "{0} is listening here right now. The test sound interrupts for a moment, then the music carries on.",
+                "confirm_ungroup": "{0} is listening in the group right now. The music stops in {1}.",
+                "someone": "Someone else",
+                "yes_test": "Play anyway",
+                "yes_ungroup": "Take out anyway",
+                "cancel": "Cancel",
+                "details_show": "Show details",
+                "details_hide": "Hide details",
+                "refresh": "Read again",
+                "yes": "Yes",
+                "no": "No",
+                "on": "On",
+                "off": "Off",
+                "reading": "Reading…",
+                "unreadable": "Could not be read",
+                "fact": {
+                    "available": "Available",
+                    "powered": "Switched on",
+                    "playing": "Playing",
+                    "volume": "Volume",
+                    "muted": "Sound off",
+                    "group": "Group",
+                    "dsp": "Sound settings (DSP)",
+                    "evening": "Evening mode",
+                    "eq": "EQ version",
+                    "limit": "Volume limit"
+                },
+                "percent": "{0} %",
+                "alone": "Plays on its own",
+                "with": "Plays along with {0}",
+                "leads": "Leads a group with {0}",
+                "no_limit": "None",
+                "change_limit": "Change limit",
+                "rule": "The room's limit always applies. In the evening, evening mode can set a lower one; then the lower of the two applies. When the evening ends, the room's limit applies again.",
+                "eq": {
+                    "flat": "No EQ",
+                    "before": "As before the first measurement",
+                    "changed": "An EQ that is not saved as a version"
+                },
+                "eq_off": "{0} (sound settings are off)",
+                "ha": {
+                    "title": "A message from Home Assistant when a speaker drops out",
+                    "intro": "This page only checks while it is open. Home Assistant can keep an eye on the speakers all the time and send you a message when one has been gone for some minutes.",
+                    "step_blueprint": "Save the blueprint as {0} in Home Assistant's blueprints/automation folder, and reload automations. The guide is next to it in the app's source.",
+                    "step_paste": "Copy the automation, paste it into a new automation in YAML mode, and put Home Assistant's name for each speaker where it says CHANGE_ME.",
+                    "copy": "Copy automation",
+                    "copied": "Copied",
+                    "copy_failed": "It could not be copied"
+                }
+            }
+        }
+    }
+}

@@ -1,9 +1,11 @@
 // Switching evening mode on a speaker, its volume limit, and the two DSP presets on the server
 // that Home Assistant switches between. Claude AI, 2026-12-20.
 import { api } from "@/plugins/api";
+import { ApiCommandError } from "@/plugins/api/errors";
 import {
   PlaybackState,
   PlayerFeature,
+  PlayerType,
   type DSPConfig,
   type DSPConfigPreset,
   type Player,
@@ -55,15 +57,106 @@ export const isTried = (config: DSPConfig) =>
   isPaused(config) || isTestSound(config);
 
 // ---------- the volume limit: Music Assistant's own, so it holds whatever sets the volume ----------
+// One rule: the room's limit always applies. In the evening, evening mode can set a lower one;
+// then the lower of the two applies. When the evening ends, the room's limit applies again.
+const MIN_VOLUME_KEY = "min_volume";
+
+/** What Music Assistant has as the speaker's limit now (0-100, 100 when none is set). */
+async function readMax(playerId: string): Promise<number> {
+  const value = await api.getPlayerConfigValue(playerId, MAX_VOLUME_KEY);
+  // no value is the default: no limit
+  const raw = value === null || value === undefined ? NaN : Number(value);
+  return Number.isFinite(raw) && raw >= 0
+    ? Math.min(raw, FULL_VOLUME)
+    : FULL_VOLUME;
+}
+
+export interface Limits {
+  /** the room's own limit */
+  room: number;
+  /** the lower limit evening mode has set now, or null */
+  evening: number | null;
+}
+
+/** The room's limit and, while it is lowered, the evening's. An evening limit counts only while
+ *  Music Assistant still has it: one changed by hand since is the room's limit. */
+export async function readLimits(playerId: string): Promise<Limits> {
+  const now = await readMax(playerId);
+  const known = eveningState.value.limits[playerId];
+  return known && known.set === now
+    ? { room: known.before, evening: known.set }
+    : { room: now, evening: null };
+}
+
+/** The room's own limit, also while evening mode has lowered it. */
+export const roomLimit = async (playerId: string): Promise<number> =>
+  (await readLimits(playerId)).room;
+
+/** Whether a limit can be set on the player: it controls its volume and is no group. */
+export const canLimit = (player?: Player) =>
+  hasVolume(player) && player?.type !== PlayerType.GROUP;
+
+/** Sets the room's limit. While evening mode has a lower one, that stays (it goes when the
+ *  room's is lower), and the room's limit comes back when the evening ends. */
+export async function setRoomLimit(
+  playerId: string,
+  value: number,
+): Promise<void> {
+  if (!canLimit(api.players[playerId]))
+    throw new Error($t("equalizer.evening.limit_no_volume"));
+  const room = Math.round(Math.max(0, Math.min(FULL_VOLUME, value)));
+  const lowest = Number(
+    (await api.getPlayerConfigValue(playerId, MIN_VOLUME_KEY)) ?? 0,
+  );
+  if (Number.isFinite(lowest) && lowest > room)
+    throw new Error($t("equalizer.evening.limit_below_min", [lowest]));
+  const now = await readMax(playerId);
+  let write = room;
+  const known = eveningState.value.limits[playerId];
+  // the evening's limit: the one it holds now, or the one it would set in evening mode
+  const evening =
+    known && known.set === now
+      ? known.set
+      : (await readEvening(playerId).catch(() => false))
+        ? soundFor(eveningState.value, playerId).maxVolume
+        : null;
+  if (known || (evening !== null && evening < room)) {
+    // the way back is saved before anything changes
+    const saved = await updateEvening((s) => {
+      const held = s.limits[playerId];
+      const set = held && held.set === now ? held.set : evening;
+      if (set === null || set >= room) {
+        if (!held) return null;
+        // the evening's limit is no lower than the room's any more
+        write = room;
+        return { ...s, limits: without(s.limits, playerId) };
+      }
+      write = set;
+      return {
+        ...s,
+        limits: { ...s.limits, [playerId]: { before: room, set } },
+      };
+    });
+    if (!saved) throw new Error($t("equalizer.evening.save_failed"));
+  }
+  if (write === now) return;
+  try {
+    await api.savePlayerConfig(playerId, { [MAX_VOLUME_KEY]: write });
+  } catch (err) {
+    // Music Assistant refuses a limit below the speaker's lowest volume
+    if (err instanceof ApiCommandError && /minimum volume/i.test(err.message))
+      throw new Error($t("equalizer.evening.limit_below_min", [lowest]));
+    throw err;
+  }
+}
+
 async function setLimit(playerId: string, sound: EveningSound) {
   const max = sound.maxVolume;
   if (max === null || !hasVolume(api.players[playerId])) return;
-  const now =
-    Number(
-      (await api.getPlayerConfigValue(playerId, MAX_VOLUME_KEY)) ?? FULL_VOLUME,
-    ) || FULL_VOLUME;
+  const now = await readMax(playerId);
   const known = eveningState.value.limits[playerId];
   const before = known && known.set === now ? known.before : now;
+  // evening mode only ever lowers it
   if (before <= max) return;
   // the way back is saved before anything changes
   const saved = await updateEvening((s) => ({
@@ -74,7 +167,7 @@ async function setLimit(playerId: string, sound: EveningSound) {
     await api.savePlayerConfig(playerId, { [MAX_VOLUME_KEY]: max });
 }
 
-/** The speaker's own limit again. Its volume stays where it is: it never jumps up. */
+/** The room's own limit again. Its volume stays where it is: it never jumps up. */
 export async function liftLimit(playerId: string): Promise<void> {
   const limit = eveningState.value.limits[playerId];
   if (!limit) return;
