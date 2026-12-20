@@ -564,7 +564,8 @@ import ShuffleBtn from "@/layouts/default/PlayerOSD/PlayerControlBtn/ShuffleBtn.
 import SkipBtn from "@/layouts/default/PlayerOSD/PlayerControlBtn/SkipBtn.vue";
 import NowPlayingSourceBadge from "@/layouts/default/PlayerOSD/NowPlayingSourceBadge.vue";
 import PlayerFullscreenHeaderControls from "@/layouts/default/PlayerOSD/PlayerFullscreenHeaderControls.vue";
-import PlayerVolume from "@/layouts/default/PlayerOSD/PlayerVolume.vue";
+// Spotify layout: the slider with a minus and a plus button on phones
+import PlayerVolume from "@/spotify/SpotifyFullscreenVolume.vue";
 import QueueChapterList from "@/layouts/default/PlayerOSD/QueueChapterList.vue";
 import QueueAutoplayFooter from "@/layouts/default/PlayerOSD/QueueAutoplayFooter.vue";
 import QueueContextBar from "@/layouts/default/PlayerOSD/QueueContextBar.vue";

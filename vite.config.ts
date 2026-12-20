@@ -21,6 +21,7 @@ export default defineConfig({
     tailwindcss(),
     webfontDownload([
       "https://fonts.googleapis.com/css?family=Roboto:100,300,400,500,700,900&display=swap",
+      "https://fonts.googleapis.com/css?family=Figtree:400,500,600,700,800,900&display=swap",
     ]),
     vuetify({
       autoImport: true,
