@@ -1,0 +1,82 @@
+# Sleep timer with a slow fade, run by Home Assistant. Claude AI, 2026-12-20.
+blueprint:
+  name: Music Assistant - sleep timer with a slow fade
+  description: >
+    Lets the music play on for a while, turns the volume down slowly over the last minutes,
+    stops it, and puts the volume back where it was, so the room starts normally next time.
+    Runs in Home Assistant, so it works with no page of the app open. Fading stops when
+    someone turns the volume up by hand or the music stops; the volume still goes back at the
+    end. The volumes count within the room's limit in Music Assistant.
+  domain: script
+  homeassistant:
+    min_version: "2024.10.0"
+  input:
+    player:
+      name: Speaker
+      description: The speaker as Home Assistant knows it (from Music Assistant).
+      selector:
+        entity:
+          filter:
+            - domain: media_player
+              integration: music_assistant
+    minutes:
+      name: Minutes
+      description: How long until the music stops.
+      default: 30
+      selector:
+        number: { min: 1, max: 240, unit_of_measurement: min, mode: box }
+    fade_minutes:
+      name: Fade over the last
+      description: How many of those minutes the volume goes slowly down.
+      default: 10
+      selector:
+        number: { min: 1, max: 30, unit_of_measurement: min, mode: box }
+mode: restart
+fields:
+  minutes:
+    name: Minutes
+    description: Leave empty to use the minutes of the blueprint.
+    required: false
+    selector:
+      number: { min: 1, max: 240, unit_of_measurement: min, mode: box }
+variables:
+  player: !input player
+  default_minutes: !input minutes
+  fade_input: !input fade_minutes
+  total: "{{ (minutes | default(default_minutes, true)) | int(30) }}"
+  fade: "{{ [fade_input | int(10), total] | min }}"
+  before: "{{ state_attr(player, 'volume_level') | float(0) }}"
+  steps: "{{ [fade * 6, 1] | max }}"
+sequence:
+  - delay:
+      minutes: "{{ total - fade }}"
+  - repeat:
+      count: "{{ steps }}"
+      sequence:
+        - variables:
+            level: "{{ (before * (steps - repeat.index) / steps) | round(2) }}"
+        - if:
+            - condition: template
+              value_template: >-
+                {{ is_state(player, 'playing')
+                   and (state_attr(player, 'volume_level') | float(0)) <= (before * (steps - repeat.index + 1) / steps) + 0.03 }}
+          then:
+            - action: media_player.volume_set
+              target:
+                entity_id: "{{ player }}"
+              data:
+                volume_level: "{{ level }}"
+        - delay:
+            seconds: "{{ (fade * 60 / steps) | round(0) }}"
+  - action: media_player.media_pause
+    continue_on_error: true
+    target:
+      entity_id: "{{ player }}"
+  - delay:
+      seconds: 2
+  - action: media_player.volume_set
+    continue_on_error: true
+    target:
+      entity_id: "{{ player }}"
+    data:
+      volume_level: "{{ before }}"

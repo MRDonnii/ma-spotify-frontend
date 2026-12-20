@@ -1,0 +1,45 @@
+{
+    "equalizer": {
+        "house": {
+            "history": {
+                "title": "History",
+                "help": "What you have played, newest first: when, in which room, and a search on title and artist. Music Assistant only shows each user their own plays.",
+                "period": "Period",
+                "periods": {
+                    "evening": "Last night",
+                    "today": "Today",
+                    "week": "Last 7 days",
+                    "all": "Everything",
+                    "custom": "Choose dates"
+                },
+                "from": "From",
+                "to": "To",
+                "room": "Room",
+                "all_rooms": "All rooms",
+                "search": "Search",
+                "search_hint": "Title or artist",
+                "room_note": "Music Assistant only remembers the room of the last time a song played, so older plays of the same song are not shown here.",
+                "nothing": "Nothing has played in this period.",
+                "nothing_found": "Nothing matches yet.",
+                "failed": "The history could not be loaded.",
+                "again": "Try again",
+                "loading": "Loading…",
+                "capped": "{0} plays looked through.",
+                "load_more": "Look further back",
+                "end": "That is all.",
+                "open": "Open {0}",
+                "not_found": "No longer in the library",
+                "played_times": "played {0} times",
+                "play": "Play {0} now",
+                "more": "More for {0}",
+                "playing": "Playing {0} in {1}",
+                "play_failed": "{0} could not be played: {1}",
+                "load_failed": "The history could not be loaded: {0}",
+                "room_unknown": "Room not known",
+                "room_gone": "Removed speaker",
+                "today": "Today",
+                "yesterday": "Yesterday"
+            }
+        }
+    }
+}

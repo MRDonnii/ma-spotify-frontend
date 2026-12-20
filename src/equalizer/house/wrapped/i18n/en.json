@@ -1,0 +1,47 @@
+{
+    "equalizer": {
+        "house": {
+            "wrapped": {
+                "title": "Wrapped",
+                "help": "The period's music in big numbers: top songs, artists and albums, minutes, the busiest day and hour, and a few fun facts.",
+                "room": "Room",
+                "all_rooms": "All rooms",
+                "loading": "Counting…",
+                "failed": "The numbers could not be loaded.",
+                "again": "Try again",
+                "load_failed": "The numbers could not be loaded: {0}",
+                "nothing": "Nothing has played in this period yet.",
+                "in_room": "In {0}",
+                "room_songs": "different songs were heard last here",
+                "room_top": "Most played in {0}",
+                "room_note": "Music Assistant only remembers the room of the last time a song played, so a room counts the songs heard there last, and their plays everywhere.",
+                "listened": "Minutes listened",
+                "minutes_plays": "over {0} plays",
+                "plays": "{0} plays",
+                "plays_one": "1 play",
+                "most_replayed": "Most played song",
+                "top_artist": "Top artist",
+                "top_tracks": "Top songs",
+                "top_artists": "Top artists",
+                "top_albums": "Top albums",
+                "when": "When",
+                "busiest_weekday": "Busiest weekday",
+                "busiest_hour": "Busiest hour",
+                "busiest_day": "Busiest day",
+                "first": "First song of the period",
+                "top_room": "Top room",
+                "top_room_songs": "{0} different songs heard last there",
+                "fun": "Fun facts",
+                "facts": {
+                    "artists": "{0} different artists.",
+                    "artists_many": "At least {0} different artists.",
+                    "top_share": "{0} filled {1} % of the time.",
+                    "night": "{0} % of the plays were at night, between 22 and 6.",
+                    "weekend": "{0} % of the plays were at the weekend.",
+                    "films": "That is about as long as {0} feature films."
+                },
+                "more": "See all statistics"
+            }
+        }
+    }
+}

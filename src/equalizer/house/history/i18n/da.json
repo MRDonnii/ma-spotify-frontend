@@ -1,0 +1,45 @@
+{
+    "equalizer": {
+        "house": {
+            "history": {
+                "title": "Historik",
+                "help": "Det, du har spillet, med det nyeste først: hvornår, i hvilket rum, og søgning på titel og kunstner. Music Assistant viser kun hver bruger sine egne afspilninger.",
+                "period": "Periode",
+                "periods": {
+                    "evening": "I går aftes",
+                    "today": "I dag",
+                    "week": "Sidste 7 dage",
+                    "all": "Alt",
+                    "custom": "Vælg datoer"
+                },
+                "from": "Fra",
+                "to": "Til",
+                "room": "Rum",
+                "all_rooms": "Alle rum",
+                "search": "Søg",
+                "search_hint": "Titel eller kunstner",
+                "room_note": "Music Assistant husker kun rummet for sidste gang et nummer spillede, så ældre afspilninger af samme nummer vises ikke her.",
+                "nothing": "Der er ikke spillet noget i perioden.",
+                "nothing_found": "Intet passer endnu.",
+                "failed": "Historikken kunne ikke hentes.",
+                "again": "Prøv igen",
+                "loading": "Henter…",
+                "capped": "{0} afspilninger er gennemset.",
+                "load_more": "Se længere tilbage",
+                "end": "Det var det hele.",
+                "open": "Åbn {0}",
+                "not_found": "Findes ikke længere i biblioteket",
+                "played_times": "spillet {0} gange",
+                "play": "Spil {0} nu",
+                "more": "Mere for {0}",
+                "playing": "Spiller {0} i {1}",
+                "play_failed": "{0} kunne ikke spilles: {1}",
+                "load_failed": "Historikken kunne ikke hentes: {0}",
+                "room_unknown": "Rum ukendt",
+                "room_gone": "Fjernet højttaler",
+                "today": "I dag",
+                "yesterday": "I går"
+            }
+        }
+    }
+}

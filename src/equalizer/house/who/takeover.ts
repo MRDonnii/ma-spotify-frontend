@@ -32,17 +32,36 @@ async function check(playerId: string | undefined) {
   if (text) toast.warning(text);
 }
 
-/** Starts watching which speaker is picked; a second call does nothing. */
+/** How long after the speakers are known a change still counts as the app restoring the speaker
+ *  it had, rather than a choice the user makes. */
+export const RESTORE_MS = 4000;
+
+/** Starts watching which speaker is picked; a second call does nothing. The speaker the app
+ *  comes back to when it opens is no choice, so nothing is said until the speakers have been
+ *  known for a moment; from then on every pick counts, also the first one. */
 export function watchTakeOver(): () => void {
-  stop ??= watch(
-    () => store.activePlayerId,
-    // not the speaker the app comes back to when it opens, only one the user picks
-    (id, before) => before !== undefined && void check(id),
+  if (stop) return stop;
+  let restoring = true;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const stopLoaded = watch(
+    () => Object.keys(api.players).length > 0,
+    (loaded) => {
+      if (!loaded || timer) return;
+      timer = setTimeout(() => (restoring = false), RESTORE_MS);
+    },
+    { immediate: true },
   );
-  return () => {
-    stop?.();
+  const stopPick = watch(
+    () => store.activePlayerId,
+    (id) => !restoring && void check(id),
+  );
+  stop = () => {
+    stopLoaded();
+    stopPick();
+    clearTimeout(timer);
     stop = null;
   };
+  return stop;
 }
 
 /** For tests: forget who was warned about. */

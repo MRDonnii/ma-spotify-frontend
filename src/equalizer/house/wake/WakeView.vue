@@ -55,7 +55,7 @@
           :alarm="a"
           :busy="busy"
           @edit="edit(a)"
-          @remove="remove(a)"
+          @remove="removing = a"
         />
       </template>
     </ul>
@@ -68,6 +68,28 @@
       <Plus class="size-4" />{{ $t("equalizer.house.wake.add") }}
     </Button>
     <WakeGuide />
+
+    <AlertDialog
+      :open="!!removing"
+      @update:open="(v) => !v && later(() => (removing = null))"
+    >
+      <AlertDialogContent class="eq-touch">
+        <AlertDialogHeader>
+          <AlertDialogTitle>{{
+            $t("equalizer.house.wake.remove_title", [removingName])
+          }}</AlertDialogTitle>
+          <AlertDialogDescription>
+            {{ $t("equalizer.house.wake.remove_help") }}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>{{ $t("cancel") }}</AlertDialogCancel>
+          <AlertDialogAction @click="remove">
+            {{ $t("equalizer.house.wake.remove_yes") }}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   </section>
 </template>
 
@@ -75,6 +97,16 @@
 // Waking up with music. Home Assistant runs it (homeassistant/wake-up-music.yaml); this page
 // remembers the settings per user and makes the automation to paste there.
 // Claude AI, 2026-12-20.
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { api } from "@/plugins/api";
 import { $t } from "@/plugins/i18n";
@@ -124,7 +156,24 @@ async function save(alarm: Alarm) {
   toast.success($t("equalizer.house.wake.saved"));
 }
 
-async function remove(alarm: Alarm) {
+/** after the dialog's own button has had its click */
+const later = (fn: () => void) => setTimeout(fn);
+/** the wake-up waiting for a yes before it is deleted */
+const removing = ref<Alarm | null>(null);
+const removingName = computed(() => {
+  const a = removing.value;
+  if (!a) return "";
+  return (
+    a.name ||
+    $t("equalizer.house.wake.default_name", [
+      api.players[a.playerId]?.name ?? a.playerId,
+    ])
+  );
+});
+async function remove() {
+  const alarm = removing.value;
+  removing.value = null;
+  if (!alarm) return;
   busy.value = true;
   const ok = await updateWake((list) => list.filter((a) => a.id !== alarm.id));
   busy.value = false;
