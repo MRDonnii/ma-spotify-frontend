@@ -24,6 +24,8 @@ import {
   Sparkles,
 } from "@lucide/vue";
 import { Component } from "vue";
+// Equalizer:
+import { EQUALIZER_MENU_ITEM } from "@/equalizer/menu";
 
 export type MenuGroup = "explore" | "library" | "plugins" | "system";
 
@@ -222,6 +224,8 @@ const MENU_ITEM_REGISTRY: MenuItemDefinition[] = [
     group: "plugins",
     available: () => store.enabledPlugins.has("milkdrop_visualizer"),
   },
+  // Equalizer: the speakers' equalizer
+  EQUALIZER_MENU_ITEM,
   {
     id: "settings",
     label: "settings.settings",

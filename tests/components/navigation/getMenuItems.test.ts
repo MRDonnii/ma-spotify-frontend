@@ -96,7 +96,11 @@ describe("getMenuItems (sidebar.menu preference)", () => {
     ]);
     storeMock.hasLiveSources = true;
 
-    expect(getIds()).toEqual(DEFAULT_MENU_ITEMS);
+    // Equalizer: the entry needs the player settings write
+    // scope, which a member with the user role does not have
+    expect(getIds()).toEqual(
+      DEFAULT_MENU_ITEMS.filter((id) => id !== "equalizer"),
+    );
     expect(getMenuItems().filter((item) => item.hidden)).toEqual([]);
     expect(getMenuItems().find((item) => item.id === "music_quiz")?.icon).toBe(
       MicVocal,

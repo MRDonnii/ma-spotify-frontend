@@ -1,0 +1,96 @@
+/* What Tailwind cannot say once for a whole page: thumb-sized targets on touch screens, and the
+   measuring dialog as a full screen on phones.
+   Claude AI, 2026-12-20. */
+/* the page's own scroller already keeps clear of the mini player, the tab bar and the home
+   indicator */
+.eq-sticky {
+  position: sticky;
+  bottom: 8px;
+  z-index: 5;
+}
+
+@media (pointer: coarse) {
+  :is(.eq-root, .eq-touch)
+    :is(
+      button[data-slot="button"],
+      button[data-slot="dropdown-menu-trigger"],
+      button[data-slot="alert-dialog-cancel"],
+      button[data-slot="alert-dialog-action"],
+      [role="menuitem"],
+      select,
+      input:not([type="file"])
+    ) {
+    min-height: 44px;
+  }
+  /* an iPhone zooms in on a field with smaller text, and stays there (the utility classes are
+     imported as important, so this has to be as well) */
+  :is(.eq-root, .eq-touch) :is(select, input:not([type="file"])) {
+    font-size: 16px !important;
+  }
+  :is(.eq-root, .eq-touch)
+    :is(button[data-slot="button"], button[data-slot="dropdown-menu-trigger"]) {
+    min-width: 44px;
+  }
+  :is(.eq-root, .eq-touch) [data-slot="slider"] {
+    min-height: 44px;
+  }
+  /* small by design, so the area around them counts as well */
+  :is(.eq-root, .eq-touch) :is([data-slot="switch"], [data-slot="checkbox"]) {
+    position: relative;
+  }
+  :is(.eq-root, .eq-touch)
+    :is([data-slot="switch"], [data-slot="checkbox"])::after {
+    content: "";
+    position: absolute;
+    inset: -12px;
+  }
+}
+
+/* given the focus for the screen reader, not for the eye */
+[data-eq-heading]:focus {
+  outline: none;
+}
+
+/* measuring is done standing up with the phone in the hand */
+@media (max-width: 639px), (max-height: 480px) {
+  .eq-measure [data-slot="native-select-wrapper"] {
+    width: 100%;
+  }
+  .eq-measure[data-slot="dialog-content"] {
+    inset: 0 !important;
+    translate: none !important;
+    transform: none;
+    width: 100% !important;
+    max-width: none !important;
+    height: 100dvh !important;
+    max-height: none !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    padding: calc(16px + env(safe-area-inset-top, 0px)) 20px 0 !important;
+    grid-template-rows: auto 1fr;
+    align-content: start;
+  }
+  .eq-measure [data-slot="dialog-footer"] {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    margin: auto -20px 0;
+    padding: 12px 20px calc(16px + env(safe-area-inset-bottom, 0px));
+    background: var(--background);
+    border-top: 1px solid var(--border);
+  }
+  .eq-measure.eq-touch button.eq-big.eq-big {
+    min-height: 60px;
+    font-size: 18px !important;
+  }
+}
+@media (max-height: 480px) {
+  .eq-measure [data-slot="dialog-footer"] {
+    flex-direction: row;
+    justify-content: end;
+    padding-block: 8px;
+  }
+  .eq-measure.eq-touch button.eq-big.eq-big {
+    min-height: 48px;
+  }
+}

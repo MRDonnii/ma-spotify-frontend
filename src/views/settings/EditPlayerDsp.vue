@@ -432,7 +432,8 @@ import {
 import { getExternalLinkUrl } from "@/helpers/utils";
 import DSPPipeline from "@/components/dsp/DSPPipeline.vue";
 import DSPSlider from "@/components/dsp/DSPSlider.vue";
-import DSPParametricEQ from "@/components/dsp/DSPParametricEQ.vue";
+// Equalizer: its editor in place of the parametric EQ editor
+import DSPParametricEQ from "@/equalizer/EqFilterEditor.vue";
 import DSPToneControl from "@/components/dsp/DSPToneControl.vue";
 import DSPTranspose from "@/components/dsp/DSPTranspose.vue";
 import DSPSafetyLimiter from "@/components/dsp/DSPSafetyLimiter.vue";

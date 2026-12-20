@@ -1,0 +1,131 @@
+{
+    "equalizer": {
+        "roomplan": {
+            "mic": {
+                "main": "Where you usually sit, at ear height: about {0} cm above the floor.",
+                "main_guessed": "Where you usually listen, about {0} cm above the floor. No seat is drawn, so the spot on the drawing is a guess.",
+                "around": {
+                    "forward": "At your own seat: about {0} cm forward from the head, {1} cm above the floor.",
+                    "forward_right": "At your own seat: about {0} cm forward and to the right from the head, {1} cm above the floor.",
+                    "right": "At your own seat: about {0} cm to the right from the head, {1} cm above the floor.",
+                    "back_right": "At your own seat: about {0} cm back and to the right from the head, {1} cm above the floor.",
+                    "back": "At your own seat: about {0} cm back from the head, {1} cm above the floor.",
+                    "back_left": "At your own seat: about {0} cm back and to the left from the head, {1} cm above the floor.",
+                    "left": "At your own seat: about {0} cm to the left from the head, {1} cm above the floor.",
+                    "forward_left": "At your own seat: about {0} cm forward and to the left from the head, {1} cm above the floor."
+                },
+                "seat": "At the next seat, about {0} cm above the floor.",
+                "seat_around": {
+                    "forward": "At the marked seat: about {0} cm forward from the head, {1} cm above the floor.",
+                    "forward_right": "At the marked seat: about {0} cm forward and to the right from the head, {1} cm above the floor.",
+                    "right": "At the marked seat: about {0} cm to the right from the head, {1} cm above the floor.",
+                    "back_right": "At the marked seat: about {0} cm back and to the right from the head, {1} cm above the floor.",
+                    "back": "At the marked seat: about {0} cm back from the head, {1} cm above the floor.",
+                    "back_left": "At the marked seat: about {0} cm back and to the left from the head, {1} cm above the floor.",
+                    "left": "At the marked seat: about {0} cm to the left from the head, {1} cm above the floor.",
+                    "forward_left": "At the marked seat: about {0} cm forward and to the left from the head, {1} cm above the floor."
+                },
+                "spread": "About {0} cm from the left edge of the drawing and {1} cm from the top, {2} cm above the floor.",
+                "general": {
+                    "sofa_1": "At one end of the sofa, where a head would be.",
+                    "sofa_2": "At the other end of the sofa, a little higher or lower than before.",
+                    "seat_1": "At the seat used most after your own, at ear height.",
+                    "seat_2": "At the next seat, a little higher or lower than before.",
+                    "seat_3": "At one more seat, if there is one. Otherwise half a metre from the last one.",
+                    "seat_4": "At the last seat, or a place where people often stand.",
+                    "walk": "Where you often walk or stand, with the microphone held at chest height.",
+                    "other_side": "On the other side of the room, at least half a metre from the wall.",
+                    "door": "Near the door you use most, a step or two into the room.",
+                    "table": "At the table, or another place where you spend time.",
+                    "far": "At the place people use that is farthest from the speaker."
+                },
+                "why": {
+                    "main": "This seat counts the most, so it comes first.",
+                    "around": "The bass changes over just half a metre. With more spots the result does not depend on a single point.",
+                    "uneven": "Uneven distances and heights are on purpose: that way the spots do not all land in the same hole in the bass.",
+                    "seat": "Somebody sits here too, so it should sound good here as well.",
+                    "spread": "You listen all over the room, so the spots are spread out over it."
+                }
+            },
+            "count": {
+                "chair": "For one seat, about three spots around the head are enough. More add very little.",
+                "sofa": "Five spots cover a sofa, so it sounds good in more than one seat.",
+                "sofa_large": "In a large or open room the sound varies more, so seven spots are better for the sofa.",
+                "several": "Several people listen from different seats. Seven spots get them all included.",
+                "many_seats": "There are many seats, so nine spots are needed to get most of them included.",
+                "everywhere": "You listen all over the room, so seven spots spread out are a good number.",
+                "large": "The room is large or open, so nine spots give a truer picture.",
+                "very_large": "The room is very large. Here twelve spots are worth the trouble."
+            },
+            "surfaces": {
+                "hard": "The room has mostly hard surfaces. They throw the sound back, so it easily rings.",
+                "mixed": "The room has a mix of hard and soft. That usually works well.",
+                "soft": "The room has a lot that is soft. It takes up treble and echo.",
+                "unknown": "Too little is known about the surfaces to say how the room sounds."
+            },
+            "advice": {
+                "speaker_blocked": {
+                    "title": "Something stands in front of the speaker",
+                    "text": "A piece of furniture is between the speaker and your seat and takes some of the treble. Move one of them, or raise the speaker."
+                },
+                "speaker_in_bookcase": {
+                    "title": "The speaker is in the bookcase",
+                    "text": "Inside a bookcase the bass easily gets boomy. Bring the speaker out to the front edge of the shelf, or put it on a stand."
+                },
+                "speaker_in_corner": {
+                    "title": "The speaker is in a corner",
+                    "text": "A corner makes the bass stronger and more uneven. Try moving the speaker half a metre away from one of the walls."
+                },
+                "seat_at_wall": {
+                    "title": "Your seat is right up against the wall",
+                    "text": "There is more bass close to a wall. If it is too much, it helps to move the seat 20–50 cm forward."
+                },
+                "rug": {
+                    "title": "Put a rug on the floor",
+                    "text": "The hard floor throws the sound up to you. A thick rug between the speakers and your seat dampens it."
+                },
+                "window_reflection": {
+                    "title": "Curtains at the window",
+                    "text": "The sound hits the window and is thrown over to your seat. Thick curtains that are drawn while you listen dampen it."
+                },
+                "wall_reflection": {
+                    "title": "The bare wall at the side",
+                    "text": "The sound hits the wall at the marked spot and is thrown over to your seat. A filled bookcase, a curtain or a sound-absorbing panel there makes it clearer."
+                },
+                "soften": {
+                    "title": "More soft things in the room",
+                    "text": "A thick rug, curtains and upholstered furniture help the most in a room with many hard surfaces."
+                },
+                "measure_again": "If you move or add something, measure the room again. The advice does not change your EQ."
+            },
+            "sound": {
+                "measured": {
+                    "dampened": "Measured: the room is well dampened. The sound is gone after about {0} seconds.",
+                    "normal": "Measured: the room rings as a living room normally does. The sound is gone after about {0} seconds.",
+                    "rings": "Measured: the room rings. It takes about {0} seconds before the sound is gone."
+                },
+                "together": {
+                    "dampened_hard": "That is less than expected with so many hard surfaces. There is probably more that is soft in the room than you have entered.",
+                    "dampened_mixed": "The soft things in the room do their job well. There is no need for more.",
+                    "dampened_soft": "That fits with everything that is soft in the room. There is no need for more.",
+                    "normal_hard": "There are many hard surfaces, but they do not make the room ring more than normal.",
+                    "normal_mixed": "That fits with the mix of hard and soft.",
+                    "normal_soft": "There is a lot that is soft in the room, but it has not become too dull.",
+                    "rings_hard": "That fits with the many hard surfaces. Something soft helps the most.",
+                    "rings_mixed": "There is something soft in the room, but not enough to dampen it.",
+                    "rings_soft": "That is more than expected with so much that is soft. Bare walls, a high ceiling or an open door may be the reason."
+                },
+                "double_slope": "The sound goes quickly at first and then lingers. That often happens when the room is open to another one that rings.",
+                "not_measured": "There was too much noise in the measurement to hear how long the room rings.",
+                "looks": {
+                    "hard": "Going by the surfaces it probably rings a little. A measurement shows whether it does.",
+                    "mixed": "Going by the surfaces it probably rings a normal amount.",
+                    "soft": "Going by the surfaces the room is probably well dampened.",
+                    "unknown": "Too little is known about the surfaces to say anything about the sound. Choose at least the floor.",
+                    "unsure": "Some surfaces are set to \"don't know\", so this is a guess."
+                },
+                "eq_cannot": "An EQ can turn down a booming bass, but it cannot remove ringing. Only things in the room can do that."
+            }
+        }
+    }
+}

@@ -1,0 +1,216 @@
+<template>
+  <div class="flex min-w-0 max-w-2xl flex-col gap-4">
+    <div class="flex flex-col gap-2">
+      <label
+        class="flex flex-col gap-1 text-sm [&>[data-slot=native-select-wrapper]]:w-full"
+      >
+        {{ $t("equalizer.evening.applies_to") }}
+        <NativeSelect v-model="target" class="h-11 text-sm">
+          <NativeSelectOption value="">{{
+            $t("equalizer.evening.all_speakers")
+          }}</NativeSelectOption>
+          <NativeSelectOption
+            v-for="p in speakers"
+            :key="p.player_id"
+            :value="p.player_id"
+          >
+            {{ p.name
+            }}{{
+              state.own[p.player_id] ? $t("equalizer.evening.own_mark") : ""
+            }}
+          </NativeSelectOption>
+        </NativeSelect>
+      </label>
+      <button
+        v-if="target && state.own[target]"
+        type="button"
+        class="min-h-11 self-start text-left text-sm text-primary underline"
+        @click="sameAsAll"
+      >
+        {{ $t("equalizer.evening.same_as_all") }}
+      </button>
+    </div>
+
+    <div
+      role="radiogroup"
+      :aria-label="$t('equalizer.evening.strength')"
+      class="grid grid-cols-3 gap-2"
+    >
+      <button
+        v-for="s in STRENGTHS"
+        :key="s"
+        type="button"
+        role="radio"
+        :aria-checked="draft.strength === s"
+        class="min-h-11 rounded-md border px-2 text-sm font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        :class="
+          draft.strength === s
+            ? 'border-primary bg-primary/10 text-primary'
+            : 'hover:bg-muted/50'
+        "
+        @click="choose(s)"
+      >
+        {{ $t(`equalizer.evening.strength_${s}`) }}
+      </button>
+    </div>
+
+    <div v-for="key in TONES" :key="key">
+      <div class="mb-1 flex justify-between text-sm">
+        <span>{{ $t(`equalizer.evening.${key}`) }}</span>
+        <span class="tabular-nums text-muted-foreground">
+          {{ draft[key].toFixed(1) }} dB
+        </span>
+      </div>
+      <Slider
+        class="min-h-11"
+        :model-value="[draft[key]]"
+        :min="RANGES[key].min"
+        :max="RANGES[key].max"
+        :step="0.5"
+        :thumb-label="$t(`equalizer.evening.${key}`)"
+        @update:model-value="(v) => v && (draft[key] = v[0])"
+        @value-commit="save"
+      />
+    </div>
+
+    <label class="flex min-h-11 items-center gap-3 text-sm">
+      <span class="min-w-0 flex-1">
+        {{ $t("equalizer.evening.compressor") }}
+        <span class="block text-xs text-muted-foreground">{{
+          $t("equalizer.evening.compressor_help")
+        }}</span>
+      </span>
+      <Switch v-model="draft.compressor" @update:model-value="save" />
+    </label>
+    <div>
+      <label class="flex min-h-11 items-center gap-3 text-sm">
+        <span class="min-w-0 flex-1">
+          {{ $t("equalizer.evening.max_volume") }}
+          <span class="block text-xs text-muted-foreground">{{
+            noVolume
+              ? $t("equalizer.evening.max_volume_none")
+              : $t("equalizer.evening.max_volume_help")
+          }}</span>
+        </span>
+        <Switch
+          :model-value="draft.maxVolume !== null"
+          :disabled="noVolume"
+          @update:model-value="
+            (v) => {
+              draft.maxVolume = v ? START_VOLUME : null;
+              save();
+            }
+          "
+        />
+      </label>
+      <div v-if="draft.maxVolume !== null" class="flex items-center gap-3">
+        <Slider
+          class="min-h-11"
+          :model-value="[draft.maxVolume]"
+          :min="MAX_VOLUME_RANGE.min"
+          :max="MAX_VOLUME_RANGE.max"
+          :step="5"
+          :thumb-label="$t('equalizer.evening.max_volume')"
+          @update:model-value="(v) => v && (draft.maxVolume = v[0])"
+          @value-commit="save"
+        />
+        <span class="w-12 shrink-0 text-right text-sm tabular-nums"
+          >{{ draft.maxVolume }} %</span
+        >
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+// How evening mode sounds, for all speakers or one. A speaker that plays in evening mode gets
+// the new sound when nothing more was changed for a moment, as each change interrupts its
+// music. Claude AI, 2026-12-20.
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from "@/components/ui/native-select";
+import { Slider } from "@/components/ui/slider";
+import { Switch } from "@/components/ui/switch";
+import type { Player } from "@/plugins/api/interfaces";
+import { $t } from "@/plugins/i18n";
+import { useDebounceFn } from "@vueuse/core";
+import { computed, reactive, ref, watch } from "vue";
+import { toast } from "vue-sonner";
+import { hasVolume, readEvening, switchEvening } from "./control";
+import {
+  BASS_RANGE,
+  MAX_VOLUME_RANGE,
+  SOUNDS,
+  STRENGTHS,
+  TREBLE_RANGE,
+  type EveningSound,
+  type Strength,
+} from "./layer";
+import { soundFor, without } from "./state";
+import { eveningState as state, updateEvening } from "./store";
+
+const props = defineProps<{ speakers: Player[] }>();
+const TONES = ["bass", "treble"] as const;
+const RANGES = { bass: BASS_RANGE, treble: TREBLE_RANGE };
+const START_VOLUME = 40;
+const SAVE_DELAY_MS = 1200;
+
+/** a speaker, or "" for all that have no sound of their own */
+const target = ref("");
+const stored = computed<EveningSound>(() =>
+  target.value ? soundFor(state.value, target.value) : state.value.sound,
+);
+const draft = reactive<EveningSound>({ ...stored.value });
+let dirty = false;
+watch([target, stored], ([now], [before]) => {
+  // what is being changed is not pulled away by what was saved before it
+  if (dirty && now === before) return;
+  Object.assign(draft, stored.value);
+});
+const noVolume = computed(
+  () =>
+    !!target.value &&
+    !hasVolume(props.speakers.find((p) => p.player_id === target.value)),
+);
+
+async function apply(ids: string[]) {
+  await Promise.all(
+    ids.map(async (id) => {
+      try {
+        if (await readEvening(id)) await switchEvening(id, true);
+      } catch (err) {
+        toast.error(
+          $t("equalizer.evening.failed", [
+            props.speakers.find((p) => p.player_id === id)?.name ?? id,
+            (err as Error)?.message ?? String(err),
+          ]),
+        );
+      }
+    }),
+  );
+}
+const here = () =>
+  props.speakers.filter((p) => p.available).map((p) => p.player_id);
+
+const saveLater = useDebounceFn(async (id: string, sound: EveningSound) => {
+  const ok = await updateEvening((s) =>
+    id ? { ...s, own: { ...s.own, [id]: sound } } : { ...s, sound },
+  );
+  dirty = false;
+  if (ok) await apply(id ? [id] : here().filter((p) => !state.value.own[p]));
+}, SAVE_DELAY_MS);
+function save() {
+  dirty = true;
+  void saveLater(target.value, { ...draft });
+}
+function choose(strength: Strength) {
+  Object.assign(draft, { strength, ...SOUNDS[strength] });
+  save();
+}
+async function sameAsAll() {
+  const id = target.value;
+  if (await updateEvening((s) => ({ ...s, own: without(s.own, id) })))
+    await apply([id]);
+}
+</script>

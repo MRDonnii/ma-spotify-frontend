@@ -6,6 +6,9 @@
     <!-- streaming quality details chip (moved up from under the track info) -->
     <QualityDetailsBtn v-if="hasActiveAudioPath" pill />
 
+    <!-- Equalizer: the room page of the speaker that plays -->
+    <EqPlayerButton />
+
     <!-- transcript: split button - left toggles the panel, right toggles auto-scroll (timed transcripts only) -->
     <template v-if="lyricsState === 'available' && showsTranscript">
       <ButtonGroup>
@@ -236,6 +239,8 @@
 </template>
 
 <script setup lang="ts">
+// Equalizer:
+import EqPlayerButton from "@/equalizer/EqPlayerButton.vue";
 import QualityDetailsBtn from "@/components/QualityDetailsBtn.vue";
 import ShowDashboardButton from "@/components/ShowDashboardButton.vue";
 import SleepTimerBtn from "@/layouts/default/PlayerOSD/PlayerControlBtn/SleepTimerBtn.vue";
