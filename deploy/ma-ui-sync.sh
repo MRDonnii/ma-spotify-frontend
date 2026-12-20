@@ -151,7 +151,10 @@ build_spotify() {
   out="$UI_DIR/builds/$frontend_version-$sha"
   mkdir -p "$out"
   cp -r music_assistant_frontend/. "$out/" || return 1
-  deploy "$out" "spotify-ui $frontend_version $sha"
+  deploy "$out" "spotify-ui $frontend_version $sha" || return 1
+  # other servers install from the GitHub releases (install/install.sh)
+  deploy/publish-release.sh "$out" "$frontend_version" "$sha" >>"$UI_DIR/sync.log" 2>&1 ||
+    log "note: release for $frontend_version $sha not published"
 }
 
 if (build_spotify); then

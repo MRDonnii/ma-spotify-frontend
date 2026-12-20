@@ -16,7 +16,7 @@ the second table.
 | `panel.ts` | State of the docked right panel (queue / speakers). The speakers tab reuses `store.showPlayersMenu`, so every existing trigger keeps working. |
 | `SpotifyRightPanel.vue` | Right panel with Kø/Højttalere tabs. It floats over the page below 1300 px. |
 | `SpotifyQueuePanel.vue` | Virtualised queue list. It reuses `useFullscreenQueue`, `QueueListItem` and `QueueModeBanner`, including drag reorder and item menus. |
-| `SpotifySpeakerChip.vue` | "Spisestue +2" chip in the player bar. It opens the speakers panel or the upstream popout. |
+| `SpotifySpeakerChip.vue` | "Living room +2" chip in the player bar. It opens the speakers panel or the upstream popout. |
 | `SpotifyHomeHeader.vue` | Greeting, 2×4 shortcut tiles (recently played) and the "Your playlists" shelf. The header gradient takes the artwork colour. |
 | `SpotifyShortcutTile.vue` | One shortcut tile with a hover play button. |
 | `SpotifyPlaylistList.vue` | Virtualised library playlists list for the sidebar and the library page, with lazy images. |
@@ -209,3 +209,4 @@ files of the frontend folder when it starts, so the sweep is served after
 the server has been restarted with this frontend.
 
 - 2026-11-22 (Claude AI): EQ band selects (type, slope) without vertical padding and with line height = height, so the text is not clipped on iPhone (`EqBandRow.vue`).
+| `install/` | `install.sh` + guide: installs a release on any Docker server (picks the one for that server's frontend version). |
