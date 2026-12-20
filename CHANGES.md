@@ -1,7 +1,6 @@
 # Spotify-style UI – changes against upstream
 
-Branch `spotify-ui` is based on upstream tag `2.17.358` (the frontend pinned by
-server `2.11.0.dev2026110504`). It is a UI/UX reskin only: no API calls were
+Branch `design` is based on upstream tag `2.17.408`. It is a UI/UX reskin only: no API calls were
 added or removed, and the server is not touched.
 
 To keep rebases cheap, new code lives in `src/spotify/` and the upstream files
