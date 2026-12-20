@@ -17,7 +17,8 @@
                 "saved": "Gemt",
                 "failed": "Blev ikke gemt",
                 "saved_toast": "{0} spiller nu højst {1} %",
-                "failed_toast": "Grænsen for {0} blev ikke gemt: {1}"
+                "failed_toast": "Grænsen for {0} blev ikke gemt: {1}",
+                "silent": "Ved 0 % er rummet helt stille."
             }
         }
     }

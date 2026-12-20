@@ -17,7 +17,8 @@
                 "saved": "Saved",
                 "failed": "Not saved",
                 "saved_toast": "{0} now plays at most {1} %",
-                "failed_toast": "The limit for {0} was not saved: {1}"
+                "failed_toast": "The limit for {0} was not saved: {1}",
+                "silent": "At 0 % the room is silent."
             }
         }
     }

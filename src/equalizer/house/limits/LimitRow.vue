@@ -32,6 +32,9 @@
           >{{ draft }}&nbsp;%</span
         >
       </div>
+      <p v-if="draft === 0" class="m-0 text-xs text-muted-foreground">
+        {{ $t("equalizer.house.limits.silent") }}
+      </p>
       <p
         v-if="limits.evening !== null"
         class="m-0 flex items-center gap-1.5 text-xs text-muted-foreground"
@@ -75,7 +78,8 @@ import {
 import { eveningState } from "../../evening/store";
 
 const props = defineProps<{ player: Player; canWrite: boolean }>();
-const RANGE = { min: 10, max: 100, step: 5 } as const;
+// Music Assistant takes 0-100 for max_volume; 0 keeps the room silent
+const RANGE = { min: 0, max: 100, step: 5 } as const;
 const NOTE_MS = 4000;
 
 const limitable = computed(() => canLimit(props.player));

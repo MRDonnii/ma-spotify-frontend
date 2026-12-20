@@ -1,0 +1,47 @@
+{
+    "equalizer": {
+        "house": {
+            "wrapped": {
+                "title": "Jeres år",
+                "help": "Periodens musik i store tal: de mest spillede numre, kunstnere og album, minutter, den travleste dag og time og et par sjove fakta.",
+                "room": "Rum",
+                "all_rooms": "Alle rum",
+                "loading": "Tæller…",
+                "failed": "Tallene kunne ikke hentes.",
+                "again": "Prøv igen",
+                "load_failed": "Tallene kunne ikke hentes: {0}",
+                "nothing": "Der er ikke spillet noget i perioden endnu.",
+                "in_room": "I {0}",
+                "room_songs": "forskellige numre blev sidst hørt her",
+                "room_top": "Mest spillet i {0}",
+                "room_note": "Music Assistant husker kun rummet for sidste gang et nummer spillede, så et rum tæller de numre, der sidst blev hørt der, og hvor tit de er spillet i alt.",
+                "listened": "Minutter lyttet",
+                "minutes_plays": "fordelt på {0} afspilninger",
+                "plays": "{0} afspilninger",
+                "plays_one": "1 afspilning",
+                "most_replayed": "Mest spillede nummer",
+                "top_artist": "Mest spillede kunstner",
+                "top_tracks": "Top-numre",
+                "top_artists": "Top-kunstnere",
+                "top_albums": "Top-album",
+                "when": "Hvornår",
+                "busiest_weekday": "Travleste ugedag",
+                "busiest_hour": "Travleste time",
+                "busiest_day": "Travleste dag",
+                "first": "Periodens første nummer",
+                "top_room": "Mest brugte rum",
+                "top_room_songs": "{0} forskellige numre sidst hørt der",
+                "fun": "Sjove fakta",
+                "facts": {
+                    "artists": "{0} forskellige kunstnere.",
+                    "artists_many": "Mindst {0} forskellige kunstnere.",
+                    "top_share": "{0} fyldte {1} % af tiden.",
+                    "night": "{0} % af afspilningerne var om natten, mellem kl. 22 og 6.",
+                    "weekend": "{0} % af afspilningerne var i weekenden.",
+                    "films": "Det svarer til cirka {0} spillefilm."
+                },
+                "more": "Se al statistik"
+            }
+        }
+    }
+}

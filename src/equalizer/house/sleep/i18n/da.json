@@ -1,0 +1,34 @@
+{
+    "equalizer": {
+        "house": {
+            "sleep": {
+                "title": "Sove-timer",
+                "help": "Musikken spiller videre et stykke tid, skrues langsomt ned til sidst og stopper. Bagefter kommer lydstyrken tilbage, så rummet starter normalt næste gang.",
+                "page_note": "Music Assistant stopper selv musikken til tiden, også når ingen side er åben. Den langsomme nedtoning holder kun, mens en side af appen er åben. Ellers stopper musikken uden nedtoning, og lydstyrken kommer tilbage, næste gang en side åbnes. Skal det hele køre uden en åben side, så brug Home Assistant herunder.",
+                "none": "Der er ingen rum lige nu.",
+                "minutes": "{0} min",
+                "custom": "Min",
+                "custom_of": "Antal minutter for {0}",
+                "start": "Start",
+                "stop": "Stop timer",
+                "other_time": "Anden tid …",
+                "moon": "Sove-timer for {0}",
+                "moon_running": "Sove-timer for {0}: {1} tilbage",
+                "only_stops": "Stopper uden nedtoning (timeren er sat et andet sted).",
+                "will_fade": "Skrues langsomt ned de sidste {0} min.",
+                "fading_now": "Skrues langsomt ned nu.",
+                "started": "Sove-timer i {0}: musikken stopper om {1} min.",
+                "started_no_fade": "Sove-timeren i {0} kører, men nedtoningen kunne ikke gemmes. Musikken stopper uden nedtoning.",
+                "start_failed": "Sove-timeren i {0} kunne ikke startes: {1}",
+                "stopped": "Sove-timeren i {0} er stoppet.",
+                "stop_failed": "Sove-timeren i {0} kunne ikke stoppes: {1}",
+                "newer": "Sove-timerne er gemt af en nyere udgave af appen. Opdatér appen for at ændre dem.",
+                "save_failed": "Sove-timeren kunne ikke gemmes.",
+                "ha_title": "Uden en åben side: Home Assistant",
+                "ha_help": "Hent blueprintet, læg det i Home Assistant som {0}, og lav et script for hvert rum. Det skruer ned, stopper og sætter lydstyrken tilbage, uden at en side skal være åben.",
+                "blueprint": "Hent blueprint",
+                "blueprint_saved": "Blueprintet er hentet."
+            }
+        }
+    }
+}
