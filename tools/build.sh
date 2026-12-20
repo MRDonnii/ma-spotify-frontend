@@ -3,31 +3,36 @@
 #   tools/build.sh <design|equalizer|both> <output folder>
 # Env: REPO_DIR (clone with the branches), DESIGN_REF and EQUALIZER_REF
 # (default: the local branches design and equalizer).
+# Exit code 1: the sources must be changed. 75 and others: it may work later.
 set -euo pipefail
 variant=$1 out=$2
 REPO_DIR=${REPO_DIR:?sæt REPO_DIR til klonen}
 design=${DESIGN_REF:-design} equalizer=${EQUALIZER_REF:-equalizer}
 PATH="$HOME/.local/bin:$PATH"
+die() { echo "FEJL: $*"; exit 1; }
 case "$variant" in
-  design) ref=$design ;;
-  equalizer) ref=$equalizer ;;
-  both) ref=$design ;;
-  *) echo "ukendt udgave: $variant"; exit 2 ;;
+  design) refs=("$design") ;;
+  equalizer) refs=("$equalizer") ;;
+  both) refs=("$design" "$equalizer") ;;
+  *) die "ukendt udgave: $variant" ;;
 esac
+for ref in "${refs[@]}"; do
+  git -C "$REPO_DIR" cat-file -e "$ref:UPSTREAM_BASE" 2>/dev/null || die "grenen $ref findes ikke eller mangler UPSTREAM_BASE"
+done
 
 work=$(mktemp -d)
-trap 'git -C "$REPO_DIR" worktree remove --force "$work/src" >/dev/null 2>&1 || true; rm -rf "$work"' EXIT
-git -C "$REPO_DIR" worktree add -q --detach "$work/src" "$ref"
+trap 'cd /; git -C "$REPO_DIR" worktree remove --force "$work/src" >/dev/null 2>&1 || true; rm -rf "$work"' EXIT
+git -C "$REPO_DIR" worktree add -q --detach "$work/src" "${refs[0]}"
 cd "$work/src"
 if [[ "$variant" == both ]]; then
-  [[ "$(git show "$design:UPSTREAM_BASE")" == "$(git show "$equalizer:UPSTREAM_BASE")" ]] ||
-    { echo "design og equalizer bygger ikke på samme version"; exit 1; }
+  bases=$(git show "$design:UPSTREAM_BASE") && bases+=" $(git show "$equalizer:UPSTREAM_BASE")"
+  [[ "${bases% *}" == "${bases#* }" ]] || die "design og equalizer bygger ikke på samme version ($bases)"
   git -c user.name=ma-ui-sync -c user.email=ma-ui-sync@localhost \
     merge -q --no-edit -m "design + equalizer" "$equalizer" ||
-    { echo "FLETTEKONFLIKT: $(git diff --name-only --diff-filter=U | paste -sd' ')"; exit 1; }
+    die "design og equalizer kan ikke flettes, konflikt i: $(git diff --name-only --diff-filter=U | paste -sd' ')"
 fi
-corepack pnpm install -q --frozen-lockfile
-corepack pnpm build
-[[ -f music_assistant_frontend/index.html && -f music_assistant_frontend/__init__.py ]]
+corepack pnpm install -q --frozen-lockfile || { echo "FEJL: pakkerne kunne ikke hentes"; exit 75; }
+corepack pnpm build || die "$variant kunne ikke bygges"
+[[ -f music_assistant_frontend/index.html && -f music_assistant_frontend/__init__.py ]] || die "bygningen er ikke komplet"
 mkdir -p "$out"
 cp -r music_assistant_frontend/. "$out/"

@@ -24,7 +24,7 @@ bash install.sh both        # eller: design / equalizer
 
 | Gren | Indhold |
 |---|---|
-| `main` | Denne side, installationen og værktøjerne i `tools/` |
+| `main` | Denne side, installationen og værktøjerne i `tools/` (afprøves med `tools/test.sh`) |
 | `design` | Music Assistants brugerflade + designet |
 | `equalizer` | Music Assistants brugerflade + Equalizeren |
 

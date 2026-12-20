@@ -18,21 +18,24 @@ MA_URL=${MA_URL:-http://localhost:8095}
 MA_UI_DIR=${MA_UI_DIR:-/opt/ma-ui}
 REPO=${MA_UI_REPO:-MRDonnii/ma-spotify-frontend}
 DEST="$MA_UI_DIR/music_assistant_frontend"
+umask 022 # the container must be able to read the files
 VARIANT=${1:-${MA_UI_VARIANT:-}}
 
 die() { echo "FEJL: $*" >&2; exit 1; }
-for tool in curl unzip sed grep; do command -v "$tool" >/dev/null || die "mangler programmet $tool"; done
+for tool in curl unzip sed grep awk; do command -v "$tool" >/dev/null || die "mangler programmet $tool"; done
 auth=()
 [[ -z "${GITHUB_TOKEN:-}" ]] || auth=(-H "Authorization: Bearer $GITHUB_TOKEN")
 
 server=$(curl -fsS -m 15 "$MA_URL/info" | grep -oE '"server_version": ?"[^"]+"' | sed -E 's/.*"([^"]+)"$/\1/') ||
   die "kan ikke nå Music Assistant på $MA_URL"
 wanted=$(curl -fsSL -m 30 "https://raw.githubusercontent.com/music-assistant/server/$server/pyproject.toml" |
-  grep -oE 'music-assistant-frontend(==| @ [^ ]*/download/)[0-9.]+' | grep -oE '[0-9]+(\.[0-9]+)+$' | head -1) ||
+  grep -oE 'music-assistant-frontend(==| @ [^ ]*/download/)[0-9]+(\.[0-9]+)+(\.?(post|dev|rc|a|b)[0-9]+)?' |
+  sed -E 's/.*[=\/]//' | head -1) && [[ -n "$wanted" ]] ||
   die "kan ikke finde ud af, hvilken brugerflade server $server bruger"
-# VERSION.txt: "<tag> <variant>"; installs from before the split had both
-read -r current installed_variant <"$DEST/VERSION.txt" 2>/dev/null || true
-current=${current:-} installed_variant=${installed_variant:-}
+# VERSION.txt: "<tag> <variant>", or "afbrudt <variant>" while files are being
+# replaced. Installs from before the split had both and no variant.
+current="" installed_variant=""
+[[ ! -f "$DEST/VERSION.txt" ]] || read -r current installed_variant <"$DEST/VERSION.txt" || true
 [[ -z "$current" || -n "$installed_variant" ]] || installed_variant=both
 VARIANT=${VARIANT:-$installed_variant}
 if [[ -z "$VARIANT" && -t 0 ]]; then
@@ -41,42 +44,56 @@ if [[ -z "$VARIANT" && -t 0 ]]; then
   case "$choice" in 1) VARIANT=both ;; 2) VARIANT=design ;; 3) VARIANT=equalizer ;; esac
 fi
 case "$VARIANT" in both | design | equalizer) ;; *) die "vælg hvad der skal installeres: both, design eller equalizer" ;; esac
-echo "Music Assistant $server bruger brugerflade $wanted (installeret her: ${current:-intet} $installed_variant)"
+echo "Music Assistant $server bruger brugerflade $wanted (installeret her: ${current:-intet}${installed_variant:+ $installed_variant})"
 
 releases=$(curl -fsSL -m 30 "${auth[@]}" "https://api.github.com/repos/$REPO/releases?per_page=100") ||
   die "kan ikke læse udgivelserne på $REPO (et privat repo kræver GITHUB_TOKEN)"
-# newest release for exactly this frontend version; tags are ui-<version>-<sources>
-tag=$(grep -oE '"tag_name": ?"ui-[^"]+"' <<<"$releases" | sed -E 's/.*"(ui-[^"]+)"/\1/' |
-  grep -F "ui-$wanted-" | head -1) || true
+# Newest release for exactly this frontend version that has the variant. Tags are
+# ui-<version>-<sources>; GitHub does not list them by publishing time.
+found=$(grep -oE '"(tag_name|published_at)": ?"[^"]+"|"url": ?"[^"]*/releases/assets/[0-9]+"|"name": ?"ma-ui-[a-z]+\.zip"' <<<"$releases" |
+  sed -E 's/"([a-z_]+)": ?"(.*)"/\1 \2/' |
+  awk -v prefix="ui-$wanted-" -v file="ma-ui-$VARIANT.zip" '
+    $1 == "tag_name" { tag = $2 }
+    $1 == "published_at" { time = $2 }
+    $1 == "url" { url = $2 }
+    $1 == "name" && $2 == file && index(tag, prefix) == 1 && time > newest { newest = time; best = tag " " url }
+    END { print best }') || true
+tag=${found% *} asset=${found#* }
 if [[ -z "$tag" ]]; then
-  [[ -n "$current" ]] || die "der er ingen udgivelse til brugerflade $wanted endnu"
-  echo "Ingen udgivelse til $wanted endnu; beholder den installerede."
+  none="der er ingen udgivelse til brugerflade $wanted med udgaven $VARIANT endnu"
+  [[ -n "$current" && "$VARIANT" == "$installed_variant" && "$current" != afbrudt ]] || die "$none"
+  echo "Beholder den installerede: $none."
   exit 0
 fi
 [[ "$current $installed_variant" != "$tag $VARIANT" ]] || { echo "Allerede nyeste udgave ($tag)."; exit 0; }
 
+mkdir -p "$MA_UI_DIR"
+if command -v flock >/dev/null; then # not together with a run from cron
+  exec 9>"$MA_UI_DIR/.install.lock"
+  flock -n 9 || die "installationen kører allerede"
+fi
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-asset=$(curl -fsSL -m 30 "${auth[@]}" "https://api.github.com/repos/$REPO/releases/tags/$tag" |
-  grep -oE '"(url|name)": ?"([^"]*/releases/assets/[0-9]+|ma-ui-[a-z]+\.zip)"' |
-  grep -B1 "\"ma-ui-$VARIANT.zip\"" | head -1 | sed -E 's/.*"(https[^"]+)"/\1/') || true
-[[ "$asset" == https* ]] || die "udgivelsen $tag har ikke udgaven $VARIANT"
-curl -fsSL -m 300 "${auth[@]}" -H "Accept: application/octet-stream" -o "$tmp/ui.zip" "$asset"
-unzip -q "$tmp/ui.zip" -d "$tmp/x"
+curl -fsSL -m 300 "${auth[@]}" -H "Accept: application/octet-stream" -o "$tmp/ui.zip" "$asset" ||
+  die "kunne ikke hente $tag; intet er ændret"
+unzip -q "$tmp/ui.zip" -d "$tmp/x" 2>/dev/null || die "den hentede fil er beskadiget; intet er ændret, prøv igen"
 new="$tmp/x/music_assistant_frontend"
-[[ -f "$new/index.html" && -f "$new/__init__.py" && -d "$new/assets" ]] || die "filen er ikke komplet"
+[[ -f "$new/index.html" && -f "$new/__init__.py" && -d "$new/assets" ]] || die "den hentede fil er ikke komplet; intet er ændret"
 
-# written in place: the container has this folder mounted. New files first and
-# index.html last, so a page opened meanwhile never points at missing files.
+# Written in place: the container has this folder mounted. index.html and sw.js
+# come after the files they point to, so a page opened meanwhile works. If it is
+# interrupted, VERSION.txt says so, and the next run starts over.
 mkdir -p "$DEST"
+echo "afbrudt $VARIANT" >"$DEST/VERSION.txt"
 rm -f "$new/VERSION.txt"
-mv "$new/index.html" "$tmp/index.html"
+mkdir "$tmp/last"
+for f in index.html sw.js; do [[ ! -f "$new/$f" ]] || mv "$new/$f" "$tmp/last/"; done
 cp -r "$new/." "$DEST/"
-cp "$tmp/index.html" "$DEST/index.html"
+for f in index.html sw.js; do [[ ! -f "$tmp/last/$f" ]] || cp "$tmp/last/$f" "$DEST/"; done
 # drop files of the previous version or variant that the new one does not have
 (cd "$DEST" && find . -type f ! -name VERSION.txt ! -path "*/__pycache__/*") | while read -r f; do
-  [[ -e "$new/$f" || "$f" == ./index.html ]] || rm -f "$DEST/$f"
+  [[ -e "$new/$f" || -e "$tmp/last/$f" ]] || rm -f "$DEST/$f"
 done
-echo "$tag $VARIANT" > "$DEST/VERSION.txt"
+echo "$tag $VARIANT" >"$DEST/VERSION.txt"
 echo "Installeret: $VARIANT ($tag) i $DEST"
-[[ -n "$current" ]] || echo "Næste skridt: kobl mappen på containeren, se install/README.md"
+[[ -n "$current" && "$current" != afbrudt ]] || echo "Næste skridt: kobl mappen på containeren, se install/README.md"

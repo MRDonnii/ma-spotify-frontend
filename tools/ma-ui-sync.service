@@ -1,8 +1,10 @@
 [Unit]
-Description=Keep the Spotify-style Music Assistant frontend in step with the server
+Description=Keep the Music Assistant interface (design + equalizer) in step with the server
 After=network-online.target
 
 [Service]
 Type=oneshot
+# a symlink to tools/ma-ui-sync.sh
 ExecStart=%h/.local/bin/ma-ui-sync
+Nice=15
 TimeoutStartSec=1800

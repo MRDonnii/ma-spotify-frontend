@@ -48,10 +48,14 @@ Kør scriptet igen med et andet valg, fx `bash install.sh equalizer`, og genindl
 Læg scriptet i mappen, og kør det fx hver time. Det husker dit valg og henter kun noget, når der er nyt til din server:
 
 ```
-17 * * * * MA_UI_DIR=/opt/ma-ui bash /opt/ma-ui/install.sh
+17 * * * * MA_UI_DIR=/opt/ma-ui bash /opt/ma-ui/install.sh >/dev/null
 ```
 
-Får Music Assistant en ny version, før der er en udgivelse til den, bliver den gamle brugerflade stående, til den er klar.
+Vælg en udgave i hånden første gang; uden terminal kan scriptet ikke spørge. Kun fejl bliver skrevet ud.
+
+Har du scriptet liggende fra før, designet og Equalizeren blev delt (`VERSION.txt` begynder med `eq-`), så hent det igen som i trin 1 og læg det oven i det gamle. Det gamle finder ikke de nye udgivelser. Du beholder begge dele, til du vælger andet.
+
+Får Music Assistant en ny version, før der er en udgivelse til den, bliver den gamle brugerflade stående, til den er klar. Bliver en opdatering afbrudt, så kør scriptet igen.
 
 ## Fjern dem igen
 
