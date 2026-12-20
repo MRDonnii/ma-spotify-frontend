@@ -1,0 +1,131 @@
+{
+    "equalizer": {
+        "roomplan": {
+            "mic": {
+                "main": "Dér, hvor du plejer at sidde, i ørehøjde: cirka {0} cm over gulvet.",
+                "main_guessed": "Dér, hvor du plejer at lytte, cirka {0} cm over gulvet. Der er ikke tegnet en plads, så stedet på tegningen er et gæt.",
+                "around": {
+                    "forward": "Ved din egen plads: cirka {0} cm frem fra hovedet, {1} cm over gulvet.",
+                    "forward_right": "Ved din egen plads: cirka {0} cm skråt frem mod højre fra hovedet, {1} cm over gulvet.",
+                    "right": "Ved din egen plads: cirka {0} cm til højre fra hovedet, {1} cm over gulvet.",
+                    "back_right": "Ved din egen plads: cirka {0} cm skråt bagud mod højre fra hovedet, {1} cm over gulvet.",
+                    "back": "Ved din egen plads: cirka {0} cm bagud fra hovedet, {1} cm over gulvet.",
+                    "back_left": "Ved din egen plads: cirka {0} cm skråt bagud mod venstre fra hovedet, {1} cm over gulvet.",
+                    "left": "Ved din egen plads: cirka {0} cm til venstre fra hovedet, {1} cm over gulvet.",
+                    "forward_left": "Ved din egen plads: cirka {0} cm skråt frem mod venstre fra hovedet, {1} cm over gulvet."
+                },
+                "seat": "Ved den næste plads, cirka {0} cm over gulvet.",
+                "seat_around": {
+                    "forward": "Ved den markerede plads: cirka {0} cm frem fra hovedet, {1} cm over gulvet.",
+                    "forward_right": "Ved den markerede plads: cirka {0} cm skråt frem mod højre fra hovedet, {1} cm over gulvet.",
+                    "right": "Ved den markerede plads: cirka {0} cm til højre fra hovedet, {1} cm over gulvet.",
+                    "back_right": "Ved den markerede plads: cirka {0} cm skråt bagud mod højre fra hovedet, {1} cm over gulvet.",
+                    "back": "Ved den markerede plads: cirka {0} cm bagud fra hovedet, {1} cm over gulvet.",
+                    "back_left": "Ved den markerede plads: cirka {0} cm skråt bagud mod venstre fra hovedet, {1} cm over gulvet.",
+                    "left": "Ved den markerede plads: cirka {0} cm til venstre fra hovedet, {1} cm over gulvet.",
+                    "forward_left": "Ved den markerede plads: cirka {0} cm skråt frem mod venstre fra hovedet, {1} cm over gulvet."
+                },
+                "spread": "Cirka {0} cm fra tegningens venstre kant og {1} cm fra dens øverste kant, {2} cm over gulvet.",
+                "general": {
+                    "sofa_1": "I den ene ende af sofaen, dér hvor et hoved ville være.",
+                    "sofa_2": "I den anden ende af sofaen, lidt højere eller lavere end før.",
+                    "seat_1": "Ved den plads, der bruges mest efter din egen, i ørehøjde.",
+                    "seat_2": "Ved den næste plads, lidt højere eller lavere end før.",
+                    "seat_3": "Ved endnu en plads, hvis der er en. Ellers en halv meter fra den forrige.",
+                    "seat_4": "Ved den sidste plads eller et sted, hvor I tit står.",
+                    "walk": "Dér, hvor I tit går eller står, med mikrofonen i brysthøjde.",
+                    "other_side": "I den anden side af rummet, mindst en halv meter fra væggen.",
+                    "door": "I nærheden af den dør, I bruger mest, et skridt eller to inde i rummet.",
+                    "table": "Ved bordet eller et andet sted, hvor I tit er.",
+                    "far": "Dér, hvor I er længst væk fra højttaleren."
+                },
+                "why": {
+                    "main": "Den plads betyder mest, så den kommer først.",
+                    "around": "Bassen ændrer sig bare på en halv meter. Med flere steder afhænger resultatet ikke af ét enkelt punkt.",
+                    "uneven": "Afstandene og højderne er skæve med vilje. Så rammer stederne ikke alle sammen det samme hul i bassen.",
+                    "seat": "Her sidder der også nogen, så her skal det også lyde godt.",
+                    "spread": "I lytter i hele rummet, så stederne er spredt ud over det."
+                }
+            },
+            "count": {
+                "chair": "Til én plads er cirka tre steder omkring hovedet nok. Flere giver næsten ikke noget ekstra.",
+                "sofa": "Fem steder dækker en sofa, så det lyder godt på mere end én plads.",
+                "sofa_large": "I et stort eller åbent rum varierer lyden mere, så syv steder er bedre til sofaen.",
+                "several": "Flere lytter fra hver sin plads. Med syv steder kommer alle med.",
+                "many_seats": "Der er mange pladser, så der skal ni steder til at få de fleste med.",
+                "everywhere": "I lytter i hele rummet, så syv spredte steder er et godt antal.",
+                "large": "Rummet er stort eller åbent, så ni steder giver et mere rigtigt billede.",
+                "very_large": "Rummet er meget stort. Her er tolv steder besværet værd."
+            },
+            "surfaces": {
+                "hard": "Rummet har mest hårde flader. De kaster lyden tilbage, så det let kommer til at runge.",
+                "mixed": "Rummet har både hårdt og blødt. Det fungerer som regel godt.",
+                "soft": "Rummet har meget, der er blødt. Det suger diskant og rumklang.",
+                "unknown": "Vi ved for lidt om fladerne til at sige, hvordan rummet lyder."
+            },
+            "advice": {
+                "speaker_blocked": {
+                    "title": "Der står noget foran højttaleren",
+                    "text": "Et møbel står mellem højttaleren og din plads og tager noget af diskanten. Flyt en af delene, eller sæt højttaleren højere."
+                },
+                "speaker_in_bookcase": {
+                    "title": "Højttaleren står i reolen",
+                    "text": "Inde i en reol bliver bassen let rumlende. Træk højttaleren helt frem til hyldens kant, eller sæt den på en stander."
+                },
+                "speaker_in_corner": {
+                    "title": "Højttaleren står i et hjørne",
+                    "text": "Et hjørne gør bassen kraftigere og mere ujævn. Prøv at flytte højttaleren en halv meter væk fra den ene væg."
+                },
+                "seat_at_wall": {
+                    "title": "Din plads er helt op ad væggen",
+                    "text": "Tæt på en væg er der mere bas. Er der for meget af den, hjælper det at rykke pladsen 20–50 cm frem."
+                },
+                "rug": {
+                    "title": "Læg et tæppe på gulvet",
+                    "text": "Det hårde gulv kaster lyden op mod dig. Et tykt tæppe mellem højttalerne og din plads dæmper det."
+                },
+                "window_reflection": {
+                    "title": "Gardiner for vinduet",
+                    "text": "Lyden rammer vinduet og bliver kastet over til din plads. Tykke gardiner, der er trukket for, mens du lytter, dæmper det."
+                },
+                "wall_reflection": {
+                    "title": "Den bare væg i siden",
+                    "text": "Lyden rammer væggen ved det markerede sted og bliver kastet over til din plads. En fyldt reol, et gardin eller et lyddæmpende panel dér gør lyden tydeligere."
+                },
+                "soften": {
+                    "title": "Flere bløde ting i rummet",
+                    "text": "Et tykt tæppe, gardiner og polstrede møbler hjælper mest i et rum med mange hårde flader."
+                },
+                "measure_again": "Hvis du flytter eller tilføjer noget, så mål rummet igen. Rådene ændrer ikke din EQ."
+            },
+            "sound": {
+                "measured": {
+                    "dampened": "Målt: rummet er godt dæmpet. Lyden er væk efter cirka {0} sekunder.",
+                    "normal": "Målt: rummet har en normal efterklang. Lyden er væk efter cirka {0} sekunder.",
+                    "rings": "Målt: rummet runger. Der går cirka {0} sekunder, før lyden er væk."
+                },
+                "together": {
+                    "dampened_hard": "Det er mindre, end man skulle tro med så mange hårde flader. Der er nok mere blødt i rummet, end du har angivet.",
+                    "dampened_mixed": "De bløde ting i rummet gør god gavn. Der er ikke brug for flere.",
+                    "dampened_soft": "Det passer med alt det bløde i rummet. Der er ikke brug for mere.",
+                    "normal_hard": "Der er mange hårde flader, men de får ikke rummet til at runge mere end normalt.",
+                    "normal_mixed": "Det passer med blandingen af hårdt og blødt.",
+                    "normal_soft": "Der er meget blødt i rummet, men det er ikke blevet for dødt.",
+                    "rings_hard": "Det passer med de mange hårde flader. Noget blødt hjælper mest.",
+                    "rings_mixed": "Der er noget blødt i rummet, men ikke nok til at dæmpe det.",
+                    "rings_soft": "Det er mere, end man skulle tro med så meget blødt. Det kan skyldes bare vægge, højt til loftet eller en åben dør."
+                },
+                "double_slope": "Lyden forsvinder hurtigt i starten, men hænger så ved. Det sker tit, når der er åbent ind til et andet rum, der runger.",
+                "not_measured": "Der var for meget støj i målingen til at høre, hvor længe rummet runger.",
+                "looks": {
+                    "hard": "Ud fra fladerne runger det nok lidt. En måling viser, om det er rigtigt.",
+                    "mixed": "Ud fra fladerne er efterklangen nok normal.",
+                    "soft": "Ud fra fladerne er rummet nok godt dæmpet.",
+                    "unknown": "Vi ved for lidt om fladerne til at sige noget om lyden. Vælg i det mindste gulvet.",
+                    "unsure": "Nogle af fladerne står til \"ved ikke\", så det er et gæt."
+                },
+                "eq_cannot": "En EQ kan skrue ned for en buldrende bas, men den kan ikke fjerne rumklang. Det kan kun ting i rummet."
+            }
+        }
+    }
+}

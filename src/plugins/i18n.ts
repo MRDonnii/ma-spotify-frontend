@@ -1,4 +1,6 @@
 import { createI18n, type PluralizationRule } from "vue-i18n";
+// Equalizer: its own texts
+import { applyEqualizerMessages } from "@/equalizer/messages";
 
 export interface LocaleOption {
   value: string;
@@ -139,5 +141,8 @@ const i18n = createI18n({
 
 // @ts-ignore
 const $t = i18n.global.t;
+
+// Equalizer:
+applyEqualizerMessages(i18n.global);
 
 export { $t, i18n };

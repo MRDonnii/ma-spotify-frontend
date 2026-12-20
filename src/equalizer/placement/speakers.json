@@ -1,0 +1,1881 @@
+[
+    {
+        "id": "martinlogan-vista",
+        "brand": "MartinLogan",
+        "model": "Vista",
+        "type": "dipole",
+        "pair": true,
+        "general": false,
+        "years": "launched 2006; end of production not confirmed",
+        "match": {
+            "models": ["MartinLogan Vista", "Vista"],
+            "note": null
+        },
+        "sizeCm": {
+            "width": 27,
+            "depth": 43
+        },
+        "sound": {
+            "lowestUsefulHz": 43,
+            "responseHz": [43, 22000],
+            "tolerance": "+/-3 dB (maker, in-room figure)",
+            "crossoverHz": 450,
+            "port": null,
+            "dispersion": {
+                "en": "The curved panel spreads about 30 degrees to the sides, and it plays backwards as well.",
+                "da": "Det buede panel spreder lyden ca. 30 grader til siderne, og det spiller også bagud."
+            },
+            "knownTraits": [
+                "Panel is a dipole, so distance to the wall behind it makes the bass stronger or weaker [ml-vista-manual]",
+                "Toeing the speakers out makes the sound a little brighter, toeing in makes it softer [ml-vista-manual]",
+                "8 inch aluminium cone woofer in a bass-reflex box, port position not stated by maker [ml-vista-manual]",
+                "A reviewer found bass good for the size but advised a subwoofer for the very lowest octave [htr-vista]",
+                "Tone changes slightly during the first 72 hours of playing (maker's claim) [ml-vista-manual]"
+            ],
+            "spreadDeg": 30
+        },
+        "placement": {
+            "rearWallCm": {
+                "min": 61,
+                "ideal": 76,
+                "max": 91
+            },
+            "sideWallCm": {
+                "min": 61,
+                "ideal": null,
+                "max": null
+            },
+            "betweenSpeakersCm": null,
+            "listeningDistance": {
+                "en": "Sit farther from the speakers than they are from each other, or the centre image falls apart.",
+                "da": "Sid længere fra højttalerne, end der er mellem dem. Ellers falder midten af lydbilledet fra hinanden."
+            },
+            "toeIn": {
+                "en": "Start slightly turned in toward the listener. Check by holding a torch under your chin and pointing it at each speaker: the reflection should land in the inner third of the panel.",
+                "da": "Start med at dreje dem lidt ind mod dig. Hold så en lommelygte under hagen, og lys på hver højttaler: genskinnet skal ramme den inderste tredjedel af panelet."
+            },
+            "height": {
+                "en": "The panel is a vertical line source; if you sit very low, tilting the speaker slightly forward can sharpen the sound.",
+                "da": "Sidder du meget lavt, kan det gøre lyden skarpere at vippe højttaleren en smule fremad."
+            },
+            "corner": "avoid",
+            "orientation": {
+                "en": "Panel side faces the listener, woofer and electronics at the bottom. Needs mains power for the panel.",
+                "da": "Panelet vender ud mod dig, og bashøjttaleren sidder nederst. Panelet skal have strøm fra en stikkontakt."
+            },
+            "surface": {
+                "en": "Floor. Use the supplied spikes (ETC spikes) when you want a firmer footing; do not drag the speaker on spikes.",
+                "da": "På gulvet. De medfølgende spikes får den til at stå mere fast, men træk den aldrig hen over gulvet, når de er på."
+            },
+            "behindSpeaker": {
+                "en": "The wall behind should be neither very hard nor very soft: glass gives glare and a blurred image, a wall of heavy curtain makes the sound dull. Bookshelves or curtains on part of the wall can calm a hard wall.",
+                "da": "Væggen bag må hverken være meget hård eller meget blød. Glas gør lyden skarp og sløret, og tunge gardiner over det hele gør den mat. En reol eller gardiner på en del af væggen kan dæmpe en hård væg."
+            },
+            "roomTreatment": {
+                "en": "If the seat is close to the wall behind it, absorb that reflection with wall hangings or panels. If the room is bright, curtains right at the speaker edges help.",
+                "da": "Sidder du tæt på væggen bag dig, hjælper det at hænge et tæppe eller et lydpanel op. Lyder rummet skarpt, kan gardiner lige ved siden af højttalerne hjælpe."
+            },
+            "listeningCm": null,
+            "torchCheck": true
+        },
+        "steps": [
+            {
+                "en": "Place each Vista 60 to 90 cm out from the wall behind it (the front wall), and about 60 cm or more from the side walls.",
+                "da": "Sæt hver Vista 60 til 90 cm ud fra væggen bag den (væggen foran dig) og mindst ca. 60 cm fra sidevæggene.",
+                "focus": "walls"
+            },
+            {
+                "en": "Turn them in slightly toward your seat. Sit farther from them than they are from each other.",
+                "da": "Drej dem lidt ind mod din siddeplads. Sid længere fra dem, end der er mellem de to højttalere.",
+                "focus": "toe"
+            },
+            {
+                "en": "Make both speakers identical: same distance from the wall, same angle, standing level.",
+                "da": "Sørg for, at begge højttalere står ens: samme afstand til væggen, samme drejning, og at de står lodret.",
+                "focus": "level"
+            },
+            {
+                "en": "Listen for a few days, then move both speakers together in small steps (about 15 cm) toward or away from the wall until the bass is tight and the voices stand in the middle.",
+                "da": "Lyt i nogle dage, og flyt så begge højttalere sammen i små skridt (ca. 15 cm) mod eller væk fra væggen, til bassen er stram, og stemmer står midt mellem dem.",
+                "focus": "walls"
+            },
+            {
+                "en": "Fine-tune the angle: turn them out for a brighter sound, in for a softer one.",
+                "da": "Finpuds vinklen: drej dem lidt udad for lysere lyd eller indad for blødere lyd.",
+                "focus": "toe"
+            }
+        ],
+        "mistakes": [
+            {
+                "en": "Pushing them against the wall. The back of the panel also radiates and the bass becomes boomy and the image flat.",
+                "da": "At sætte dem helt op mod væggen. Bagsiden af panelet spiller også, så bassen bliver buldrende og lyden flad."
+            },
+            {
+                "en": "Setting the two speakers at different distances or angles, which tilts the stereo image.",
+                "da": "At stille de to højttalere i forskellig afstand eller vinkel, så lydbilledet skubber til den ene side."
+            }
+        ],
+        "eqAdvice": [
+            {
+                "en": "EQ can tame a bass peak or a dip caused by the room, but a deep dip from the wall behind the panel is better fixed by moving the speaker.",
+                "da": "Equalizeren kan dæmpe en bastop eller et hul fra rummet, men et dybt hul fra væggen bag panelet løses bedre ved at flytte højttaleren."
+            },
+            {
+                "en": "Do not boost below about 45 Hz: the maker does not claim more, and it only costs woofer excursion.",
+                "da": "Løft ikke bassen under ca. 45 Hz. Producenten lover ikke mere, og det belaster bare bashøjttaleren."
+            },
+            {
+                "en": "The panel and woofer hand over at 450 Hz; keep EQ changes around that area small and wide.",
+                "da": "Panel og bashøjttaler skifter over ved 450 Hz. Hold rettelser omkring dér små og brede."
+            }
+        ],
+        "confidence": "maker",
+        "fieldConfidence": {
+            "lowestUsefulHz": "maker",
+            "rearWallCm": "maker",
+            "sideWallCm": "maker",
+            "port": "general",
+            "listening": "maker",
+            "toeIn": "maker"
+        },
+        "sources": [
+            {
+                "id": "ml-vista-manual",
+                "title": "MartinLogan Vista user's manual (rev. 042406, (c)2005)",
+                "url": "https://www.martinlogan.com/pdf/manuals/manual_vista.pdf",
+                "what": "Placement section, dipole section, specifications table. Read in full."
+            },
+            {
+                "id": "ml-vista-page",
+                "title": "MartinLogan Vista product page",
+                "url": "https://www.martinlogan.com/products/vista",
+                "what": "States launch year 2006, 43-23,000 Hz +/-3 dB, bass reflex woofer."
+            },
+            {
+                "id": "htr-vista",
+                "title": "Home Theater Review: MartinLogan Vista hybrid electrostatic loudspeaker reviewed",
+                "url": "https://hometheaterreview.com/martinlogan-vista-hybrid-electrostatic-loudspeaker-reviewed/",
+                "what": "Review. Page returned 403 to the fetcher; only the search-result excerpt was seen (bass good for the size, subwoofer advised for the lowest octave)."
+            }
+        ]
+    },
+    {
+        "id": "sonos-play5-gen1",
+        "brand": "Sonos",
+        "model": {
+            "en": "Play:5 (1st generation)",
+            "da": "Play:5 (1. generation)"
+        },
+        "type": "all-in-one",
+        "pair": false,
+        "general": false,
+        "years": "2009 (first generation; 2nd generation came 2015)",
+        "match": {
+            "models": ["Sonos Play:5", "PLAY:5", "ZonePlayer S5", "S5"],
+            "note": {
+                "en": "The newer Play:5 from 2015 may report the same name. This guide is for the first one.",
+                "da": "Den nyere Play:5 fra 2015 kan hedde det samme. Guiden her gælder den første."
+            }
+        },
+        "sizeCm": {
+            "width": 37,
+            "depth": 12
+        },
+        "sound": {
+            "lowestUsefulHz": null,
+            "responseHz": null,
+            "tolerance": null,
+            "crossoverHz": null,
+            "port": "rear",
+            "dispersion": {
+                "en": "Plays wide to the front: with the long side out it plays left and right by itself.",
+                "da": "Spiller bredt fremad. Med den lange side ud spiller den selv både venstre og højre."
+            },
+            "knownTraits": [
+                "Acoustic port at the back doubles as a handle and must not be blocked [sonos-p5g1-guide]",
+                "Sonos publishes no frequency response or bass limit for gen 1 [sonos-p5g1-guide]",
+                "No measured data for gen 1 was found; the reviews that exist are of the 2015 gen 2 [sonos-p5-gen2-reviews]"
+            ],
+            "spreadDeg": null
+        },
+        "placement": {
+            "rearWallCm": {
+                "min": 8,
+                "ideal": 15,
+                "max": 30
+            },
+            "sideWallCm": null,
+            "betweenSpeakersCm": {
+                "min": 245,
+                "ideal": 275,
+                "max": 305
+            },
+            "listeningDistance": {
+                "en": "Stereo pair: sit 2.4 to 3.7 m from the pair. Closer gives more bass, farther gives better stereo imaging. Single speaker: across the room from where you listen.",
+                "da": "Som par: sid 2,4 til 3,7 m væk. Tættere på giver mere bas, længere væk giver bedre stereo. Har du kun én, så stil den i den anden side af rummet."
+            },
+            "toeIn": null,
+            "height": null,
+            "corner": "avoid",
+            "orientation": {
+                "en": "Horizontal is stereo (left/right drivers). Whether gen 1 can stand upright and what that does is not stated in the gen 1 guide.",
+                "da": "Liggende spiller den stereo. Producentens vejledning siger ikke noget om at stille den på højkant."
+            },
+            "surface": {
+                "en": "Stable flat surface with all rubber feet down.",
+                "da": "En plan og stabil flade, hvor alle gummifødderne når ned."
+            },
+            "behindSpeaker": {
+                "en": "Keep the acoustic port on the back unblocked. Keep at least 30 cm from a TV or computer monitor.",
+                "da": "Hold åbningen på bagsiden fri, og hold mindst 30 cm til tv og computerskærm."
+            },
+            "roomTreatment": null,
+            "listeningCm": {
+                "min": 240,
+                "ideal": null,
+                "max": 370
+            },
+            "torchCheck": false
+        },
+        "steps": [
+            {
+                "en": "Put it 8 to 30 cm from the wall behind it, with the long side facing the room.",
+                "da": "Sæt den 8 til 30 cm fra væggen bag den, med den lange side ud mod rummet.",
+                "focus": "rear"
+            },
+            {
+                "en": "Do not block the port on the back, and keep it at least 30 cm from a TV or monitor.",
+                "da": "Dæk ikke åbningen bag på, og hold mindst 30 cm til tv eller skærm.",
+                "focus": "free"
+            },
+            {
+                "en": "Place it across the room from where you sit.",
+                "da": "Placer den på den modsatte side af rummet i forhold til, hvor du sidder.",
+                "focus": "seat"
+            },
+            {
+                "en": "If you use two as a pair: 2.5 to 3 m apart, and sit 2.4 to 3.7 m away.",
+                "da": "Bruger du to som par: 2,5 til 3 m fra hinanden, og sid 2,4 til 3,7 m væk.",
+                "focus": "between"
+            }
+        ],
+        "mistakes": [
+            {
+                "en": "Pushing it flat into a corner or shelf, which makes the bass boomy.",
+                "da": "At presse den ind i et hjørne eller ind i en hylde, så bassen bliver buldrende."
+            },
+            {
+                "en": "Covering the back port.",
+                "da": "At dække åbningen bag på."
+            }
+        ],
+        "eqAdvice": [
+            {
+                "en": "Sonos' own bass and treble settings are the right place for small corrections.",
+                "da": "Sonos' egne bas- og diskantindstillinger er det rigtige sted til små rettelser."
+            },
+            {
+                "en": "No bass limit is published for gen 1, so avoid large boosts in the deepest bass; start with 3 dB or less.",
+                "da": "Der er ikke offentliggjort, hvor langt ned første generation kan spille, så undgå store løft helt nede i bassen. Start med højst 3 dB."
+            }
+        ],
+        "confidence": "maker",
+        "fieldConfidence": {
+            "lowestUsefulHz": "general",
+            "rearWallCm": "maker",
+            "betweenSpeakersCm": "maker",
+            "corner": "general",
+            "listening": "maker"
+        },
+        "sources": [
+            {
+                "id": "sonos-p5g1-guide",
+                "title": "Sonos PLAY:5 (original) product guide, (c)2004-2014 (archive.org copy)",
+                "url": "https://archive.org/download/manualsonline-id-33f723bc-08ed-4dd2-b01e-9aa9aee2551e/33f723bc-08ed-4dd2-b01e-9aa9aee2551e.pdf",
+                "what": "Selecting a location, stereo pair spacing, acoustic port, driver list. Read in full."
+            },
+            {
+                "id": "sonos-support-location",
+                "title": "Sonos support: Selecting a location for your Sonos speakers",
+                "url": "https://support.sonos.com/en-us/article/selecting-a-location-for-your-sonos-speakers",
+                "what": "Current article: 2 in (5 cm) behind Five/Play:5, horizontal = stereo, vertical = mono, feet flat. Written for the current Five and Play:5 gen 2, not specifically gen 1."
+            },
+            {
+                "id": "sonos-p5-gen2-reviews",
+                "title": "Sound & Vision and AVS Forum reviews of the 2015 PLAY:5 (gen 2)",
+                "url": "https://www.soundandvision.com/content/sonos-play5-wireless-music-system-review",
+                "what": "Reviews of the 2015 model only. Used to show that no measured data for gen 1 was found."
+            }
+        ]
+    },
+    {
+        "id": "google-nest-audio",
+        "brand": "Google",
+        "model": "Nest Audio",
+        "type": "smart",
+        "pair": false,
+        "general": false,
+        "years": "2020",
+        "match": {
+            "models": ["Nest Audio", "Google Nest Audio"],
+            "note": null
+        },
+        "sizeCm": {
+            "width": 12,
+            "depth": 8
+        },
+        "sound": {
+            "lowestUsefulHz": 60,
+            "responseHz": null,
+            "tolerance": null,
+            "crossoverHz": null,
+            "port": null,
+            "dispersion": {
+                "en": "Plays wide; no exact figure was found.",
+                "da": "Spiller bredt. Der er ikke fundet et præcist tal."
+            },
+            "knownTraits": [
+                "-3 dB at 60 Hz, -6 dB at 51 Hz in a Klippel measurement [asr-nest-audio]",
+                "A second, lower-quality measurement found -3 dB at 48.5 Hz [spin-misc-nest-audio]",
+                "RTINGS lists low-frequency extension 56.6 Hz [rtings-nest-audio]"
+            ],
+            "spreadDeg": null
+        },
+        "placement": {
+            "rearWallCm": {
+                "min": 5,
+                "ideal": 10,
+                "max": 30
+            },
+            "sideWallCm": null,
+            "betweenSpeakersCm": null,
+            "listeningDistance": {
+                "en": "Two Nest Audio paired: same room, one on each side, set left/right in the app.",
+                "da": "Har du to som par, skal de stå i samme rum, én på hver side. Vælg venstre og højre i Google Home-appen."
+            },
+            "toeIn": null,
+            "height": {
+                "en": "Ear height or a little lower; avoid the floor.",
+                "da": "I ørehøjde eller lidt lavere, men ikke på gulvet."
+            },
+            "corner": "avoid",
+            "orientation": {
+                "en": "Upright on a flat surface; it radiates mostly in all directions.",
+                "da": "Stående på en plan flade. Den spiller stort set til alle sider."
+            },
+            "surface": {
+                "en": "Stable, hard, flat surface. Not on soft furniture, not in a shelf with the front covered.",
+                "da": "En fast, hård og plan flade. Ikke på bløde møbler og ikke i en reol, hvor fronten er dækket."
+            },
+            "behindSpeaker": {
+                "en": "Google gives no wall distance for this speaker. A few cm from the wall adds a little bass; touching the wall makes it boomy.",
+                "da": "Google oplyser ingen afstand til væggen. Få centimeter fra væggen giver lidt mere bas, men helt op ad væggen kommer den til at buldre."
+            },
+            "roomTreatment": null,
+            "listeningCm": null,
+            "torchCheck": false
+        },
+        "steps": [
+            {
+                "en": "Stand it on a solid hard surface at about table height, 5 to 30 cm from the wall behind it.",
+                "da": "Stil den på en fast, hård flade omkring bordhøjde, 5 til 30 cm fra væggen bag den.",
+                "focus": "rear"
+            },
+            {
+                "en": "Keep the front free: nothing in front of or on top of it.",
+                "da": "Hold fronten fri: ingen ting foran eller oven på.",
+                "focus": "free"
+            },
+            {
+                "en": "Avoid corners and shelves that wrap around it.",
+                "da": "Undgå hjørner og hylder, der lukker sig om den.",
+                "focus": "corner"
+            },
+            {
+                "en": "For a pair, use the same model in the same room and set left and right in the Google Home app.",
+                "da": "Til et par: to ens højttalere i samme rum, og angiv venstre og højre i Google Home-appen.",
+                "focus": "between"
+            }
+        ],
+        "mistakes": [
+            {
+                "en": "Putting it in a corner or in a bookcase, which makes the bass boomy.",
+                "da": "At sætte den i et hjørne eller en reol, så bassen bliver buldrende."
+            },
+            {
+                "en": "Putting it on a soft sofa or cloth, which makes it dull.",
+                "da": "At sætte den på en blød sofa eller et stykke stof, så lyden bliver mat."
+            }
+        ],
+        "eqAdvice": [
+            {
+                "en": "EQ cannot give bass below about 60 Hz; boosting there only adds distortion.",
+                "da": "Equalizeren kan ikke give bas under ca. 60 Hz. Løft dér giver kun forvrængning."
+            },
+            {
+                "en": "EQ can trim a boomy wall bump around 100 to 200 Hz.",
+                "da": "Equalizeren kan dæmpe en buldrende bastop fra væggen omkring 100 til 200 Hz."
+            }
+        ],
+        "confidence": "measured",
+        "fieldConfidence": {
+            "lowestUsefulHz": "measured",
+            "rearWallCm": "general",
+            "corner": "general"
+        },
+        "sources": [
+            {
+                "id": "asr-nest-audio",
+                "title": "Audio Science Review Klippel NFS measurement of Google Nest Audio (via spinorama.org)",
+                "url": "https://measurements.spinorama.org/speakers/Google%20Nest%20Audio/ASR/index_asr.html",
+                "what": "-3 dB at 60.4 Hz, -6 dB at 50.9 Hz relative to reference level. High quality data."
+            },
+            {
+                "id": "spin-misc-nest-audio",
+                "title": "Nest Audio, second (scanned-image) measurement on spinorama.org",
+                "url": "https://www.spinorama.org/speakers/Google%20Nest%20Audio/Misc/index_misc-napilopez.html",
+                "what": "Lower quality; -3 dB at 48.5 Hz. Disagrees with the ASR figure. Seen only as a search excerpt."
+            },
+            {
+                "id": "rtings-nest-audio",
+                "title": "RTINGS: Google Nest Audio review",
+                "url": "https://www.rtings.com/speaker/reviews/google/nest-audio",
+                "what": "Low-frequency extension 56.6 Hz (search excerpt only, unverified)."
+            },
+            {
+                "id": "google-pair",
+                "title": "Google Nest Help: Pair Google smart speakers for stereo sound",
+                "url": "https://support.google.com/googlenest/answer/7559493",
+                "what": "Both speakers must be the same model and in the same room; left/right set in the app. No distances given."
+            },
+            {
+                "id": "general-acoustics",
+                "title": "General room-acoustics practice (no single source)",
+                "url": null,
+                "what": "Boundary gain, room modes, speaker-boundary interference and stereo triangle are textbook acoustics. Numbers marked general are rules of thumb, not maker data."
+            }
+        ]
+    },
+    {
+        "id": "google-home-2016",
+        "brand": "Google",
+        "model": {
+            "en": "Home (the first one)",
+            "da": "Home (den første)"
+        },
+        "type": "smart",
+        "pair": false,
+        "general": false,
+        "years": "2016",
+        "match": {
+            "models": ["Google Home"],
+            "note": {
+                "en": "The tall, round one from 2016, not the Mini.",
+                "da": "Den høje, runde fra 2016, ikke Mini."
+            }
+        },
+        "sizeCm": {
+            "width": 10,
+            "depth": 10
+        },
+        "sound": {
+            "lowestUsefulHz": null,
+            "responseHz": null,
+            "tolerance": null,
+            "crossoverHz": null,
+            "port": null,
+            "dispersion": {
+                "en": "Plays to nearly all sides.",
+                "da": "Spiller til næsten alle sider."
+            },
+            "knownTraits": [
+                "Reviewers called the sound muddy with average bass [paste-home-2016]",
+                "Another review found it bottom-heavy [toms-home-2016]",
+                "No measurement of the 2016 unit was found; RTINGS' 'Home Speaker' is the newer 2026 product, not this one"
+            ],
+            "spreadDeg": null
+        },
+        "placement": {
+            "rearWallCm": {
+                "min": 5,
+                "ideal": 10,
+                "max": 30
+            },
+            "sideWallCm": null,
+            "betweenSpeakersCm": null,
+            "listeningDistance": null,
+            "toeIn": null,
+            "height": {
+                "en": "Table height.",
+                "da": "I bordhøjde."
+            },
+            "corner": "avoid",
+            "orientation": {
+                "en": "Upright on a flat surface; it radiates mostly in all directions.",
+                "da": "Stående på en plan flade. Den spiller stort set til alle sider."
+            },
+            "surface": {
+                "en": "Stable, hard, flat surface. Not on soft furniture, not in a shelf with the front covered.",
+                "da": "En fast, hård og plan flade. Ikke på bløde møbler og ikke i en reol, hvor fronten er dækket."
+            },
+            "behindSpeaker": {
+                "en": "Google gives no wall distance. General rule only.",
+                "da": "Google oplyser ingen afstand til væggen, så her er det en tommelfingerregel."
+            },
+            "roomTreatment": null,
+            "listeningCm": null,
+            "torchCheck": false
+        },
+        "steps": [
+            {
+                "en": "Put it on a solid table or shelf, 5 to 30 cm from the wall behind it.",
+                "da": "Sæt den på et fast bord eller en hylde, 5 til 30 cm fra væggen bag den.",
+                "focus": "rear"
+            },
+            {
+                "en": "Keep it away from corners and keep the front free.",
+                "da": "Hold den væk fra hjørner, og hold fronten fri.",
+                "focus": "corner"
+            },
+            {
+                "en": "Do not stand it on a soft surface such as a sofa or cloth.",
+                "da": "Stil den ikke på noget blødt som en sofa eller et stykke stof.",
+                "focus": "surface"
+            }
+        ],
+        "mistakes": [
+            {
+                "en": "Putting it in a corner so the already heavy bass booms.",
+                "da": "At sætte den i et hjørne, så den i forvejen tunge bas buldrer."
+            }
+        ],
+        "eqAdvice": [
+            {
+                "en": "Reviewers describe it as muddy, so a small cut of low bass (around 150 to 250 Hz) may help; no data on its bass limit exists.",
+                "da": "Anmeldere beskriver lyden som uklar, så en lille dæmpning omkring 150 til 250 Hz kan hjælpe. Der findes ingen målinger af, hvor langt ned den kan spille."
+            },
+            {
+                "en": "Do not boost the deep bass.",
+                "da": "Løft ikke den dybe bas."
+            }
+        ],
+        "confidence": "general",
+        "fieldConfidence": {
+            "rearWallCm": "general"
+        },
+        "sources": [
+            {
+                "id": "paste-home-2016",
+                "title": "Paste Magazine: Google Home review (Nov 2016)",
+                "url": "https://pastemagazine.com/articles/2016/11/google-home-review-hey-google-are-you-there.html",
+                "what": "Original Google Home reviewed; sound described as muddy with average bass. Subjective, no measurements."
+            },
+            {
+                "id": "toms-home-2016",
+                "title": "Tom's Guide: Google Home speaker review",
+                "url": "https://www.tomsguide.com/uk/us/google-home-smart-speaker,review-4010.html",
+                "what": "Original Google Home described as bottom-heavy. Subjective."
+            },
+            {
+                "id": "general-acoustics",
+                "title": "General room-acoustics practice (no single source)",
+                "url": null,
+                "what": "Boundary gain, room modes, speaker-boundary interference and stereo triangle are textbook acoustics. Numbers marked general are rules of thumb, not maker data."
+            }
+        ]
+    },
+    {
+        "id": "google-nest-mini-2",
+        "brand": "Google",
+        "model": {
+            "en": "Nest Mini (2nd generation)",
+            "da": "Nest Mini (2. generation)"
+        },
+        "type": "smart",
+        "pair": false,
+        "general": false,
+        "years": null,
+        "match": {
+            "models": ["Google Nest Mini"],
+            "note": null
+        },
+        "sizeCm": {
+            "width": 10,
+            "depth": 10
+        },
+        "sound": {
+            "lowestUsefulHz": 139,
+            "responseHz": null,
+            "tolerance": null,
+            "crossoverHz": null,
+            "port": null,
+            "dispersion": {
+                "en": "Plays to all sides.",
+                "da": "Spiller til alle sider."
+            },
+            "knownTraits": [
+                "RTINGS lists low-frequency extension about 138 Hz for the Nest Mini (2nd gen); read only from a search excerpt [rtings-nest-mini]"
+            ],
+            "spreadDeg": null
+        },
+        "placement": {
+            "rearWallCm": {
+                "min": 5,
+                "ideal": 10,
+                "max": 30
+            },
+            "sideWallCm": null,
+            "betweenSpeakersCm": null,
+            "listeningDistance": null,
+            "toeIn": null,
+            "height": {
+                "en": "Table or shelf at about ear level when you are seated.",
+                "da": "På et bord eller en hylde omkring ørehøjde, når du sidder ned."
+            },
+            "corner": "avoid",
+            "orientation": {
+                "en": "Flat on its base with the speaker facing up and out.",
+                "da": "Fladt på bunden, så lyden går op og ud."
+            },
+            "surface": {
+                "en": "Stable, hard, flat surface. Not on soft furniture, not in a shelf with the front covered.",
+                "da": "En fast, hård og plan flade. Ikke på bløde møbler og ikke i en reol, hvor fronten er dækket."
+            },
+            "behindSpeaker": {
+                "en": "No maker distance.",
+                "da": "Producenten oplyser ingen afstand."
+            },
+            "roomTreatment": null,
+            "listeningCm": null,
+            "torchCheck": false
+        },
+        "steps": [
+            {
+                "en": "Set it on a hard table or shelf, a few cm from the wall behind it.",
+                "da": "Sæt den på et hårdt bord eller en hylde, få centimeter fra væggen bag den.",
+                "focus": "rear"
+            },
+            {
+                "en": "Do not hide it behind objects or inside cabinets.",
+                "da": "Skjul den ikke bag ting eller inde i skabe.",
+                "focus": "free"
+            },
+            {
+                "en": "This speaker has almost no bass; do not try to fix that with the equalizer.",
+                "da": "Højttaleren har næsten ingen bas. Prøv ikke at rette det med equalizeren.",
+                "focus": "bass"
+            }
+        ],
+        "mistakes": [
+            {
+                "en": "Expecting bass: it cannot play low notes, boosting only distorts.",
+                "da": "At forvente bas. Den kan ikke spille dybe toner, og et løft giver kun forvrængning."
+            }
+        ],
+        "eqAdvice": [
+            {
+                "en": "Boosting below about 140 Hz does not help; leave the bass alone and adjust the midrange instead.",
+                "da": "Et løft under ca. 140 Hz hjælper ikke. Lad bassen være, og justér i stedet mellemtonerne."
+            }
+        ],
+        "confidence": "general",
+        "fieldConfidence": {
+            "lowestUsefulHz": "measured",
+            "rearWallCm": "general"
+        },
+        "sources": [
+            {
+                "id": "rtings-nest-mini",
+                "title": "RTINGS: Google Nest Mini (2nd Gen) review",
+                "url": "https://www.rtings.com/speaker/reviews/google/nest-mini",
+                "what": "Low-frequency extension 138.5 Hz. The page is a script-rendered site that the fetcher could not read; the value was seen only in a search-result excerpt. Treat as unverified."
+            },
+            {
+                "id": "general-acoustics",
+                "title": "General room-acoustics practice (no single source)",
+                "url": null,
+                "what": "Boundary gain, room modes, speaker-boundary interference and stereo triangle are textbook acoustics. Numbers marked general are rules of thumb, not maker data."
+            }
+        ]
+    },
+    {
+        "id": "google-home-mini-1",
+        "brand": "Google",
+        "model": {
+            "en": "Home Mini (1st generation)",
+            "da": "Home Mini (1. generation)"
+        },
+        "type": "smart",
+        "pair": false,
+        "general": false,
+        "years": null,
+        "match": {
+            "models": ["Google Home Mini"],
+            "note": {
+                "en": "The first Mini, from before it was called Nest.",
+                "da": "Den første Mini fra før, den kom til at hedde Nest."
+            }
+        },
+        "sizeCm": {
+            "width": 10,
+            "depth": 10
+        },
+        "sound": {
+            "lowestUsefulHz": null,
+            "responseHz": null,
+            "tolerance": null,
+            "crossoverHz": null,
+            "port": null,
+            "dispersion": {
+                "en": "Plays to all sides.",
+                "da": "Spiller til alle sider."
+            },
+            "knownTraits": ["No bass figure for the Home Mini was found"],
+            "spreadDeg": null
+        },
+        "placement": {
+            "rearWallCm": {
+                "min": 5,
+                "ideal": 10,
+                "max": 30
+            },
+            "sideWallCm": null,
+            "betweenSpeakersCm": null,
+            "listeningDistance": null,
+            "toeIn": null,
+            "height": {
+                "en": "Table or shelf at about ear level when you are seated.",
+                "da": "På et bord eller en hylde omkring ørehøjde, når du sidder ned."
+            },
+            "corner": "avoid",
+            "orientation": {
+                "en": "Flat on its base with the speaker facing up and out.",
+                "da": "Fladt på bunden, så lyden går op og ud."
+            },
+            "surface": {
+                "en": "Stable, hard, flat surface. Not on soft furniture, not in a shelf with the front covered.",
+                "da": "En fast, hård og plan flade. Ikke på bløde møbler og ikke i en reol, hvor fronten er dækket."
+            },
+            "behindSpeaker": {
+                "en": "No maker distance.",
+                "da": "Producenten oplyser ingen afstand."
+            },
+            "roomTreatment": null,
+            "listeningCm": null,
+            "torchCheck": false
+        },
+        "steps": [
+            {
+                "en": "Set it on a hard table or shelf, a few cm from the wall behind it.",
+                "da": "Sæt den på et hårdt bord eller en hylde, få centimeter fra væggen bag den.",
+                "focus": "rear"
+            },
+            {
+                "en": "Do not hide it behind objects or inside cabinets.",
+                "da": "Skjul den ikke bag ting eller inde i skabe.",
+                "focus": "free"
+            },
+            {
+                "en": "This speaker has almost no bass; do not try to fix that with the equalizer.",
+                "da": "Højttaleren har næsten ingen bas. Prøv ikke at rette det med equalizeren.",
+                "focus": "bass"
+            }
+        ],
+        "mistakes": [
+            {
+                "en": "Expecting bass: it cannot play low notes, boosting only distorts.",
+                "da": "At forvente bas. Den kan ikke spille dybe toner, og et løft giver kun forvrængning."
+            }
+        ],
+        "eqAdvice": [
+            {
+                "en": "Boosting below about 140 Hz does not help; leave the bass alone and adjust the midrange instead.",
+                "da": "Et løft under ca. 140 Hz hjælper ikke. Lad bassen være, og justér i stedet mellemtonerne."
+            }
+        ],
+        "confidence": "general",
+        "fieldConfidence": {
+            "lowestUsefulHz": "general",
+            "rearWallCm": "general"
+        },
+        "sources": [
+            {
+                "id": "general-acoustics",
+                "title": "General room-acoustics practice (no single source)",
+                "url": null,
+                "what": "Boundary gain, room modes, speaker-boundary interference and stereo triangle are textbook acoustics. Numbers marked general are rules of thumb, not maker data."
+            }
+        ]
+    },
+    {
+        "id": "google-nest-hub",
+        "brand": "Google",
+        "model": {
+            "en": "Nest Hub (both generations)",
+            "da": "Nest Hub (begge generationer)"
+        },
+        "type": "display",
+        "pair": false,
+        "general": false,
+        "years": "1st gen: not confirmed here; 2nd gen: 2021",
+        "match": {
+            "models": ["Google Nest Hub", "Nest Hub"],
+            "note": {
+                "en": "The two generations report the same name; the advice is the same.",
+                "da": "De to generationer hedder det samme, og rådene er ens."
+            }
+        },
+        "sizeCm": {
+            "width": 18,
+            "depth": 7
+        },
+        "sound": {
+            "lowestUsefulHz": null,
+            "responseHz": null,
+            "tolerance": null,
+            "crossoverHz": null,
+            "port": null,
+            "dispersion": {
+                "en": "Plays out into the room from the base.",
+                "da": "Spiller ud i rummet fra foden."
+            },
+            "knownTraits": [
+                "2nd gen: Google claims 50 percent more bass than the first Hub [whathifi-hub2][trusted-hub2]",
+                "2nd gen: speaker built from Nest Audio technology [trusted-hub2]",
+                "No measurement of either generation was found, so no bass limit is given"
+            ],
+            "spreadDeg": null
+        },
+        "placement": {
+            "rearWallCm": {
+                "min": 5,
+                "ideal": 10,
+                "max": 30
+            },
+            "sideWallCm": null,
+            "betweenSpeakersCm": null,
+            "listeningDistance": null,
+            "toeIn": null,
+            "height": null,
+            "corner": "avoid",
+            "orientation": {
+                "en": "Upright with the screen toward the room; the speaker is built into the base.",
+                "da": "Stående med skærmen ud mod rummet. Højttaleren sidder i foden."
+            },
+            "surface": {
+                "en": "Stable, hard, flat surface. Not on soft furniture, not in a shelf with the front covered.",
+                "da": "En fast, hård og plan flade. Ikke på bløde møbler og ikke i en reol, hvor fronten er dækket."
+            },
+            "behindSpeaker": {
+                "en": "No maker distance for the wall behind.",
+                "da": "Producenten oplyser ingen afstand til væggen bag."
+            },
+            "roomTreatment": null,
+            "listeningCm": null,
+            "torchCheck": false
+        },
+        "steps": [
+            {
+                "en": "Put it on a solid desk or shelf, 5 to 30 cm from the wall behind it, with the screen toward you.",
+                "da": "Sæt den på et fast skrivebord eller en hylde, 5 til 30 cm fra væggen bag, med skærmen mod dig.",
+                "focus": "rear"
+            },
+            {
+                "en": "Do not put it in a cabinet or in front of objects.",
+                "da": "Sæt den ikke inde i et skab eller bag ting.",
+                "focus": "free"
+            },
+            {
+                "en": "Expect little bass, the 2nd generation a bit more than the 1st.",
+                "da": "Forvent lidt bas: 2. generation har lidt mere end 1.",
+                "focus": "bass"
+            }
+        ],
+        "mistakes": [
+            {
+                "en": "Placing it at the edge of a soft bed or sofa, so the sound is muffled.",
+                "da": "At sætte den på en blød seng eller sofa, så lyden dæmpes."
+            }
+        ],
+        "eqAdvice": [
+            {
+                "en": "Do not boost the bass; there is no measured limit, so keep boosts to 3 dB or less below 150 Hz.",
+                "da": "Løft ikke bassen. Der er ingen målt grænse, så hold løft under 150 Hz til højst 3 dB."
+            }
+        ],
+        "confidence": "general",
+        "fieldConfidence": {
+            "rearWallCm": "general"
+        },
+        "sources": [
+            {
+                "id": "whathifi-hub2",
+                "title": "What Hi-Fi: Google Nest Hub (2nd Gen) review",
+                "url": "https://www.whathifi.com/reviews/google-nest-hub-2nd-gen",
+                "what": "Full-range 4.3 cm driver; Google claims 50 percent more bass than the first Hub."
+            },
+            {
+                "id": "trusted-hub2",
+                "title": "Trusted Reviews: Nest Hub 2nd gen vs Nest Hub, should you upgrade",
+                "url": "https://www.trustedreviews.com/opinion/google-nest-hub-2nd-gen-vs-nest-hub-should-you-upgrade-4129930",
+                "what": "Confirms the 50 percent more bass claim and says sound is more balanced; speaker based on Nest Audio audio technology."
+            },
+            {
+                "id": "general-acoustics",
+                "title": "General room-acoustics practice (no single source)",
+                "url": null,
+                "what": "Boundary gain, room modes, speaker-boundary interference and stereo triangle are textbook acoustics. Numbers marked general are rules of thumb, not maker data."
+            }
+        ]
+    },
+    {
+        "id": "apple-homepod-mini",
+        "brand": "Apple",
+        "model": "HomePod mini",
+        "type": "smart",
+        "pair": false,
+        "general": false,
+        "years": null,
+        "match": {
+            "models": ["HomePod mini", "HomePod Mini"],
+            "note": {
+                "en": "The small one, not the large HomePod.",
+                "da": "Den lille, ikke den store HomePod."
+            }
+        },
+        "sizeCm": {
+            "width": 10,
+            "depth": 10
+        },
+        "sound": {
+            "lowestUsefulHz": 69,
+            "responseHz": null,
+            "tolerance": null,
+            "crossoverHz": null,
+            "port": null,
+            "dispersion": {
+                "en": "Plays the same to all sides (measured).",
+                "da": "Spiller ens til alle sider (målt)."
+            },
+            "knownTraits": [
+                "-3 dB at 68.8 Hz, -6 dB at 67.4 Hz in a Klippel measurement [spin-eac-homepod-mini]",
+                "Omnidirectional, so the room's reflections matter more than the angle [spin-eac-homepod-mini]"
+            ],
+            "spreadDeg": 360
+        },
+        "placement": {
+            "rearWallCm": {
+                "min": 15,
+                "ideal": null,
+                "max": null
+            },
+            "sideWallCm": {
+                "min": 15,
+                "ideal": null,
+                "max": null
+            },
+            "betweenSpeakersCm": null,
+            "listeningDistance": null,
+            "toeIn": null,
+            "height": {
+                "en": "Table or shelf; not on the floor.",
+                "da": "På et bord eller en hylde, ikke på gulvet."
+            },
+            "corner": "avoid",
+            "orientation": {
+                "en": "Upright on a flat surface; it radiates mostly in all directions.",
+                "da": "Stående på en plan flade. Den spiller stort set til alle sider."
+            },
+            "surface": {
+                "en": "Stable, hard, flat surface. Not on soft furniture, not in a shelf with the front covered.",
+                "da": "En fast, hård og plan flade. Ikke på bløde møbler og ikke i en reol, hvor fronten er dækket."
+            },
+            "behindSpeaker": {
+                "en": "Apple asks for at least 15 cm of free space around it on a solid surface.",
+                "da": "Apple beder om mindst 15 cm fri plads hele vejen rundt på en fast flade."
+            },
+            "roomTreatment": null,
+            "listeningCm": null,
+            "torchCheck": false
+        },
+        "steps": [
+            {
+                "en": "Place it on a solid surface with at least 15 cm of free space on every side.",
+                "da": "Placer den på en fast flade med mindst 15 cm fri plads hele vejen rundt.",
+                "focus": "around"
+            },
+            {
+                "en": "Keep it out of corners and closed shelves.",
+                "da": "Hold den ude af hjørner og lukkede hylder.",
+                "focus": "corner"
+            },
+            {
+                "en": "Do not cover the top or the fabric.",
+                "da": "Dæk ikke toppen eller stoffet.",
+                "focus": "free"
+            }
+        ],
+        "mistakes": [
+            {
+                "en": "Putting it tight in a bookcase, where the sound is boxed in.",
+                "da": "At proppe den ind i en reol, så lyden bliver indelukket."
+            }
+        ],
+        "eqAdvice": [
+            {
+                "en": "Nothing useful below about 70 Hz; do not boost there.",
+                "da": "Der er ikke brugbar bas under ca. 70 Hz. Løft ikke dér."
+            },
+            {
+                "en": "Small cuts between 100 and 200 Hz can help if it sits near a wall.",
+                "da": "Små dæmpninger mellem 100 og 200 Hz kan hjælpe, hvis den står nær en væg."
+            }
+        ],
+        "confidence": "measured",
+        "fieldConfidence": {
+            "lowestUsefulHz": "measured",
+            "rearWallCm": "maker",
+            "sideWallCm": "maker"
+        },
+        "sources": [
+            {
+                "id": "spin-eac-homepod-mini",
+                "title": "Erin's Audio Corner Klippel NFS measurement of HomePod mini (via spinorama.org)",
+                "url": "https://measurements.spinorama.org/speakers/Apple%20Homepod%20Mini/ErinsAudioCorner/index_eac.html",
+                "what": "-3 dB at 68.8 Hz, -6 dB at 67.4 Hz; omnidirectional; high quality data."
+            },
+            {
+                "id": "apple-setup",
+                "title": "Apple Support: Set up HomePod or HomePod mini",
+                "url": "https://support.apple.com/ht208241",
+                "what": "Place on a solid surface with at least 6 in (15 cm) of space around it."
+            },
+            {
+                "id": "apple-community-wall",
+                "title": "Apple Support Community thread quoting an older Apple tip (6-12 in from walls/corners)",
+                "url": "https://discussions.apple.com/thread/251084684",
+                "what": "Secondhand and not confirmed in current Apple text; not used for any number in this catalogue."
+            }
+        ]
+    },
+    {
+        "id": "general-floorstander",
+        "brand": null,
+        "model": {
+            "en": "Floorstanding speakers",
+            "da": "Gulvhøjttalere"
+        },
+        "type": "floorstander",
+        "pair": true,
+        "general": true,
+        "years": null,
+        "match": {
+            "models": [],
+            "note": null
+        },
+        "sizeCm": null,
+        "sound": {
+            "lowestUsefulHz": null,
+            "responseHz": null,
+            "tolerance": null,
+            "crossoverHz": null,
+            "port": null,
+            "dispersion": {
+                "en": "Usually plays wide and fairly evenly.",
+                "da": "Spiller som regel bredt og ret jævnt."
+            },
+            "knownTraits": [
+                "Close to a wall or corner adds bass; the effect grows below about 200 Hz [general-acoustics]"
+            ],
+            "spreadDeg": null
+        },
+        "placement": {
+            "rearWallCm": {
+                "min": 30,
+                "ideal": 50,
+                "max": 100
+            },
+            "sideWallCm": {
+                "min": 50,
+                "ideal": 80,
+                "max": null
+            },
+            "betweenSpeakersCm": null,
+            "listeningDistance": {
+                "en": "Equal to or a little more than the distance between the speakers (stereo triangle).",
+                "da": "Det samme som afstanden mellem højttalerne eller lidt mere, så I danner en trekant."
+            },
+            "toeIn": {
+                "en": "Slightly toward the listener; adjust until the voice stands in the middle.",
+                "da": "Lidt ind mod dig. Justér, til sangstemmen står midt imellem dem."
+            },
+            "height": {
+                "en": "Tweeter at about ear height when seated.",
+                "da": "Diskanthøjttaleren omkring ørehøjde, når du sidder ned."
+            },
+            "corner": "avoid",
+            "orientation": null,
+            "surface": null,
+            "behindSpeaker": {
+                "en": "Port at the back needs free space; follow the manual.",
+                "da": "Er der en basåbning bagpå, skal den have fri plads. Følg højttalerens egen vejledning."
+            },
+            "roomTreatment": {
+                "en": "Absorb the first side-wall reflection points if the sound is harsh.",
+                "da": "Lyder det skarpt, så dæmp sidevæggene med en reol, et gardin eller et lydpanel ud for højttalerne."
+            },
+            "listeningCm": null,
+            "torchCheck": false
+        },
+        "steps": [
+            {
+                "en": "Start 30 to 50 cm from the wall behind, 50 cm or more from the side walls.",
+                "da": "Start 30 til 50 cm fra væggen bag og mindst 50 cm fra sidevæggene.",
+                "focus": "walls"
+            },
+            {
+                "en": "Make the speakers and your seat form a triangle with equal sides.",
+                "da": "Lad højttalerne og din plads danne en ligesidet trekant.",
+                "focus": "seat"
+            },
+            {
+                "en": "Turn them slightly toward you.",
+                "da": "Drej dem lidt ind mod dig.",
+                "focus": "toe"
+            },
+            {
+                "en": "Move them in small steps toward or away from the wall until the bass is tight.",
+                "da": "Flyt dem i små skridt mod eller væk fra væggen, til bassen er stram.",
+                "focus": "rear"
+            }
+        ],
+        "mistakes": [
+            {
+                "en": "Pushing them into the rear wall or corners.",
+                "da": "At sætte dem helt ind til væggen eller i hjørner."
+            },
+            {
+                "en": "Different distance to the side walls on the two sides.",
+                "da": "Forskellig afstand til sidevæggene på de to sider."
+            }
+        ],
+        "eqAdvice": [
+            {
+                "en": "EQ can lower a room bass peak but cannot fill a dip caused by the wall; move the speaker for that.",
+                "da": "Equalizeren kan dæmpe en bastop fra rummet, men kan ikke fylde et hul fra væggen. Flyt højttaleren i stedet."
+            }
+        ],
+        "confidence": "general",
+        "fieldConfidence": {},
+        "sources": [
+            {
+                "id": "general-acoustics",
+                "title": "General room-acoustics practice (no single source)",
+                "url": null,
+                "what": "Boundary gain, room modes, speaker-boundary interference and stereo triangle are textbook acoustics. Numbers marked general are rules of thumb, not maker data."
+            }
+        ]
+    },
+    {
+        "id": "general-large-floorstander",
+        "brand": null,
+        "model": {
+            "en": "Large floorstanding speakers",
+            "da": "Store gulvhøjttalere"
+        },
+        "type": "large-floorstander",
+        "pair": true,
+        "general": true,
+        "years": null,
+        "match": {
+            "models": [],
+            "note": null
+        },
+        "sizeCm": null,
+        "sound": {
+            "lowestUsefulHz": null,
+            "responseHz": null,
+            "tolerance": null,
+            "crossoverHz": null,
+            "port": null,
+            "dispersion": {
+                "en": "Usually plays wide.",
+                "da": "Spiller som regel bredt."
+            },
+            "knownTraits": [
+                "More low bass energy excites more room modes, so the room matters more [general-acoustics]"
+            ],
+            "spreadDeg": null
+        },
+        "placement": {
+            "rearWallCm": {
+                "min": 50,
+                "ideal": 80,
+                "max": 150
+            },
+            "sideWallCm": {
+                "min": 80,
+                "ideal": 100,
+                "max": null
+            },
+            "betweenSpeakersCm": null,
+            "listeningDistance": {
+                "en": "Longer distance than for small speakers; usually at least 2.5 m, and not closer than the distance between the speakers.",
+                "da": "Længere væk end ved små højttalere: som regel mindst 2,5 m og ikke tættere på, end der er mellem dem."
+            },
+            "toeIn": {
+                "en": "Slight toe-in; keep both identical.",
+                "da": "Lidt indad og ens på begge."
+            },
+            "height": {
+                "en": "Tweeter at ear height.",
+                "da": "Diskanthøjttaleren i ørehøjde."
+            },
+            "corner": "avoid",
+            "orientation": null,
+            "surface": null,
+            "behindSpeaker": {
+                "en": "Room is part of the speaker; open space behind helps.",
+                "da": "Rummet spiller med, så fri plads bagved hjælper."
+            },
+            "roomTreatment": {
+                "en": "Bass traps in corners if the room is small and the bass booms.",
+                "da": "Basfælder i hjørnerne kan hjælpe, hvis rummet er lille, og bassen buldrer."
+            },
+            "listeningCm": {
+                "min": 250,
+                "ideal": null,
+                "max": null
+            },
+            "torchCheck": false
+        },
+        "steps": [
+            {
+                "en": "Give them more room than small speakers: 50 cm or more from the wall behind, 80 cm or more from the sides.",
+                "da": "Giv dem mere plads end små højttalere: mindst 50 cm til væggen bag og 80 cm til siderne.",
+                "focus": "walls"
+            },
+            {
+                "en": "Sit at least 2.5 m away, not closer than the speakers are apart.",
+                "da": "Sid mindst 2,5 m væk, og ikke tættere på end afstanden mellem højttalerne.",
+                "focus": "seat"
+            },
+            {
+                "en": "Try small moves; in a small room low notes can boom at the seat.",
+                "da": "Prøv små flytninger. I et lille rum kan de dybe toner buldre ved din plads.",
+                "focus": "rear"
+            }
+        ],
+        "mistakes": [
+            {
+                "en": "Large speakers in a small room, so the bass is boomy.",
+                "da": "Store højttalere i et lille rum, så bassen buldrer."
+            },
+            {
+                "en": "Placing them in the corners.",
+                "da": "At sætte dem i hjørnerne."
+            }
+        ],
+        "eqAdvice": [
+            {
+                "en": "EQ is useful here for cutting 1 or 2 room-mode peaks in the bass.",
+                "da": "Equalizeren er nyttig til at dæmpe en eller to bastoppe fra rummet."
+            }
+        ],
+        "confidence": "general",
+        "fieldConfidence": {},
+        "sources": [
+            {
+                "id": "general-acoustics",
+                "title": "General room-acoustics practice (no single source)",
+                "url": null,
+                "what": "Boundary gain, room modes, speaker-boundary interference and stereo triangle are textbook acoustics. Numbers marked general are rules of thumb, not maker data."
+            }
+        ]
+    },
+    {
+        "id": "general-bookshelf",
+        "brand": null,
+        "model": {
+            "en": "Speakers on stands",
+            "da": "Højttalere på stativ"
+        },
+        "type": "bookshelf",
+        "pair": true,
+        "general": true,
+        "years": null,
+        "match": {
+            "models": [],
+            "note": null
+        },
+        "sizeCm": null,
+        "sound": {
+            "lowestUsefulHz": null,
+            "responseHz": null,
+            "tolerance": null,
+            "crossoverHz": null,
+            "port": null,
+            "dispersion": {
+                "en": "Usually plays fairly wide.",
+                "da": "Spiller som regel ret bredt."
+            },
+            "knownTraits": [
+                "Small woofers need help from the wall: nearer the wall gives more bass, too near gives boom [general-acoustics]"
+            ],
+            "spreadDeg": null
+        },
+        "placement": {
+            "rearWallCm": {
+                "min": 10,
+                "ideal": 30,
+                "max": 60
+            },
+            "sideWallCm": {
+                "min": 50,
+                "ideal": null,
+                "max": null
+            },
+            "betweenSpeakersCm": null,
+            "listeningDistance": {
+                "en": "About the same as the distance between them.",
+                "da": "Omtrent det samme som afstanden mellem dem."
+            },
+            "toeIn": {
+                "en": "Toward the listener, so that the tweeters point at you.",
+                "da": "Ind mod dig, så diskanthøjttalerne peger på dig."
+            },
+            "height": {
+                "en": "Tweeter at ear height, usually on a stand about 60 to 80 cm tall.",
+                "da": "Diskanthøjttaleren i ørehøjde, som regel på et stativ på 60 til 80 cm."
+            },
+            "corner": "avoid",
+            "orientation": null,
+            "surface": {
+                "en": "Solid stand, not on a soft shelf.",
+                "da": "Et solidt stativ, ikke en hylde, der giver sig."
+            },
+            "behindSpeaker": {
+                "en": "Rear port needs at least a hand's width unless the manual says otherwise.",
+                "da": "Er der en basåbning bagpå, skal den have mindst en håndsbredde luft, medmindre vejledningen siger noget andet."
+            },
+            "roomTreatment": null,
+            "listeningCm": null,
+            "torchCheck": false
+        },
+        "steps": [
+            {
+                "en": "Put them on stands with the tweeter at ear height.",
+                "da": "Sæt dem på stativer, så diskanthøjttaleren er i ørehøjde.",
+                "focus": "height"
+            },
+            {
+                "en": "Start 30 cm from the wall behind, and 50 cm from side walls.",
+                "da": "Start 30 cm fra væggen bag og 50 cm fra sidevæggene.",
+                "focus": "walls"
+            },
+            {
+                "en": "Make a triangle with you, and turn them slightly in.",
+                "da": "Lav en trekant med dig, og drej dem lidt ind.",
+                "focus": "toe"
+            }
+        ],
+        "mistakes": [
+            {
+                "en": "Putting them on a shelf close to the ceiling.",
+                "da": "At sætte dem på en hylde tæt ved loftet."
+            },
+            {
+                "en": "Putting them directly against the wall with a rear port.",
+                "da": "At sætte dem helt ind til væggen, hvis de har port bagpå."
+            }
+        ],
+        "eqAdvice": [
+            {
+                "en": "EQ cannot give deep bass from a small speaker; add a subwoofer or accept less bass.",
+                "da": "Equalizeren kan ikke give dyb bas fra en lille højttaler. Brug en subwoofer, eller accepter mindre bas."
+            }
+        ],
+        "confidence": "general",
+        "fieldConfidence": {},
+        "sources": [
+            {
+                "id": "general-acoustics",
+                "title": "General room-acoustics practice (no single source)",
+                "url": null,
+                "what": "Boundary gain, room modes, speaker-boundary interference and stereo triangle are textbook acoustics. Numbers marked general are rules of thumb, not maker data."
+            }
+        ]
+    },
+    {
+        "id": "general-dipole",
+        "brand": null,
+        "model": {
+            "en": "Electrostatic panels",
+            "da": "Elektrostatiske paneler"
+        },
+        "type": "dipole",
+        "pair": true,
+        "general": true,
+        "years": null,
+        "match": {
+            "models": [],
+            "note": null
+        },
+        "sizeCm": null,
+        "sound": {
+            "lowestUsefulHz": null,
+            "responseHz": null,
+            "tolerance": null,
+            "crossoverHz": null,
+            "port": null,
+            "dispersion": {
+                "en": "Plays forwards and backwards, and almost not to the sides.",
+                "da": "Spiller fremad og bagud og næsten ikke til siderne."
+            },
+            "knownTraits": [
+                "Rear wave reflects off the wall behind and adds to or cancels the front wave [ml-vista-manual]",
+                "At least 1 m (3 ft) from the rear wall delays the reflection by about 6 ms [linkwitz-frontiers]"
+            ],
+            "spreadDeg": null
+        },
+        "placement": {
+            "rearWallCm": {
+                "min": 60,
+                "ideal": 100,
+                "max": 150
+            },
+            "sideWallCm": {
+                "min": 60,
+                "ideal": null,
+                "max": null
+            },
+            "betweenSpeakersCm": null,
+            "listeningDistance": {
+                "en": "Farther than the distance between the speakers.",
+                "da": "Længere væk end afstanden mellem højttalerne."
+            },
+            "toeIn": {
+                "en": "Slightly in toward the listener.",
+                "da": "Lidt ind mod dig."
+            },
+            "height": null,
+            "corner": "avoid",
+            "orientation": null,
+            "surface": null,
+            "behindSpeaker": {
+                "en": "Neither very hard nor very soft wall behind; glass is bad.",
+                "da": "Væggen bag må hverken være meget hård eller meget blød. Glas er ikke godt."
+            },
+            "roomTreatment": {
+                "en": "Absorb or diffuse the wall behind the speakers and the wall behind you.",
+                "da": "En reol, gardiner eller lydpaneler på væggen bag højttalerne og væggen bag dig hjælper."
+            },
+            "listeningCm": null,
+            "torchCheck": false
+        },
+        "steps": [
+            {
+                "en": "Start 60 to 90 cm from the wall behind. More is often better for a dipole.",
+                "da": "Start 60 til 90 cm fra væggen bag. Mere er ofte bedre til en dipol.",
+                "focus": "rear"
+            },
+            {
+                "en": "Keep at least 60 cm from the side walls, a panel sends little to the sides.",
+                "da": "Hold mindst 60 cm til sidevæggene. Et panel sender lidt til siderne.",
+                "focus": "side"
+            },
+            {
+                "en": "Turn them slightly in, then move both in small steps for tight bass.",
+                "da": "Drej dem lidt ind, og flyt dem begge i små skridt, til bassen er stram.",
+                "focus": "toe"
+            }
+        ],
+        "mistakes": [
+            {
+                "en": "Pushing the panel against the wall.",
+                "da": "At sætte panelet op mod væggen."
+            }
+        ],
+        "eqAdvice": [
+            {
+                "en": "EQ cannot repair the dip made by the rear wall, move the speaker first.",
+                "da": "Equalizeren kan ikke reparere hullet fra bagvæggen. Flyt højttaleren først."
+            }
+        ],
+        "confidence": "general",
+        "fieldConfidence": {},
+        "sources": [
+            {
+                "id": "ml-vista-manual",
+                "title": "MartinLogan Vista user's manual (rev. 042406, (c)2005)",
+                "url": "https://www.martinlogan.com/pdf/manuals/manual_vista.pdf",
+                "what": "Placement section, dipole section, specifications table. Read in full."
+            },
+            {
+                "id": "linkwitz-frontiers",
+                "title": "Linkwitz Lab: Frontiers of loudspeaker design (room and baffle reflections)",
+                "url": "https://www.linkwitzlab.com/frontiers.htm",
+                "what": "Rear wall reflection is out of phase and causes cancellation; at least 1 m (3 ft) from the wall delays it by about 6 ms; dipole front and rear sum to zero at 90 degrees (side null); room EQ works at one spot only."
+            },
+            {
+                "id": "general-acoustics",
+                "title": "General room-acoustics practice (no single source)",
+                "url": null,
+                "what": "Boundary gain, room modes, speaker-boundary interference and stereo triangle are textbook acoustics. Numbers marked general are rules of thumb, not maker data."
+            }
+        ]
+    },
+    {
+        "id": "general-open-baffle",
+        "brand": null,
+        "model": {
+            "en": "Open baffle",
+            "da": "Åben baffel"
+        },
+        "type": "open-baffle",
+        "pair": true,
+        "general": true,
+        "years": null,
+        "match": {
+            "models": [],
+            "note": null
+        },
+        "sizeCm": null,
+        "sound": {
+            "lowestUsefulHz": null,
+            "responseHz": null,
+            "tolerance": null,
+            "crossoverHz": null,
+            "port": null,
+            "dispersion": {
+                "en": "Plays forwards and backwards. Straight out to the sides the two cancel each other.",
+                "da": "Spiller fremad og bagud. Lige ud til siderne ophæver de to hinanden."
+            },
+            "knownTraits": [
+                "Output falls about 6 dB/oct toward low frequencies because front and rear waves cancel [linkwitz-models]",
+                "Equalizing that roll-off needs about 8 times the cone movement per halved frequency, against 4 times for a closed box [linkwitz-models]",
+                "Front and rear waves sum to zero at 90 degrees, so side walls matter little [linkwitz-frontiers]",
+                "At least 1 m (3 ft) from the rear wall delays the rear reflection by about 6 ms [linkwitz-frontiers]"
+            ],
+            "baffleNote": {
+                "rule": "The bass falls 6 dB per octave below the frequency where the dipole equals a monopole: f is about 58.3 divided by D (D in metres), i.e. 0.17 x 343 / D. D is the sound path from the front of the driver round the baffle edge to the back; for a flat baffle use the baffle width as a first estimate.",
+                "factor": 58.3,
+                "example": "D = 0.5 m gives about 117 Hz",
+                "source": "linkwitz-models",
+                "confidence": "general"
+            },
+            "spreadDeg": null
+        },
+        "placement": {
+            "rearWallCm": {
+                "min": 100,
+                "ideal": null,
+                "max": null
+            },
+            "sideWallCm": null,
+            "betweenSpeakersCm": null,
+            "listeningDistance": {
+                "en": "About as far away as the speakers are from each other, or a little farther.",
+                "da": "Omtrent lige så langt væk, som der er mellem højttalerne, eller lidt længere."
+            },
+            "toeIn": {
+                "en": "Slight; the side null helps keep side-wall reflections low.",
+                "da": "Lidt indad. De spiller næsten ikke ud til siderne, så sidevæggene forstyrrer mindre."
+            },
+            "height": null,
+            "corner": "avoid",
+            "orientation": null,
+            "surface": null,
+            "behindSpeaker": {
+                "en": "Free space behind; wall at least 1 m back, and absorb or diffuse it if it is close.",
+                "da": "Fri plads bagved, mindst 1 m til væggen. Er den tættere på, så dæmp den med en reol eller lydpaneler."
+            },
+            "roomTreatment": {
+                "en": "Treat the wall behind the baffle.",
+                "da": "Dæmp væggen bag bafflen."
+            },
+            "listeningCm": null,
+            "torchCheck": false
+        },
+        "steps": [
+            {
+                "en": "Place the baffle at least 1 m from the wall behind it.",
+                "da": "Placer bafflen mindst 1 m fra væggen bag den.",
+                "focus": "rear"
+            },
+            {
+                "en": "Side walls matter less: the sound is weak to the sides.",
+                "da": "Sidevæggene betyder mindre: lyden er svag til siderne.",
+                "focus": "side"
+            },
+            {
+                "en": "Enter your baffle width in the app to see where the bass starts to fall.",
+                "da": "Skriv bafflens bredde ind i appen for at se, hvor bassen begynder at falde.",
+                "focus": "baffle"
+            },
+            {
+                "en": "Boost the lows only a little. Every boost makes the cone move far more.",
+                "da": "Løft bassen kun lidt. Hvert løft får membranen til at bevæge sig meget mere.",
+                "focus": "bass"
+            }
+        ],
+        "mistakes": [
+            {
+                "en": "Putting it close to the rear wall, which causes cancellation and boomy bass.",
+                "da": "At sætte den tæt på bagvæggen, så der opstår udslukning og buldrende bas."
+            },
+            {
+                "en": "Boosting deep bass without checking the cone's limit.",
+                "da": "At løfte dyb bas uden at tjekke membranens grænse."
+            }
+        ],
+        "eqAdvice": [
+            {
+                "en": "A 6 dB per octave boost below the roll-off can level the bass, but a dipole then needs about 8 times the cone travel per halved frequency (18 dB per octave), so a high-pass filter is needed to protect the driver.",
+                "da": "Et løft på 6 dB pr. oktav under faldet kan rette bassen ud, men en dipol skal så bruge ca. 8 gange så meget membranbevægelse for hver halvering af frekvensen (18 dB pr. oktav). Derfor skal der et højpasfilter til at beskytte enheden."
+            }
+        ],
+        "confidence": "general",
+        "fieldConfidence": {},
+        "sources": [
+            {
+                "id": "linkwitz-models",
+                "title": "Linkwitz Lab: Loudspeaker models (dipole bass section)",
+                "url": "https://www.linkwitzlab.com/models.htm",
+                "what": "Dipole output falls 6 dB/oct toward low frequencies; matches a monopole near f = 0.17*c/D (D = 0.5 m gives about 117 Hz); dipole needs 8x displacement per halved frequency versus 4x for a monopole; boost 6 dB/oct to equalize."
+            },
+            {
+                "id": "linkwitz-frontiers",
+                "title": "Linkwitz Lab: Frontiers of loudspeaker design (room and baffle reflections)",
+                "url": "https://www.linkwitzlab.com/frontiers.htm",
+                "what": "Rear wall reflection is out of phase and causes cancellation; at least 1 m (3 ft) from the wall delays it by about 6 ms; dipole front and rear sum to zero at 90 degrees (side null); room EQ works at one spot only."
+            },
+            {
+                "id": "general-acoustics",
+                "title": "General room-acoustics practice (no single source)",
+                "url": null,
+                "what": "Boundary gain, room modes, speaker-boundary interference and stereo triangle are textbook acoustics. Numbers marked general are rules of thumb, not maker data."
+            }
+        ]
+    },
+    {
+        "id": "general-small-smart",
+        "brand": null,
+        "model": {
+            "en": "Small smart speaker",
+            "da": "Lille smart-højttaler"
+        },
+        "type": "smart",
+        "pair": false,
+        "general": true,
+        "years": null,
+        "match": {
+            "models": [],
+            "note": null
+        },
+        "sizeCm": null,
+        "sound": {
+            "lowestUsefulHz": null,
+            "responseHz": null,
+            "tolerance": null,
+            "crossoverHz": null,
+            "port": null,
+            "dispersion": {
+                "en": "Plays to nearly all sides.",
+                "da": "Spiller til næsten alle sider."
+            },
+            "knownTraits": [
+                "Small drivers give little bass below about 70 to 140 Hz in the measured examples here [spin-eac-homepod-mini][asr-nest-audio]"
+            ],
+            "spreadDeg": null
+        },
+        "placement": {
+            "rearWallCm": {
+                "min": 5,
+                "ideal": 10,
+                "max": 30
+            },
+            "sideWallCm": null,
+            "betweenSpeakersCm": null,
+            "listeningDistance": null,
+            "toeIn": null,
+            "height": {
+                "en": "Table height.",
+                "da": "I bordhøjde."
+            },
+            "corner": "avoid",
+            "orientation": null,
+            "surface": {
+                "en": "Solid and hard.",
+                "da": "Fast og hård."
+            },
+            "behindSpeaker": {
+                "en": "Do not hide in a shelf.",
+                "da": "Gem den ikke væk i en reol."
+            },
+            "roomTreatment": null,
+            "listeningCm": null,
+            "torchCheck": false
+        },
+        "steps": [
+            {
+                "en": "Place on a solid table, 5 to 30 cm from the wall behind it.",
+                "da": "Placer den på et fast bord, 5 til 30 cm fra væggen bag.",
+                "focus": "rear"
+            },
+            {
+                "en": "Keep it out of corners.",
+                "da": "Hold den ude af hjørner.",
+                "focus": "corner"
+            },
+            {
+                "en": "Keep the front free of objects.",
+                "da": "Hold fronten fri for ting.",
+                "focus": "free"
+            }
+        ],
+        "mistakes": [
+            {
+                "en": "Corner or bookcase placement.",
+                "da": "At sætte den i et hjørne eller en reol."
+            }
+        ],
+        "eqAdvice": [
+            {
+                "en": "EQ cannot give a small speaker deep bass.",
+                "da": "Equalizeren kan ikke give en lille højttaler dyb bas."
+            }
+        ],
+        "confidence": "general",
+        "fieldConfidence": {},
+        "sources": [
+            {
+                "id": "general-acoustics",
+                "title": "General room-acoustics practice (no single source)",
+                "url": null,
+                "what": "Boundary gain, room modes, speaker-boundary interference and stereo triangle are textbook acoustics. Numbers marked general are rules of thumb, not maker data."
+            },
+            {
+                "id": "spin-eac-homepod-mini",
+                "title": "Erin's Audio Corner Klippel NFS measurement of HomePod mini (via spinorama.org)",
+                "url": "https://measurements.spinorama.org/speakers/Apple%20Homepod%20Mini/ErinsAudioCorner/index_eac.html",
+                "what": "-3 dB at 68.8 Hz, -6 dB at 67.4 Hz; omnidirectional; high quality data."
+            },
+            {
+                "id": "asr-nest-audio",
+                "title": "Audio Science Review Klippel NFS measurement of Google Nest Audio (via spinorama.org)",
+                "url": "https://measurements.spinorama.org/speakers/Google%20Nest%20Audio/ASR/index_asr.html",
+                "what": "-3 dB at 60.4 Hz, -6 dB at 50.9 Hz relative to reference level. High quality data."
+            }
+        ]
+    },
+    {
+        "id": "general-soundbar",
+        "brand": null,
+        "model": {
+            "en": "Soundbar",
+            "da": "Soundbar"
+        },
+        "type": "soundbar",
+        "pair": false,
+        "general": true,
+        "years": null,
+        "match": {
+            "models": [],
+            "note": null
+        },
+        "sizeCm": null,
+        "sound": {
+            "lowestUsefulHz": null,
+            "responseHz": null,
+            "tolerance": null,
+            "crossoverHz": null,
+            "port": null,
+            "dispersion": {
+                "en": "Plays wide to the front.",
+                "da": "Spiller bredt fremad."
+            },
+            "knownTraits": [
+                "Bass is limited unless a subwoofer is used [general-acoustics]"
+            ],
+            "spreadDeg": null
+        },
+        "placement": {
+            "rearWallCm": {
+                "min": 0,
+                "ideal": null,
+                "max": 10
+            },
+            "sideWallCm": null,
+            "betweenSpeakersCm": null,
+            "listeningDistance": {
+                "en": "Sit centred, about 2 to 4 m from the bar.",
+                "da": "Sid midt for, ca. 2 til 4 m væk."
+            },
+            "toeIn": null,
+            "height": {
+                "en": "Centred under the TV, not hidden, so the sound reaches you.",
+                "da": "Midt under tv'et og fri, så lyden kan nå dig."
+            },
+            "corner": "avoid",
+            "orientation": {
+                "en": "Face the listener; centred on the screen.",
+                "da": "Vendt mod dig og midt for skærmen."
+            },
+            "surface": {
+                "en": "Flat shelf or wall mount.",
+                "da": "En plan hylde eller et vægbeslag."
+            },
+            "behindSpeaker": {
+                "en": "Do not hide behind a TV stand lip.",
+                "da": "Gem den ikke bag kanten på tv-bordet."
+            },
+            "roomTreatment": null,
+            "listeningCm": {
+                "min": 200,
+                "ideal": null,
+                "max": 400
+            },
+            "torchCheck": false
+        },
+        "steps": [
+            {
+                "en": "Put it centred under the TV with nothing in front.",
+                "da": "Placer den midt under tv'et med frit frem.",
+                "focus": "free"
+            },
+            {
+                "en": "Sit centred in front of it.",
+                "da": "Sid midt foran den.",
+                "focus": "seat"
+            },
+            {
+                "en": "If possible add a subwoofer for the low bass.",
+                "da": "Tilføj om muligt en subwoofer til den dybe bas.",
+                "focus": "bass"
+            }
+        ],
+        "mistakes": [
+            {
+                "en": "Off-centre or hidden behind a shelf edge.",
+                "da": "Skæv eller gemt bag en hyldekant."
+            }
+        ],
+        "eqAdvice": [
+            {
+                "en": "EQ can lift speech, but cannot add bass or width.",
+                "da": "Equalizeren kan løfte tale, men ikke give bas eller bredde."
+            }
+        ],
+        "confidence": "general",
+        "fieldConfidence": {},
+        "sources": [
+            {
+                "id": "general-acoustics",
+                "title": "General room-acoustics practice (no single source)",
+                "url": null,
+                "what": "Boundary gain, room modes, speaker-boundary interference and stereo triangle are textbook acoustics. Numbers marked general are rules of thumb, not maker data."
+            }
+        ]
+    }
+]

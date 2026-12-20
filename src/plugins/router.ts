@@ -261,6 +261,24 @@ export const routes: RouteRecordRaw[] = [
         },
       },
       {
+        // Equalizer: the general page, or one room
+        path: "/equalizer/:playerId?",
+        name: "equalizer",
+        component: () =>
+          import(
+            /* webpackChunkName: "equalizer" */ "@/equalizer/EqualizerView.vue"
+          ),
+      },
+      {
+        // Equalizer: where a room's speakers should stand
+        path: "/equalizer/:playerId/placement",
+        name: "equalizer-placement",
+        component: () =>
+          import(
+            /* webpackChunkName: "equalizer-placement" */ "@/equalizer/placement/PlacementView.vue"
+          ),
+      },
+      {
         path: "/visualizer",
         name: "visualizer",
         component: () =>
