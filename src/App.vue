@@ -473,6 +473,9 @@ const completeInitialization = async () => {
   initializedAccess = userAccess;
   await initializeWebPlayerModeSync();
 
+  // Equalizer: a speaker's DSP is put back after a measurement or test that was cut off
+  void import("@/equalizer/menu").then((m) => m.restoreOnce());
+
   // Initialize companion app integration
   if (api.baseUrl) {
     initializeCompanionIntegration(api.baseUrl);
@@ -698,6 +701,9 @@ onMounted(async () => {
     // the prune takes a turn of its own, so it is never started from inside one
     await pruneStaleProviderFilters();
   });
+
+  // Equalizer: evening mode follows its times while any page of the app is open
+  void import("@/equalizer/evening/runner").then((m) => m.startEvening());
 
   // every save sends the whole preference set, so a copy another tab or device of
   // this user has since changed would write that change off again

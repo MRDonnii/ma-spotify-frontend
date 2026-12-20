@@ -1,0 +1,201 @@
+blueprint:
+  name: Music Assistant - evening mode
+  description: >
+    Switches one Music Assistant speaker between its normal sound and its evening sound at
+    chosen times, and whenever the helper is switched. The sounds are two DSP presets, which
+    the Equalizer page of Music Assistant makes and keeps up to date. Needs the action
+    rest_command.music_assistant_command (see the guide).
+  domain: automation
+  homeassistant:
+    min_version: "2024.10.0"
+  input:
+    speaker:
+      name: Speaker
+      icon: mdi:speaker
+      input:
+        player:
+          name: Speaker
+          description: The speaker as Home Assistant knows it.
+          selector:
+            entity:
+              filter:
+                - domain: media_player
+                  integration: music_assistant
+        player_id:
+          name: Music Assistant's id of the speaker
+          description: Shown on the Equalizer page, under Evening mode.
+          selector:
+            text:
+        normal_preset:
+          name: Id of the normal sound
+          selector:
+            text:
+        evening_preset:
+          name: Id of the evening sound
+          selector:
+            text:
+        evening_switch:
+          name: Switch
+          description: A toggle helper that is on while the speaker plays in evening mode.
+          selector:
+            entity:
+              filter:
+                - domain: input_boolean
+    times:
+      name: Times
+      icon: mdi:clock-outline
+      input:
+        evening_at:
+          name: Evening mode on at
+          default: "22:00:00"
+          selector:
+            time:
+        normal_at:
+          name: Evening mode off at
+          default: "07:00:00"
+          selector:
+            time:
+        days:
+          name: Evenings it goes on
+          default: [mon, tue, wed, thu, fri, sat, sun]
+          selector:
+            select:
+              multiple: true
+              options:
+                - { value: mon, label: Monday }
+                - { value: tue, label: Tuesday }
+                - { value: wed, label: Wednesday }
+                - { value: thu, label: Thursday }
+                - { value: fri, label: Friday }
+                - { value: sat, label: Saturday }
+                - { value: sun, label: Sunday }
+        wait_for_silence:
+          name: Wait while music plays
+          description: >
+            A change interrupts the music for a moment. When this is on, a planned change
+            waits until the speaker has stopped. The switch always works at once.
+          default: false
+          selector:
+            boolean:
+    volume:
+      name: Highest volume
+      icon: mdi:volume-medium
+      collapsed: true
+      input:
+        evening_volume:
+          name: In the evening
+          description: At 100 the volume limit is never touched.
+          default: 100
+          selector:
+            number: { min: 10, max: 100, unit_of_measurement: "%" }
+        normal_volume:
+          name: Otherwise
+          default: 100
+          selector:
+            number: { min: 10, max: 100, unit_of_measurement: "%" }
+
+# a new change takes over from one that still waits for the music to stop
+mode: restart
+max_exceeded: silent
+
+triggers:
+  - trigger: time
+    at: !input evening_at
+    id: evening
+  - trigger: time
+    at: !input normal_at
+    id: normal
+  - trigger: state
+    entity_id: !input evening_switch
+    from: "off"
+    to: "on"
+    id: evening
+  - trigger: state
+    entity_id: !input evening_switch
+    from: "on"
+    to: "off"
+    id: normal
+
+variables:
+  player: !input player
+  ma_player: !input player_id
+  normal_preset: !input normal_preset
+  evening_preset: !input evening_preset
+  days: !input days
+  wait_for_silence: !input wait_for_silence
+  evening_volume: !input evening_volume
+  normal_volume: !input normal_volume
+  evening: "{{ trigger.id == 'evening' }}"
+  planned: "{{ trigger.platform == 'time' }}"
+  # the helper switched by this automation itself, not by a person
+  by_itself: >-
+    {{ trigger.platform == 'state' and trigger.to_state.context.user_id is none }}
+  preset: "{{ evening_preset if evening else normal_preset }}"
+
+conditions:
+  - alias: On the chosen evenings only
+    condition: template
+    value_template: >-
+      {{ not planned or not evening or
+         ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'][now().weekday()] in days }}
+
+actions:
+  - alias: Show a planned change on the switch as well
+    if:
+      - condition: template
+        value_template: "{{ planned }}"
+    then:
+      - action: "input_boolean.turn_{{ 'on' if evening else 'off' }}"
+        target:
+          entity_id: !input evening_switch
+  - alias: Let the music finish first, if that was chosen
+    if:
+      - condition: template
+        value_template: "{{ wait_for_silence and (planned or by_itself) }}"
+    then:
+      - wait_template: "{{ not is_state(player, 'playing') }}"
+  - alias: What the speaker plays with now
+    action: rest_command.music_assistant_command
+    data:
+      command: config/players/dsp/get
+      args:
+        player_id: "{{ ma_player }}"
+    response_variable: sound_now
+  - alias: Stop when Music Assistant did not answer
+    if:
+      - condition: template
+        value_template: "{{ sound_now.status != 200 }}"
+    then:
+      - stop: "Music Assistant did not accept the request. Check the address and the token."
+        error: true
+  - alias: Change the sound, unless it is right already
+    if:
+      - condition: template
+        value_template: "{{ sound_now.content.preset_id != preset }}"
+    then:
+      - action: rest_command.music_assistant_command
+        data:
+          command: config/players/dsp/apply_preset
+          args:
+            player_id: "{{ ma_player }}"
+            preset_id: "{{ preset }}"
+        response_variable: changed
+      - if:
+          - condition: template
+            value_template: "{{ changed.status != 200 }}"
+        then:
+          - stop: "The sound was not changed. Make the presets again on the Equalizer page."
+            error: true
+  - alias: The highest volume
+    if:
+      - condition: template
+        value_template: "{{ evening_volume | int < 100 }}"
+    then:
+      - action: rest_command.music_assistant_command
+        data:
+          command: config/players/save
+          args:
+            player_id: "{{ ma_player }}"
+            values:
+              max_volume: "{{ (evening_volume if evening else normal_volume) | int }}"
+        response_variable: limited
