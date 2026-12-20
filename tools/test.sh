@@ -27,6 +27,7 @@ exec "$REAL_CURL" "${args[@]}"
 S
 stub corepack <<'S' # "builds" a page that lists what is in the source folder
 [[ "$2" == install ]] && exit "$(cat "$T/install-exit" 2>/dev/null || echo 0)"
+[[ ! -f "$T/during" ]] || { mv "$T/during" "$T/now"; (. "$T/now") >/dev/null 2>&1; } # somebody else is busy meanwhile
 parts=$(ls | grep -E '^(design|equalizer)$' | paste -sd+)
 echo "build $parts" >>"$T/builds.log"
 [[ "$parts" != "$(cat "$T/broken" 2>/dev/null)" ]] || exit 2
@@ -74,7 +75,9 @@ upstream_tag() { # <version> <line of main.ts to change>
 seq 1 40 >main.ts; git add .; git commit -qm start; git branch upstream-tip; upstream_tag 1.0.1 1
 for b in design:10 equalizer:20; do
   git checkout -q -b "${b%:*}" 1.0.1; echo "${b%:*} v1" >"${b%:*}"; echo 1.0.1 >UPSTREAM_BASE
-  sed -i "${b#*:}s/.*/hook ${b%:*}/" main.ts; git add .; git commit -qm "${b%:*}"; git push -q origin "${b%:*}"
+  sed -i "${b#*:}s/.*/hook ${b%:*}/" main.ts
+  [[ $b != equalizer* ]] || { mkdir -p src/equalizer; echo eq >src/equalizer/index.ts; sed -i '20s/.*/import "@\/equalizer"/' main.ts; }
+  git add .; git commit -qm "${b%:*}"; git push -q origin "${b%:*}"
 done
 git checkout -q --detach
 
@@ -203,6 +206,52 @@ git push -q origin design; before=$(stat -c %Y%i "$T/ui/active/VERSION.txt"); sy
 ok "push: udgives, men intet kopieres" test "$(stat -c %Y%i "$T/ui/active/VERSION.txt")" == "$before"
 ok "push: udgivet" grep -q ' create ' "$T/gh.log"
 
+# --- nothing of ours may disappear ---------------------------------------------------
+commit() { git -c user.name=o -c user.email=o@localhost commit -qam "$1"; }
+tip_of() { git -C "$T/origin.git" rev-parse "$1"; }
+git checkout -q equalizer; echo mine >>equalizer; commit mine; git checkout -q --detach
+bash "$TOOLS/deploy-local.sh" >/dev/null; change design theirs; sync
+ok "kun den anden gren er sendt: det lokale bliver" page mine
+ok "og STATUS siger det" state 'OK .*lokale udrulning beholdes.*equalizer'; sync; ok "og der bygges ikke igen" nobuild
+git push -q origin equalizer; sync; ok "begge sendt: alt er med" page "theirs equalizer"; ok "og Equalizeren" page mine
+git fetch -q origin; git checkout -q -B design origin/design; echo unsent >>design; commit unsent; git checkout -q --detach
+bash "$TOOLS/deploy-local.sh" >/dev/null; git branch -qf upstream-tip 1.0.4; upstream_tag 1.0.6 35; server 1.0.6
+git push -q origin "$(tip_of equalizer):refs/heads/design-pre-1.0.6"; old=$(tip_of design); sync # the name is taken
+ok "ny version, mens noget ikke er sendt: noteret" state 'OK .*1\.0\.6 .*er skiftet ud.*design'
+ok "den gamle gren er gemt, selv om navnet var optaget" test -n "$(git -C "$T/origin.git" for-each-ref --contains "$old")"
+
+upstream_tag 1.0.7 36; server 1.0.7
+rm -rf "$T/race"; git clone -q -b design "$T/origin.git" "$T/race"
+echo 'cd "$T/race" && echo race >>design && git -c user.name=o -c user.email=o@localhost commit -qam race && git push -q origin design' >"$T/during"
+sync; ok "nogen sender, mens der bygges: ikke overskrevet" git -C "$T/origin.git" grep -q race design -- design
+sync; ok "og kommer med næste gang" page "race"
+
+rm -rf "$T/other"; git clone -q -b design "$T/origin.git" "$T/other" # a merge commit with a change of its own
+(cd "$T/other" && git config user.name o && git config user.email o@localhost && git checkout -q -b side HEAD~1 && echo s >side && git add . && git commit -qm side &&
+  git checkout -q design && git merge -q --no-ff -m merge side && echo "only in the merge" >>design && git commit -q --amend -a --no-edit && git push -q origin design)
+sync; ok "grenen har en fletning" page "only in the merge"
+upstream_tag 1.0.8 37; server 1.0.8; old=$(tip_of design); sync
+ok "flytning, der ville tabe noget: intet sendt" test "$(tip_of design)" == "$old"; ok "og det er stadig live" page "only in the merge"
+ok "og STATUS siger det" state 'BEHIND .*design .*ville miste'
+server 1.0.7; sync
+
+good=$(tip_of equalizer); rm -rf "$T/other"; git clone -q -b equalizer "$T/origin.git" "$T/other"
+(cd "$T/other" && git rm -qr src/equalizer && commit gone && git push -q origin equalizer); before=$(cat "$T/ui/active/VERSION.txt"); sync
+ok "Equalizeren er væk fra grenen: kommer ikke live" test "$(cat "$T/ui/active/VERSION.txt")" == "$before"
+ok "og STATUS siger det" state 'Equalizeren mangler'
+old=$(tip_of design); git push -qf origin "$good:refs/heads/equalizer"; sync
+(cd "$T/other" && git reset -q --hard "$good" && git rm -qr equalizer src/equalizer && echo x >design && git add . && sed -i '20s/.*/20/' main.ts && commit split && git push -qf origin HEAD:design)
+sync; ok "fletning, der fjerner Equalizeren: kommer ikke live" page mine; ok "STATUS siger det også her" state 'Equalizeren mangler'
+git push -qf origin "$old:refs/heads/design"; sync; ok "rettet igen" whole "$T/ui/active" design+equalizer
+
+echo "VARIANT=design" >>"$T/deploy.env"; sync; sed -i '$d' "$T/deploy.env"; touch "$T/ui/builds/$(cut -d' ' -f2,3 "$T/ui/active/VERSION.txt" | tr ' ' -)"
+echo design+equalizer >"$T/broken"; rm -r "$T/ui/active"/*; sync; ok "tom mappe og byggefejl: den nyeste med Equalizeren, ikke bare den nyeste" whole "$T/ui/active" design+equalizer
+echo afbrudt >"$T/ui/active/VERSION.txt"; rm "$T/ui/active/index.html"; sync; ok "ødelagt mappe, efter noget fejlede: repareret" whole "$T/ui/active" design+equalizer
+rm "$T/broken" "$T/ui/active/index.html"; sync; ok "siden mangler: sat ind igen" whole "$T/ui/active" design+equalizer
+echo "design 1111111111111111111111111111111111111111 $(tip_of design) 1.0.7" >"$T/home/.cache/ma-ui-sync/push"; change design after-gc; sync
+echo "design 1111111111111111111111111111111111111111 $(tip_of design) 1.0.7" >"$T/home/.cache/ma-ui-sync/push"; change equalizer after-gc2; sync
+ok "en ventende gren, git har ryddet op: begynder forfra" page after-gc2
+
 # --- install.sh ---------------------------------------------------------------------
 I="$T/srv/music_assistant_frontend"
 install() { { MA_URL=$WEB MA_UI_DIR="$T/srv" bash "$TOOLS/../install/install.sh" "$@" >"$T/out" 2>&1 </dev/null; } 2>/dev/null; }
@@ -230,9 +279,14 @@ cd "$WWW/music-assistant/api.github.com/repos/o/r/releases/assets"; last=$(ls | 
 for n in "$last" $((last - 1)); do mv "$n" "$n.ok"; head -c 300 "$n.ok" >"$n"; done
 install equalizer || true; ok "ødelagt fil: forklaret" said "beskadiget"; ok "ødelagt fil: intet ændret" same
 rm "$last"; install equalizer || true; ok "fil mangler: intet ændret" same; mv "$last.ok" "$last"; mv "$((last - 1)).ok" $((last - 1))
+mkdir -p "$T/foreign/music_assistant_frontend"; echo mine >"$T/foreign/music_assistant_frontend/notes.txt"
+if MA_URL=$WEB MA_UI_DIR="$T/foreign" bash "$TOOLS/../install/install.sh" both >"$T/out" 2>&1; then r=0; else r=1; fi
+ok "mappen har andet i sig: rører den ikke" test $r == 1 -a -f "$T/foreign/music_assistant_frontend/notes.txt"
+mkdir "$T/locked"; chmod 555 "$T/locked"; MA_URL=$WEB MA_UI_DIR="$T/locked/ma-ui" bash "$TOOLS/../install/install.sh" both >"$T/out" 2>&1 || true; ok "må ikke skrive der: forklaret" said sudo
+(exec 9>"$T/srv/.install.lock"; flock 9; install equalizer) || true; ok "to installationer på én gang: forklaret" said "kører allerede"; ok "og intet ændret" same
 server 7.7; install; ok "ingen udgivelse endnu: beholder" same; ok "og siger det" said "Beholder den installerede"
 if install design; then r=0; else r=1; fi; ok "ingen udgivelse ved skift: fejl" test $r == 1; ok "og intet ændret" same
-server 1.0.4; echo equalizer >"$T/broken"; change design last; sync; rm "$T/broken"; install equalizer
+server 1.0.7; echo equalizer >"$T/broken"; change design last; sync; rm "$T/broken"; install equalizer
 ok "nyeste mangler udgaven: den forrige bruges" whole "$I" equalizer
 rm "$WWW/info"; install || true; ok "serveren svarer ikke" said "kan ikke nå Music Assistant"
 

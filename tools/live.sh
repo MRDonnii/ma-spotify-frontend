@@ -6,6 +6,7 @@
 #   tools/live.sh resume        finishes a copy that was interrupted, if any
 # Env: UI_DIR (holds active/, builds/ and stock/).
 set -euo pipefail
+[[ -d "$UI_DIR" ]] || { echo "FEJL: mappen $UI_DIR findes ikke (er drevet koblet på?)"; exit 1; }
 active="$UI_DIR/active" marker="$UI_DIR/copying"
 
 complete() { [[ -f "$1/index.html" && -f "$1/__init__.py" && -d "$1/assets" ]]; }

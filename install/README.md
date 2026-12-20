@@ -16,7 +16,9 @@ curl -fsSLO https://raw.githubusercontent.com/MRDonnii/ma-spotify-frontend/main/
 bash install.sh both                 # eller: design / equalizer
 ```
 
-Kører scriptet ikke på samme maskine som Music Assistant, så sæt også `MA_URL`, fx `http://nas.local:8095`.
+Siger det, at du ikke må skrive i mappen, så kør den kommando med `sudo`, det foreslår.
+
+Kører scriptet ikke på samme maskine som Music Assistant, eller åbner du Music Assistant på en anden adresse eller port, så sæt også `MA_URL`, fx `http://nas.local:8095`.
 
 ## 2. Kobl dem på Music Assistant
 

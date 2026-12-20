@@ -31,6 +31,14 @@ if [[ "$variant" == both ]]; then
     merge -q --no-edit -m "design + equalizer" "$equalizer" ||
     die "design og equalizer kan ikke flettes, konflikt i: $(git diff --name-only --diff-filter=U | paste -sd' ')"
 fi
+# The Equalizer has disappeared unnoticed once. All of it, and every place that
+# shows it, must have survived the merge (and the last change of its branch).
+shown() { git grep -hF '@/equalizer' "$1" -- . ':!src/equalizer' ':!*.md' | sort -u; }
+if [[ "$variant" != design ]]; then
+  [[ -n "$(git ls-tree "$equalizer" src/equalizer/)" && -n "$(shown "$equalizer")" ]] || die "Equalizeren mangler i grenen $equalizer"
+  git diff --quiet "$equalizer" HEAD -- src/equalizer && [[ -z "$(comm -23 <(shown "$equalizer") <(shown HEAD))" ]] ||
+    die "Equalizeren mangler helt eller delvist, når design og equalizer flettes"
+fi
 corepack pnpm install -q --frozen-lockfile || { echo "FEJL: pakkerne kunne ikke hentes"; exit 75; }
 corepack pnpm build || die "$variant kunne ikke bygges"
 [[ -f music_assistant_frontend/index.html && -f music_assistant_frontend/__init__.py ]] || die "bygningen er ikke komplet"

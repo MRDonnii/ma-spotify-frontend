@@ -31,6 +31,7 @@ WAITING="${XDG_CACHE_HOME:-$HOME/.cache}/ma-ui-sync"
 LOG="$UI_DIR/sync.log"
 export REPO_DIR UI_DIR
 [[ -x "$TOOLS_DIR/live.sh" ]] || { echo "FEJL: $TOOLS_DIR er ikke mappen med værktøjerne (TOOLS_DIR)"; exit 1; }
+[[ -d "$UI_DIR" ]] || { echo "FEJL: mappen $UI_DIR findes ikke (er drevet koblet på?)"; exit 1; }
 
 log() { echo "$(date '+%F %T') $*" | tee -a "$LOG"; }
 status() { echo "$(date '+%F %T') $*" >"$UI_DIR/STATUS.txt"; }
@@ -52,6 +53,8 @@ version=${FRONTEND_VERSION:-}
   grep -oP 'music-assistant-frontend(==| @ \S*/download/)\K[0-9]+(\.[0-9]+)+(\.?(post|dev|rc|a|b)[0-9]+)?' | head -1) || true
 [[ -n "$version" ]] || { log "kunne ikke finde frontend-version for server $server_version"; exit 1; }
 current=$(cat "$UI_DIR/active/VERSION.txt" 2>/dev/null || true) # "<kind> <frontend version> <id>"
+# nothing that works there: do not wait for a push, put something back
+[[ "$current" != afbrudt && -f "$UI_DIR/active/index.html" ]] || current=""
 
 declare -A origin=() tip=() # tip: what to build from, origin's or a newer one not sent yet
 while read -r sha ref; do origin[${ref#refs/heads/}]=$sha; done < <(
@@ -64,14 +67,18 @@ done
 # Sends the rebased branches in $WAITING/push, unless somebody has pushed since.
 # tip[] holds them, sent or not, so a failed push does not start all over.
 push_waiting() {
-  local branch new old base
+  local branch new old base name saved
   [[ -s "$WAITING/push" ]] || return 0
   : >"$WAITING/push.left"
   while read -r branch new old base; do
     [[ "${origin[$branch]}" == "$old" ]] || continue
-    tip[$branch]=$new
-    git -C "$REPO_DIR" push -q origin "$old:refs/heads/$branch-pre-$base" || true
-    git -C "$REPO_DIR" push -q --force-with-lease="$branch:$old" origin "$new:refs/heads/$branch" ||
+    git -C "$REPO_DIR" cat-file -e "$new^{commit}" 2>/dev/null || continue # waited so long that git removed it
+    tip[$branch]=$new saved=0
+    # the old tip first: without a copy of it on GitHub nothing is replaced
+    for name in "$branch-pre-$base" "$branch-pre-$base-${old:0:7}"; do
+      ! git -C "$REPO_DIR" push -q origin "$old:refs/heads/$name" || { saved=1; break; }
+    done
+    ((saved)) && git -C "$REPO_DIR" push -q --force-with-lease="$branch:$old" origin "$new:refs/heads/$branch" ||
       echo "$branch $new $old $base" >>"$WAITING/push.left"
   done <"$WAITING/push"
   mv "$WAITING/push.left" "$WAITING/push"
@@ -113,16 +120,20 @@ attempt=$(wanted)
 
 work=$(mktemp -d)
 trap 'git -C "$REPO_DIR" worktree remove --force "$work/src" >/dev/null 2>&1 || true; rm -rf "$work"' EXIT
-why="" retry=0 notes="" problem="" sources=""
+why="" retry=0 unsent="" notes="" problem="" sources=""
 fail() { why=$*; log "$why"; return 1; }       # needs a change on origin
 fail_for_now() { retry=1; fail "$@"; }         # tried again on the next run
 note() { notes+="; $*"; log "note: $*"; }
 
 # moves one branch onto the tag $version; sets tip[branch]
 rebase_branch() {
-  local branch=$1 old=${tip[$1]} base conflicts
+  local branch=$1 old=${tip[$1]} base conflicts here whole lost
   local src=(git -C "$work/src" -c user.name=ma-ui-sync -c user.email=ma-ui-sync@localhost)
   git -C "$REPO_DIR" fetch -q origin "$branch" 2>>"$LOG" || { fail_for_now "kunne ikke hente $branch"; return 1; }
+  # does deploy-local's build run here, with commits that are not on GitHub?
+  here=$(git -C "$REPO_DIR" rev-parse -q --verify "refs/heads/$branch") || here=none
+  if [[ "$current" == "$(cat "$UI_DIR/local-deploy" 2>/dev/null)" && "$current" == *".${here:0:7}"* ]] &&
+    ! git -C "$REPO_DIR" merge-base --is-ancestor "$here" "$old"; then unsent+=" $branch"; fi
   base=$(git -C "$REPO_DIR" show "$old:UPSTREAM_BASE" 2>>"$LOG") || { fail "$branch mangler UPSTREAM_BASE"; return 1; }
   [[ "$base" != "$version" ]] || return 0
   git -C "$REPO_DIR" rev-parse -q --verify "refs/tags/$base" >/dev/null ||
@@ -138,6 +149,11 @@ rebase_branch() {
   # kept inside the branch's last commit, so the branch does not grow with every version
   echo "$version" >"$work/src/UPSTREAM_BASE"
   "${src[@]}" commit -q --amend --no-edit UPSTREAM_BASE 2>>"$LOG" || { fail "kunne ikke gemme $branch"; return 1; }
+  # a rebase leaves out merge commits with what was corrected in them: compare with moving it all in one step
+  if whole=$("${src[@]}" merge-tree --write-tree --merge-base="refs/tags/$base" "refs/tags/$version" "$old" 2>/dev/null); then
+    lost=$("${src[@]}" diff --name-only "$whole" HEAD -- . ':!UPSTREAM_BASE' | paste -sd' ')
+    [[ -z "$lost" ]] || { fail "$branch ville miste noget, når den flyttes fra $base til $version: $lost"; return 1; }
+  fi
   tip[$branch]=$("${src[@]}" rev-parse HEAD)
   git -C "$REPO_DIR" worktree remove --force "$work/src"
 }
@@ -170,7 +186,10 @@ build_ours() {
     [[ "${tip[$branch]}" == "${origin[$branch]}" ]] || echo "$branch ${tip[$branch]} ${origin[$branch]} $version"
   done >"$WAITING/push"
   push_waiting >>"$LOG" 2>&1 || note "grenene er ikke sendt til GitHub endnu"
-  if [[ "$current" != "spotify-ui $version $id" ]]; then
+  if [[ -n "$unsent" && "$current" == "spotify-ui $version $VARIANT."* && "${FORCE:-0}" != 1 ]]; then
+    note "den lokale udrulning beholdes her, for disse grene er ikke sendt til GitHub:$unsent"
+  elif [[ "$current" != "spotify-ui $version $id" ]]; then
+    [[ -z "$unsent" ]] || note "den lokale udrulning er skiftet ud (gemt i builds/), for disse grene er ikke sendt til GitHub:$unsent"
     "$TOOLS_DIR/live.sh" "$work/out/$VARIANT" "$version" "$id" >>"$LOG" 2>&1 ||
       { fail_for_now "kunne ikke kopiere til active/"; return 1; }
     current="spotify-ui $version $id"
@@ -191,13 +210,15 @@ deploy_stock() {
   "$TOOLS_DIR/live.sh" "$dir" "$version" -
 }
 
-# the newest build of our own that is complete enough to serve
+# the newest complete build of VARIANT, or else the newest of any kind
 last_own_build() {
-  local dir
-  while read -r dir; do
-    [[ "$dir" != *.part/ && -f "$dir/index.html" && -f "$dir/__init__.py" && -d "$dir/assets" ]] &&
-      { echo "${dir%/}"; return 0; }
-  done < <(ls -td "$UI_DIR"/builds/*/ 2>/dev/null)
+  local dir names
+  for names in "*-$VARIANT.*" "*"; do
+    while read -r dir; do
+      [[ "$dir" != *.part/ && -f "$dir/index.html" && -f "$dir/__init__.py" && -d "$dir/assets" ]] &&
+        { echo "${dir%/}"; return 0; }
+    done < <(ls -td "$UI_DIR"/builds/$names/ 2>/dev/null)
+  done
   return 1
 }
 
@@ -226,7 +247,7 @@ next="prøver igen om lidt"
 ((retry)) || { echo "$attempt" >"$UI_DIR/last-failed"; next="venter på en rettelse i grenene"; }
 if [[ "$current" == "spotify-ui $version "* ]]; then
   status "OK $current, men det nyeste på origin er ikke med: $why ($next)"
-elif [[ -n "$current" && "$current" != afbrudt ]] && { ((retry)) || [[ "$current" == spotify-ui* && "${ON_FAIL:-keep}" != stock ]]; }; then
+elif [[ -n "$current" ]] && { ((retry)) || [[ "$current" == spotify-ui* && "${ON_FAIL:-keep}" != stock ]]; }; then
   status "BEHIND $current beholdt (server $server_version vil have $version): $why ($next)"
 elif [[ "${ON_FAIL:-keep}" != stock ]] && dir=$(last_own_build); then
   name=$(basename "$dir")

@@ -27,7 +27,7 @@ auth=()
 [[ -z "${GITHUB_TOKEN:-}" ]] || auth=(-H "Authorization: Bearer $GITHUB_TOKEN")
 
 server=$(curl -fsS -m 15 "$MA_URL/info" | grep -oE '"server_version": ?"[^"]+"' | sed -E 's/.*"([^"]+)"$/\1/') ||
-  die "kan ikke nå Music Assistant på $MA_URL"
+  die "kan ikke nå Music Assistant på $MA_URL (en anden adresse sættes med MA_URL)"
 wanted=$(curl -fsSL -m 30 "https://raw.githubusercontent.com/music-assistant/server/$server/pyproject.toml" |
   grep -oE 'music-assistant-frontend(==| @ [^ ]*/download/)[0-9]+(\.[0-9]+)+(\.?(post|dev|rc|a|b)[0-9]+)?' |
   sed -E 's/.*[=\/]//' | head -1) && [[ -n "$wanted" ]] ||
@@ -67,7 +67,11 @@ if [[ -z "$tag" ]]; then
 fi
 [[ "$current $installed_variant" != "$tag $VARIANT" ]] || { echo "Allerede nyeste udgave ($tag)."; exit 0; }
 
-mkdir -p "$MA_UI_DIR"
+# old files are removed below, so it must be our folder
+[[ -n "$current" || -f "$DEST/index.html" || -z "$(ls -A "$DEST" 2>/dev/null)" ]] ||
+  die "$DEST har andre filer i sig; vælg en anden mappe med MA_UI_DIR"
+mkdir -p "$MA_UI_DIR" 2>/dev/null && [[ -w "$MA_UI_DIR" && (! -e "$DEST" || -w "$DEST") ]] ||
+  die "må ikke skrive i $MA_UI_DIR. Prøv: sudo MA_URL=$MA_URL MA_UI_DIR=$MA_UI_DIR bash install.sh $VARIANT"
 if command -v flock >/dev/null; then # not together with a run from cron
   exec 9>"$MA_UI_DIR/.install.lock"
   flock -n 9 || die "installationen kører allerede"

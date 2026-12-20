@@ -2,6 +2,7 @@
 # Builds the local branches design + equalizer (what is committed there) and puts
 # VARIANT straight on this server, without GitHub. Push the branches afterwards:
 # ma-ui-sync then publishes them for others, without touching what runs here.
+# Until then it leaves this deployment alone, unless the server changes version.
 # Config: ~/.config/ma-spotify/deploy.env, as for ma-ui-sync.
 set -euo pipefail
 # shellcheck source=/dev/null
@@ -26,5 +27,6 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 "$tools/build.sh" "$VARIANT" "$tmp/out" >"$tmp/log" 2>&1 || { tail -15 "$tmp/log"; exit 1; }
 line=$("$tools/live.sh" "$tmp/out" "$base" "$id") || { echo "FEJL: kunne ikke kopiere til $UI_DIR: $line"; exit 1; }
+echo "$line" >"$UI_DIR/local-deploy"
 echo "$(date '+%F %T') deployed (local): $line" | tee -a "$UI_DIR/sync.log"
 echo "$(date '+%F %T') OK $line (lokal udrulning)" >"$UI_DIR/STATUS.txt"
