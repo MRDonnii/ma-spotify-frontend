@@ -40,7 +40,7 @@
             "compressor": "Quieter peaks",
             "compressor_help": "Loud passages are turned down, so the difference to the quiet ones is smaller.",
             "max_volume": "Highest volume",
-            "max_volume_help": "The slider then goes up to this. When evening mode ends the limit goes away, but the volume stays where it is.",
+            "max_volume_help": "The slider then goes up to this. When the evening ends the room's limit applies again, but the volume stays where it is.",
             "max_volume_none": "Music Assistant does not control the volume of this speaker.",
             "plan": "On and off by itself",
             "plan_help": "Choose when evening mode goes on and off. What you switch by hand stays until the next time.",
@@ -98,7 +98,12 @@
             "sum_times": "On at {0}, off at {1}",
             "sum_plans": "{0} plans",
             "sum_by_app": "only while the app is open",
-            "sum_by_ha": "run by Home Assistant"
+            "sum_by_ha": "run by Home Assistant",
+            "max_volume_cap": "Cannot be higher than the room's limit, {0} %.",
+            "volume_rule": "The room's limit always applies. In the evening, evening mode can set a lower one; then the lower of the two applies. When the evening ends, the room's limit applies again.",
+            "limit_no_volume": "Music Assistant does not control the volume of this speaker, so it cannot have a limit.",
+            "limit_below_min": "The limit cannot be lower than the speaker's lowest volume, {0} %. That can be changed in the speaker's settings.",
+            "ha_limit_hint": "If you have changed the room's limit, copy the automation again."
         }
     }
 }

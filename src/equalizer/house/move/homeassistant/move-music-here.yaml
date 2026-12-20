@@ -1,0 +1,153 @@
+# Move the music here: when someone walks into a room and nobody is left where the music plays,
+# the music (queue and position) moves to this room. Claude AI, 2026-12-20.
+blueprint:
+  name: Move the music here (Music Assistant)
+  description: >-
+    When motion is seen in this room, the music that plays in one of the chosen rooms moves
+    here, with its queue and position, but only when nobody has been in that room for a while.
+    Nothing happens while the switch is off, in the quiet hours, when this room plays already,
+    or shortly after the last move. A room is only taken from when it has an area with motion,
+    occupancy or presence sensors.
+  domain: automation
+  homeassistant:
+    min_version: "2024.10.0"
+  input:
+    motion_sensors:
+      name: Motion in this room
+      description: The motion, occupancy or presence sensors of this room.
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: binary_sensor
+              device_class:
+                - motion
+                - occupancy
+                - presence
+    room_player:
+      name: Speaker in this room
+      description: The Music Assistant speaker the music moves to.
+      selector:
+        entity:
+          filter:
+            - domain: media_player
+              integration: music_assistant
+    source_players:
+      name: Take the music from
+      description: >-
+        The Music Assistant speakers the music may come from. Each must be in an area that has
+        motion, occupancy or presence sensors.
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: media_player
+              integration: music_assistant
+    empty_minutes:
+      name: Minutes the old room must be empty
+      default: 5
+      selector:
+        number:
+          min: 1
+          max: 60
+          unit_of_measurement: min
+          mode: box
+    quiet_from:
+      name: No moves from
+      default: "22:00:00"
+      selector:
+        time: {}
+    quiet_to:
+      name: No moves until
+      default: "07:00:00"
+      selector:
+        time: {}
+    gap_minutes:
+      name: Minutes between two moves at least
+      default: 10
+      selector:
+        number:
+          min: 0
+          max: 120
+          unit_of_measurement: min
+          mode: box
+    enabled_switch:
+      name: On/off switch
+      description: A toggle helper. The music only moves by itself while it is on.
+      selector:
+        entity:
+          filter:
+            - domain: input_boolean
+
+mode: single
+max_exceeded: silent
+
+triggers:
+  - trigger: state
+    entity_id: !input motion_sensors
+    to: "on"
+
+variables:
+  room_player: !input room_player
+  sources: !input source_players
+  empty_minutes: !input empty_minutes
+  gap_minutes: !input gap_minutes
+  sensor_classes:
+    - motion
+    - occupancy
+    - presence
+  # the first room that plays and whose area has been empty long enough
+  source: >-
+    {% set ns = namespace(found='') %}
+    {% for s in sources %}
+      {% set area = area_id(s) %}
+      {% if not ns.found and s != room_player and is_state(s, 'playing') and area %}
+        {% set room = namespace(sensors=0, busy=false) %}
+        {% for b in area_entities(area) | select('match', 'binary_sensor[.]') %}
+          {% if state_attr(b, 'device_class') in sensor_classes %}
+            {% set room.sensors = room.sensors + 1 %}
+            {% if not is_state(b, 'off')
+                  or states[b].last_changed > now() - timedelta(minutes=empty_minutes | int) %}
+              {% set room.busy = true %}
+            {% endif %}
+          {% endif %}
+        {% endfor %}
+        {% if room.sensors > 0 and not room.busy %}
+          {% set ns.found = s %}
+        {% endif %}
+      {% endif %}
+    {% endfor %}
+    {{ ns.found }}
+
+conditions:
+  - alias: The switch is on
+    condition: state
+    entity_id: !input enabled_switch
+    state: "on"
+  - alias: Not in the quiet hours
+    condition: not
+    conditions:
+      - condition: time
+        after: !input quiet_from
+        before: !input quiet_to
+  - alias: This room does not play already
+    condition: template
+    value_template: "{{ not is_state(room_player, 'playing') }}"
+  - alias: Not right after the last move
+    condition: template
+    value_template: >-
+      {% set last = this.attributes.last_triggered %}
+      {% if last is string %}{% set last = as_datetime(last) %}{% endif %}
+      {{ last is none or now() - last > timedelta(minutes=gap_minutes | int) }}
+  - alias: Some room plays and is empty
+    condition: template
+    value_template: "{{ source != '' }}"
+
+actions:
+  - alias: Move the music here
+    action: music_assistant.transfer_queue
+    target:
+      entity_id: "{{ room_player }}"
+    data:
+      source_player: "{{ source }}"
+      auto_play: true

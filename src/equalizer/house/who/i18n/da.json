@@ -1,0 +1,33 @@
+{
+    "equalizer": {
+        "house": {
+            "who": {
+                "title": "Hvem spiller hvor",
+                "intro": "Alle rum, hvad de spiller, og hvem der satte det i gang. Den følger med af sig selv.",
+                "state": {
+                    "playing": "Spiller",
+                    "paused": "På pause",
+                    "idle": "Stille",
+                    "off": "Slukket",
+                    "unavailable": "Ikke tilgængelig"
+                },
+                "started_by": "Sat i gang af {0}",
+                "you": "dig",
+                "unknown": "ukendt",
+                "someone_else": "{0} lytter her",
+                "someone_else_unknown": "En anden lytter her",
+                "together": "Spiller sammen med: {0}",
+                "volume": "Lydstyrke {0} %",
+                "muted": "Lyden er slået fra",
+                "nothing": "Spiller ikke noget",
+                "room_page": "Rummets side",
+                "select": "Styr dette rum",
+                "selected": "Du styrer dette rum",
+                "selected_toast": "Du styrer nu {0}",
+                "empty": "Ingen højttalere fundet.",
+                "takeover": "{0} lytter i {1} lige nu. Det du starter, afløser det, {0} hører.",
+                "takeover_unknown": "En anden lytter i {0} lige nu. Det du starter, afløser den musik."
+            }
+        }
+    }
+}

@@ -279,6 +279,15 @@ export const routes: RouteRecordRaw[] = [
           ),
       },
       {
+        // Equalizer: the house page (rooms, scenes, wake-up, limits, speaker check)
+        path: "/house/:section?",
+        name: "house",
+        component: () =>
+          import(
+            /* webpackChunkName: "house" */ "@/equalizer/house/HouseView.vue"
+          ),
+      },
+      {
         path: "/visualizer",
         name: "visualizer",
         component: () =>

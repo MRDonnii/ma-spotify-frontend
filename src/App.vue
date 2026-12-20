@@ -704,6 +704,8 @@ onMounted(async () => {
 
   // Equalizer: evening mode follows its times while any page of the app is open
   void import("@/equalizer/evening/runner").then((m) => m.startEvening());
+  // Equalizer: warns before taking over a room someone else listens in
+  void import("@/equalizer/house/who/takeover").then((m) => m.watchTakeOver());
 
   // every save sends the whole preference set, so a copy another tab or device of
   // this user has since changed would write that change off again

@@ -124,6 +124,8 @@ describe("getMenuItems (sidebar.menu preference)", () => {
       "music_quiz",
       "ai_radio",
       "milkdrop_visualizer",
+      // Equalizer: the house page, open to everyone who controls players
+      "house",
     ]);
   });
 

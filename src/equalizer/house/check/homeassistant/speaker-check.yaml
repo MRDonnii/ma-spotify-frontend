@@ -1,0 +1,91 @@
+# A message when a Music Assistant speaker drops out. Claude AI, 2026-12-20.
+blueprint:
+  name: Music Assistant - speaker dropped out
+  description: >
+    Sends a message when one of the chosen speakers has been unavailable for some minutes, and
+    (if you want) when it is back. Uses only Home Assistant's own Music Assistant integration.
+  domain: automation
+  homeassistant:
+    min_version: "2024.10.0"
+  input:
+    speakers:
+      name: Speakers
+      description: The speakers to keep an eye on, as Home Assistant knows them.
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: media_player
+    minutes:
+      name: Minutes away
+      description: How long a speaker must be unavailable before you hear about it.
+      default: 10
+      selector:
+        number:
+          min: 1
+          max: 240
+          unit_of_measurement: min
+    tell_when_back:
+      name: Tell when it is back
+      default: true
+      selector:
+        boolean:
+    message_gone:
+      name: What to do when a speaker is gone
+      description: >
+        By default a notification in Home Assistant. The text can use {{ speaker }} for the
+        speaker's name.
+      default:
+        - action: persistent_notification.create
+          data:
+            title: Speaker dropped out
+            message: "{{ speaker }} has not been available for {{ minutes }} minutes."
+            notification_id: "speaker_check_{{ entity }}"
+      selector:
+        action:
+    message_back:
+      name: What to do when it is back
+      description: By default the notification about it is taken away.
+      default:
+        - action: persistent_notification.dismiss
+          data:
+            notification_id: "speaker_check_{{ entity }}"
+      selector:
+        action:
+
+mode: parallel
+max: 20
+
+triggers:
+  - trigger: state
+    id: gone
+    entity_id: !input speakers
+    to: unavailable
+    for:
+      minutes: !input minutes
+  - trigger: state
+    id: back
+    entity_id: !input speakers
+    from: unavailable
+
+variables:
+  minutes: !input minutes
+  tell_when_back: !input tell_when_back
+  entity: "{{ trigger.entity_id | replace('.', '_') }}"
+  speaker: "{{ state_attr(trigger.entity_id, 'friendly_name') or trigger.entity_id }}"
+
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: gone
+        sequence: !input message_gone
+      - conditions:
+          - condition: trigger
+            id: back
+          - condition: template
+            # only after a drop that was long enough to be told about
+            value_template: >
+              {{ tell_when_back and trigger.to_state.state != 'unknown' and
+                 (now() - trigger.from_state.last_changed).total_seconds() >= minutes * 60 }}
+        sequence: !input message_back
