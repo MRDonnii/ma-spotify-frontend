@@ -1,0 +1,45 @@
+{
+    "equalizer": {
+        "house": {
+            "family": {
+                "title": "Familiens musik",
+                "row_title": "{0} musik og historier",
+                "and": "og",
+                "intro": "Alt det, der er børnenes: deres egne playlister, også dem der kun ligger på deres egne musikkonti, de sange, album og podcasts de kan lide, og godnatlisterne. Det hele spiller som barnet, fra barnets egen konto, i det rum der er valgt nu.",
+                "setup": "Vælg hvem",
+                "members": "Medlemmer",
+                "use_default": "Brug standard",
+                "default_help": "Vises nu som standard: brugerne uden administratorrettigheder, der har deres egen streamingkonto. Sæt flueben for selv at vælge.",
+                "no_default": "Der er ikke valgt nogen endnu. Sæt flueben ved dem, hvis musik skal vises.",
+                "chosen_help": "Hver får en farve og et eller to bogstaver, som står på deres musik.",
+                "colour": "Farve {0}",
+                "initial": "Bogstaver",
+                "row_name": "Rækkens navn på forsiden",
+                "copy_to": "Kopiér til bruger…",
+                "copy": "Kopiér",
+                "copied": "Kopieret til {0}.",
+                "copy_failed": "Kunne ikke kopiere: {0}",
+                "copy_no_user": "Brugeren findes ikke.",
+                "copy_newer": "Den bruger har familievalget fra en nyere version af appen. Opdatér appen først.",
+                "newer": "Familievalget er gemt af en nyere version af appen. Opdatér appen for at ændre det.",
+                "save_failed": "Familievalget kunne ikke gemmes.",
+                "no_scope_help": "Kun en administrator kan se og spille børnenes musik, fordi den læses og spilles som dem (Music Assistants \"spil som en anden bruger\"). For andre brugere vises intet på forsiden.",
+                "no_scope": "Du må ikke spille som andre brugere.",
+                "no_room": "Vælg først et rum at spille i.",
+                "liked": "Sange de kan lide",
+                "reason_bedtime": "Godnat",
+                "play": "Afspil",
+                "shuffle": "Bland",
+                "play_as": "Afspil {0} som {1}",
+                "playing": "Spiller {0} som {1} i {2}.",
+                "play_failed": "Kunne ikke afspille: {0}",
+                "read_as": "Liste fra {0}, kun til at se",
+                "empty": "Listen er tom.",
+                "no_list": "Der er ingen liste at vise. Afspil starter den.",
+                "list_failed": "Kunne ikke læse listen: {0}",
+                "read_failed": "Kunne ikke læse musikken fra {0}: {1}",
+                "nothing": "Intet fundet for {0} endnu."
+            }
+        }
+    }
+}
