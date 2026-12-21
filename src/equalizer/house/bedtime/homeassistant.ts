@@ -1,7 +1,8 @@
 // A bedtime setup as a Home Assistant script, so a dashboard button or a voice command starts it.
 // Like the scenes' scripts it talks to Music Assistant through the rest_command evening mode
 // sets up and names speakers by their Music Assistant id. Tonight's choice is picked in the
-// script: the one asked for (field "story"), or in turn by the date. A setup that plays as a user
+// script: the one asked for (field "story"), or in turn by the date, or at random; "something
+// new each night" plays shuffled there, as the script cannot know what was started. A setup that plays as a user
 // sends Music Assistant's argument `user`, which the token's user may only send with the scope
 // users.impersonate (an administrator). Claude AI, 2026-12-20.
 import { $t } from "@/plugins/i18n";
@@ -105,9 +106,13 @@ export function bedtimeScriptYaml(s: BedtimeScriptFor): string {
     return `    - { ${parts.join(", ")} }  # ${c.name.replace(/[\r\n]/g, " ")}`;
   });
   const n = b.choices.length;
-  const pick = b.rotate
-    ? `{{ (story | int(0) - 1) if (story | int(0)) in range(1, ${n + 1}) else (now().date().toordinal() % ${n}) }}`
-    : `{{ (story | int(0) - 1) if (story | int(0)) in range(1, ${n + 1}) else 0 }}`;
+  // the script remembers nothing: in turn by the date, or a random one that may repeat
+  const otherwise = {
+    first: "0",
+    rotate: `(now().date().toordinal() % ${n})`,
+    random: `(range(${n}) | random)`,
+  }[n > 1 ? b.order : "first"];
+  const pick = `{{ (story | int(0) - 1) if (story | int(0)) in range(1, ${n + 1}) else ${otherwise} }}`;
   return `alias: ${text(s.alias)}
 description: ${text($t("equalizer.house.bedtime.ha_description", [b.name]))}
 icon: mdi:weather-night

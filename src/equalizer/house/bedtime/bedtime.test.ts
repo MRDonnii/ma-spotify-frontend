@@ -34,6 +34,7 @@ import {
   playRequest,
   readBedtime,
   tonight,
+  tonightKnown,
   trackFrom,
   type Bedtime,
   type BedtimeChoice,
@@ -52,7 +53,14 @@ const choice = (
   mediaType: MediaType,
   how: BedtimeChoice["how"],
   lastTrack: string | null = null,
-): BedtimeChoice => ({ uri, name: uri, mediaType, how, lastTrack });
+): BedtimeChoice => ({
+  uri,
+  name: uri,
+  mediaType,
+  how,
+  lastTrack,
+  started: [],
+});
 
 const setup = (over: Partial<Bedtime> = {}): Bedtime => ({
   ...emptyBedtime(),
@@ -96,7 +104,7 @@ describe("saved setups", () => {
     expect(s.choices.map((c) => [c.uri, c.how])).toEqual([
       ["u1", "continue"],
       ["u3", "start"],
-      ["u4", "shuffle"],
+      ["u4", "new"],
     ]);
     expect(s.volume).toBe(100);
     expect(s.minutes).toBeNull();
@@ -174,11 +182,34 @@ describe("tonight's choice", () => {
     ).toBe(0);
   });
   it("takes turns night by night and stays the same within a night", () => {
-    const b = setup({ rotate: true, last: 0, lastNight: nightOf(evening) });
+    const b = setup({ order: "rotate", last: 0, lastNight: nightOf(evening) });
     expect(tonight(b, evening)).toBe(0);
     expect(tonight(b, nextEvening)).toBe(1);
     expect(tonight({ ...b, last: 1 }, nextEvening)).toBe(0);
     expect(tonight({ ...b, lastNight: null }, evening)).toBe(0);
+  });
+  it("draws a random one on a new night that is not last night's", () => {
+    const three = setup({
+      order: "random",
+      last: 1,
+      lastNight: nightOf(evening),
+      choices: [
+        choice("a", MediaType.PLAYLIST, "new"),
+        choice("b", MediaType.PLAYLIST, "new"),
+        choice("c", MediaType.PLAYLIST, "new"),
+      ],
+    });
+    expect(tonightKnown(three, evening)).toBe(1);
+    expect(tonight(three, evening, () => 0.99)).toBe(1);
+    expect(tonightKnown(three, nextEvening)).toBeNull();
+    expect(tonight(three, nextEvening, () => 0)).toBe(0);
+    expect(tonight(three, nextEvening, () => 0.99)).toBe(2);
+  });
+  it("reads an older app's rotation as taking turns", () => {
+    const s = readBedtime({ setups: [{ id: "a", rotate: true }] }).setups[0];
+    expect(s.order).toBe("rotate");
+    const r = readBedtime({ setups: [{ id: "a", order: "random" }] }).setups[0];
+    expect([r.order, r.rotate]).toEqual(["random", true]);
   });
 });
 
@@ -218,6 +249,21 @@ describe("how a choice starts", () => {
         null,
       ),
     ).toMatchObject({ startItem: "library://track/3" });
+  });
+  it("starts something new at the chosen track or episode, else shuffled", () => {
+    const fresh = choice(list, MediaType.PLAYLIST, "new");
+    expect(playRequest(fresh, current, "library://track/4")).toEqual({
+      uri: list,
+      shuffle: false,
+      startItem: "library://track/4",
+    });
+    expect(playRequest(fresh, current)).toEqual({ uri: list, shuffle: true });
+    expect(
+      playRequest(choice("p", MediaType.PODCAST, "new"), null, "ep-uri"),
+    ).toEqual({ uri: "p", startItem: "ep-uri" });
+    expect(playRequest(choice("p", MediaType.PODCAST, "new"), null)).toEqual({
+      uri: "p",
+    });
   });
   it("only takes the track when the queue plays from that choice", () => {
     expect(
@@ -266,7 +312,7 @@ describe("the Home Assistant script", () => {
         rooms: ["kids", "hall"],
         volume: 15,
         minutes: 30,
-        rotate: true,
+        order: "rotate",
       }),
       canGroup: () => true,
       nameOf: (id) => id,
@@ -282,6 +328,16 @@ describe("the Home Assistant script", () => {
     expect(yaml).toContain("seconds: 1800");
     expect(yaml).not.toMatch(/\t/);
     expect(yaml).not.toContain("user:");
+  });
+
+  it("picks a random choice when the setup does", () => {
+    const yaml = bedtimeScriptYaml({
+      setup: setup({ order: "random" }),
+      canGroup: () => true,
+      nameOf: (id) => id,
+      alias: "Bedtime",
+    });
+    expect(yaml).toContain("(range(2) | random)");
   });
 
   it("plays as the user when it has one", () => {
@@ -366,6 +422,70 @@ describe("a run", () => {
       lastTrack: "library://track/9",
     });
     expect(result.endsAt).not.toBeNull();
+  });
+
+  it("starts something new and adds the top of the list after its end", async () => {
+    const send = vi.spyOn(api, "sendCommand").mockResolvedValue(undefined);
+    const b = setup({
+      minutes: null,
+      choices: [choice("library://playlist/1", MediaType.PLAYLIST, "new")],
+    });
+    const result = await runBedtime(
+      b,
+      0,
+      planBedtime(b, api.players),
+      (id) => id,
+      "child",
+      { start: "t3", wrap: ["t1", "t2"] },
+    );
+    expect(send).toHaveBeenNthCalledWith(
+      1,
+      "player_queues/play_media",
+      expect.objectContaining({
+        media: "library://playlist/1",
+        option: QueueOption.REPLACE,
+        shuffle: false,
+        start_item: "t3",
+        user: "child",
+      }),
+      { suppressGlobalError: true },
+    );
+    expect(send).toHaveBeenNthCalledWith(
+      2,
+      "player_queues/play_media",
+      expect.objectContaining({
+        media: ["t1", "t2"],
+        option: QueueOption.ADD,
+        user: "child",
+      }),
+      { suppressGlobalError: true },
+    );
+    expect(result.started).toBe("t3");
+  });
+
+  it("plays shuffled when the new start is not found", async () => {
+    vi.mocked(api.playMedia)
+      .mockRejectedValueOnce(new Error("nothing to play"))
+      .mockResolvedValue();
+    const b = setup({
+      minutes: null,
+      choices: [choice("library://playlist/1", MediaType.PLAYLIST, "new")],
+    });
+    const result = await runBedtime(
+      b,
+      0,
+      planBedtime(b, api.players),
+      (id) => id,
+      null,
+      { start: "gone", wrap: ["t1"] },
+    );
+    expect(api.playMedia).toHaveBeenCalledTimes(2);
+    expect(api.playMedia).toHaveBeenLastCalledWith(
+      "library://playlist/1",
+      QueueOption.REPLACE,
+      expect.objectContaining({ shuffle: true }),
+    );
+    expect(result).toMatchObject({ failed: [], started: null });
   });
 
   it("plays for another user with the argument user", async () => {

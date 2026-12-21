@@ -45,5 +45,7 @@ export function usePlayAsUsers() {
   };
   const userOf = (id: string | null) =>
     full.value.find((u) => u.user_id === id);
-  return { users, nameOf, userOf };
+  /** settles when the users (and the full users, where readable) are read */
+  const ready = () => loaded ?? Promise.resolve();
+  return { users, nameOf, userOf, ready };
 }

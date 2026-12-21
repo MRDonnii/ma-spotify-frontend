@@ -10,6 +10,8 @@ import { userName } from "../owner";
 import { takeovers } from "../scenes/run";
 import type { Question } from "../scenes/useSceneRun";
 import { nightOf, tonight, type Bedtime } from "./data";
+import { withStart } from "./nightly";
+import { chooseNew, type NewStart } from "./nightlyApi";
 import { planBedtime, runBedtime } from "./run";
 import { bedtimeStore } from "./store";
 import { playAsNow } from "./usePlayAs";
@@ -63,8 +65,20 @@ export function useBedtimeRun() {
       if (!yes) return;
     }
     running.value = b.id;
+    const night = nightOf(at);
+    const user = playAsNow(b).user;
     try {
-      const result = await runBedtime(b, pick, plan, nameOf, playAsNow(b).user);
+      let fresh: NewStart | null = null;
+      if (choice.how === "new")
+        fresh = await chooseNew(choice, user, night).catch((err: unknown) => {
+          toast.warning(
+            $t("equalizer.house.bedtime.new_failed", [
+              (err as Error)?.message ?? String(err),
+            ]),
+          );
+          return null;
+        });
+      const result = await runBedtime(b, pick, plan, nameOf, user, fresh);
       await bedtimeStore.update(
         (s) => ({
           ...s,
@@ -74,11 +88,17 @@ export function useBedtimeRun() {
               : {
                   ...x,
                   last: pick,
-                  lastNight: nightOf(at),
+                  lastNight: night,
                   choices: x.choices.map((c) =>
-                    c.uri === choice.uri && result.lastTrack
-                      ? { ...c, lastTrack: result.lastTrack }
-                      : c,
+                    c.uri !== choice.uri
+                      ? c
+                      : {
+                          ...c,
+                          lastTrack: result.lastTrack ?? c.lastTrack,
+                          started: result.started
+                            ? withStart(c.started, night, result.started)
+                            : c.started,
+                        },
                   ),
                 },
           ),

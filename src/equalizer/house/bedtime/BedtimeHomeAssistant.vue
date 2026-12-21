@@ -54,6 +54,9 @@
         <p class="m-0 text-xs text-muted-foreground">
           {{ $t("equalizer.house.bedtime.ha_fade_note") }}
         </p>
+        <p v-if="forgets" class="m-0 text-xs text-muted-foreground">
+          {{ $t("equalizer.house.bedtime.ha_new_note") }}
+        </p>
         <p v-if="user" class="m-0 text-xs text-muted-foreground">
           {{
             $t("equalizer.house.bedtime.ha_user_note", [
@@ -98,6 +101,14 @@ const STEPS = 4;
 const { nameOf: nameOfUser } = usePlayAsUsers();
 const user = computed(() =>
   props.setup ? wantedUser(props.setup, bedtimeStore.state.value.people) : null,
+);
+
+/** what the script cannot do as the page does: something new each night, a random choice */
+const forgets = computed(
+  () =>
+    !!props.setup &&
+    (props.setup.order === "random" ||
+      props.setup.choices.some((c) => c.how === "new")),
 );
 
 const serverUrl = computed(() => {
