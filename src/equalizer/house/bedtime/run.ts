@@ -7,6 +7,7 @@ import { emptyScene, type Scene } from "../scenes/data";
 import { planScene, runScene, type ScenePlan } from "../scenes/run";
 import { dropOverTimers, startSleep } from "../sleep/run";
 import { playRequest, trackFrom, type Bedtime } from "./data";
+import type { NewStart } from "./nightlyApi";
 
 /** The setup as a scene without music or sound, for the scenes' grouping and volume steps. */
 export function bedtimeScene(b: Bedtime): Scene {
@@ -32,6 +33,8 @@ export interface BedtimeResult {
   endsAt: number | null;
   /** the track a "continue" choice was at before it started again, to keep */
   lastTrack: string | null;
+  /** what "something new each night" started with, to keep */
+  started: string | null;
 }
 
 const message = (err: unknown) => (err as Error)?.message ?? String(err);
@@ -39,7 +42,7 @@ const message = (err: unknown) => (err as Error)?.message ?? String(err);
 /** Plays in a room; with `user`, for that user, so their own music account streams. */
 export function playFor(
   queueId: string,
-  uri: string,
+  uri: string | string[],
   option: QueueOption,
   user: string | null,
   extra: { shuffle?: boolean; start_item?: string } = {},
@@ -57,14 +60,16 @@ export function playFor(
   );
 }
 
-/** Carries out a setup with choice `index`, played for `user` (null: the signed-in user); one
- *  room that fails never stops the others. */
+/** Carries out a setup with choice `index`, played for `user` (null: the signed-in user), with
+ *  tonight's start of "something new each night" (`fresh`); one room that fails never stops the
+ *  others. */
 export async function runBedtime(
   b: Bedtime,
   index: number,
   plan: ScenePlan,
   nameOf: (playerId: string) => string,
   user: string | null = null,
+  fresh: NewStart | null = null,
 ): Promise<BedtimeResult> {
   const choice = b.choices[index];
   if (!choice) throw new Error("no choice");
@@ -82,22 +87,41 @@ export async function runBedtime(
   );
   const errors: string[] = [];
   let lastTrack: string | null = null;
+  let started: string | null = null;
   const playOn = plan.playOn.filter((id) => !failed.has(id));
   await Promise.all(
     playOn.map(async (id) => {
       // the room's own queue still holds what it played last, also when stopped
       const current = api.queues[id]?.current_item;
       lastTrack ??= trackFrom(choice, current);
-      const req = playRequest(choice, current);
-      try {
-        await playFor(id, req.uri, QueueOption.REPLACE, user, {
+      const start = fresh?.start ?? null;
+      const play = (s: string | null) => {
+        const req = playRequest(choice, current, s);
+        return playFor(id, req.uri, QueueOption.REPLACE, user, {
           shuffle: req.shuffle,
           start_item: req.startItem,
         });
+      };
+      let used = start;
+      try {
+        // a start Music Assistant does not find plays nothing: then it plays as without one
+        await play(start).catch((err: unknown) => {
+          if (!start) throw err;
+          used = null;
+          return play(null);
+        });
+        started ??= used;
       } catch (err) {
         failed.add(id);
         errors.push(message(err));
+        return;
       }
+      // the top of the list after its end, so a late start still goes on; it only adds to
+      // what plays already, so a failure here leaves tonight's story playing
+      if (used && fresh?.wrap.length)
+        await playFor(id, fresh.wrap, QueueOption.ADD, user).catch(
+          (err: unknown) => errors.push(message(err)),
+        );
     }),
   );
   let endsAt: number | null = null;
@@ -109,5 +133,5 @@ export async function runBedtime(
       });
       if (started) endsAt = started.endsAt;
     }
-  return { failed: [...failed], endsAt, lastTrack };
+  return { failed: [...failed], endsAt, lastTrack, started };
 }

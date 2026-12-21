@@ -62,83 +62,11 @@
         :name-of="nameOf"
       />
 
-      <fieldset class="m-0 flex min-w-0 flex-col gap-2 border-0 p-0">
-        <legend class="mb-1 text-sm font-medium">
-          {{ $t("equalizer.house.bedtime.choices", [MAX_CHOICES]) }}
-        </legend>
-        <ul
-          v-if="draft.choices.length"
-          class="m-0 flex list-none flex-col gap-2 p-0"
-        >
-          <li
-            v-for="(c, i) in draft.choices"
-            :key="c.uri"
-            class="flex flex-col gap-2 rounded-md border p-2"
-          >
-            <div class="flex items-center gap-2">
-              <span class="min-w-0 flex-1 truncate text-sm font-medium">
-                {{ i + 1 }}. {{ c.name }}
-              </span>
-              <span class="shrink-0 text-xs text-muted-foreground">
-                {{ $t(`equalizer.house.bedtime.type_${c.mediaType}`) }}
-              </span>
-              <Button
-                variant="ghost"
-                size="icon"
-                class="size-11 shrink-0"
-                :aria-label="
-                  $t('equalizer.house.bedtime.choice_remove', [c.name])
-                "
-                @click="draft.choices.splice(i, 1)"
-              >
-                <X class="size-4" />
-              </Button>
-            </div>
-            <NativeSelect
-              v-if="howsFor(c.mediaType).length > 1"
-              :model-value="c.how"
-              class="h-11 w-full"
-              :aria-label="$t('equalizer.house.bedtime.how_of', [c.name])"
-              @update:model-value="c.how = String($event) as How"
-            >
-              <NativeSelectOption
-                v-for="h in howsFor(c.mediaType)"
-                :key="h"
-                :value="h"
-              >
-                {{ howText(c.mediaType, h) }}
-              </NativeSelectOption>
-            </NativeSelect>
-            <p v-else class="m-0 text-xs text-muted-foreground">
-              {{ howText(c.mediaType, c.how) }}
-            </p>
-          </li>
-        </ul>
-        <ChoicePicker
-          v-if="draft.choices.length < MAX_CHOICES"
-          :taken="draft.choices.map((c) => c.uri)"
-          @pick="addChoice"
-        />
-      </fieldset>
-
-      <label
-        class="flex items-start justify-between gap-3 text-sm"
-        :class="{ 'opacity-50': draft.choices.length < 2 }"
-      >
-        <span>
-          <span class="block font-medium">{{
-            $t("equalizer.house.bedtime.rotate")
-          }}</span>
-          <span class="block text-xs text-muted-foreground">{{
-            $t("equalizer.house.bedtime.rotate_help")
-          }}</span>
-        </span>
-        <Switch
-          :model-value="draft.rotate"
-          :disabled="draft.choices.length < 2"
-          @update:model-value="(v) => (draft.rotate = v)"
-        />
-      </label>
+      <BedtimeChoices
+        v-model:choices="draft.choices"
+        v-model:order="draft.order"
+        :setup="draft"
+      />
 
       <div class="flex flex-col gap-2">
         <label class="flex items-center justify-between gap-3 text-sm">
@@ -247,9 +175,8 @@ import {
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { api } from "@/plugins/api";
-import type { MediaType } from "@/plugins/api/interfaces";
 import { $t } from "@/plugins/i18n";
-import { Check, X } from "@lucide/vue";
+import { Check } from "@lucide/vue";
 import { computed, ref, watch } from "vue";
 import { sceneCandidates } from "../scenes/run";
 import {
@@ -259,15 +186,8 @@ import {
   SLEEP_PRESETS,
 } from "../sleep/timer";
 import BedtimePlayAs from "./BedtimePlayAs.vue";
-import ChoicePicker, { type Found } from "./ChoicePicker.vue";
-import {
-  emptyBedtime,
-  howsFor,
-  MAX_CHOICES,
-  MAX_NAME,
-  type Bedtime,
-  type How,
-} from "./data";
+import BedtimeChoices from "./BedtimeChoices.vue";
+import { emptyBedtime, MAX_NAME, type Bedtime } from "./data";
 
 const props = defineProps<{
   open: boolean;
@@ -316,21 +236,6 @@ function toggleRoom(id: string) {
   else rooms.push(id);
 }
 
-function addChoice(item: Found) {
-  if (draft.value.choices.length >= MAX_CHOICES) return;
-  draft.value.choices.push({
-    ...item,
-    how: howsFor(item.mediaType)[0],
-    lastTrack: null,
-  });
-}
-const SUFFIX: Partial<Record<MediaType, string>> = {
-  podcast: "_podcast",
-  radio: "_radio",
-};
-const howText = (type: MediaType, how: How) =>
-  $t(`equalizer.house.bedtime.how_${how}${SUFFIX[type] ?? ""}`);
-
 const timerChoice = computed(() =>
   draft.value.minutes === null
     ? "none"
@@ -359,6 +264,12 @@ function roomPerson(): RoomPerson | null {
   if (remember.value) return { room, user };
   return props.people[room] === user ? { room, user: null } : null;
 }
+/** one choice has no order to pick */
+function orderOf(b: Bedtime) {
+  const order = b.choices.length > 1 ? b.order : "first";
+  return { order, rotate: order !== "first" };
+}
+
 function save() {
   if (!valid.value) return;
   emit(
@@ -366,7 +277,7 @@ function save() {
     {
       ...draft.value,
       name: draft.value.name.trim(),
-      rotate: draft.value.rotate && draft.value.choices.length > 1,
+      ...orderOf(draft.value),
     },
     roomPerson(),
   );

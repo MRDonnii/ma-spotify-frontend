@@ -4,25 +4,35 @@
       <p class="m-0 max-w-prose text-sm text-muted-foreground">
         {{ $t("equalizer.house.bedtime.intro") }}
       </p>
-      <Button
-        class="min-h-11 max-sm:w-full"
-        :disabled="newer"
-        @click="openEditor(null)"
-      >
-        <Plus class="size-4" />{{ $t("equalizer.house.bedtime.new") }}
-      </Button>
+      <div class="flex flex-wrap gap-2 max-sm:w-full">
+        <Button
+          v-if="setups.length"
+          variant="secondary"
+          class="min-h-11 max-sm:flex-1"
+          :disabled="newer || startOpen"
+          @click="startOpen = true"
+        >
+          <Sparkles class="size-4" />{{ $t("equalizer.house.bedtime.start") }}
+        </Button>
+        <Button
+          class="min-h-11 max-sm:flex-1"
+          :disabled="newer"
+          @click="openEditor(null)"
+        >
+          <Plus class="size-4" />{{ $t("equalizer.house.bedtime.new") }}
+        </Button>
+      </div>
     </div>
     <p v-if="newer" class="m-0 text-sm text-amber-600 dark:text-amber-400">
       {{ $t("equalizer.house.bedtime.newer") }}
     </p>
-    <p
-      v-if="!setups.length"
-      class="m-0 rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground"
-    >
-      {{ $t("equalizer.house.bedtime.empty") }}
-    </p>
+    <BedtimeStart
+      v-if="!newer && (startOpen || !setups.length)"
+      :closable="setups.length > 0"
+      @close="startOpen = false"
+    />
     <ul
-      v-else
+      v-if="setups.length"
       class="m-0 grid list-none gap-3 p-0 @[720px]:grid-cols-2 @[1100px]:grid-cols-3"
     >
       <BedtimeCard
@@ -165,7 +175,7 @@ import { Scope, type User } from "@/plugins/api/interfaces";
 import { authManager } from "@/plugins/auth";
 import { $t } from "@/plugins/i18n";
 import { store } from "@/plugins/store";
-import { Copy, Info, Plus } from "@lucide/vue";
+import { Copy, Info, Plus, Sparkles } from "@lucide/vue";
 import { computed, ref } from "vue";
 import { toast } from "vue-sonner";
 import { startSleepRunner } from "../sleep/run";
@@ -173,6 +183,7 @@ import { useSleepClock } from "../sleep/useSleepClock";
 import BedtimeCard from "./BedtimeCard.vue";
 import BedtimeEditor, { type RoomPerson } from "./BedtimeEditor.vue";
 import BedtimeHomeAssistant from "./BedtimeHomeAssistant.vue";
+import BedtimeStart from "./BedtimeStart.vue";
 import BedtimeSuggestions from "./BedtimeSuggestions.vue";
 import { copyToUser } from "./copy";
 import { withPerson, type Bedtime } from "./data";
@@ -188,6 +199,7 @@ const newer = computed(() => {
 });
 const { running, question, play, nameOf } = useBedtimeRun();
 
+const startOpen = ref(false);
 const editorOpen = ref(false);
 const editing = ref<Bedtime | null>(null);
 function openEditor(setup: Bedtime | null) {

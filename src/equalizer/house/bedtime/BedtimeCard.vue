@@ -12,13 +12,13 @@
       }}</span>
     </Button>
     <div class="flex flex-col gap-0.5 text-sm">
-      <p v-if="tonightChoice" class="m-0 truncate">
+      <p v-if="tonightText" class="m-0 truncate">
         <span class="text-muted-foreground">{{
-          setup.rotate
+          setup.order !== "first"
             ? $t("equalizer.house.bedtime.tonight")
             : $t("equalizer.house.bedtime.plays")
         }}</span>
-        {{ tonightChoice.name }}
+        {{ tonightText }}
       </p>
       <p class="m-0 truncate text-muted-foreground">
         {{ roomsText }}
@@ -40,6 +40,19 @@
       </p>
       <p v-if="how.blocked" class="m-0 text-amber-600 dark:text-amber-400">
         {{ $t("equalizer.house.bedtime.plays_as_blocked", [wantedName]) }}
+      </p>
+      <p
+        v-for="c in cannotPlay"
+        :key="c.uri"
+        class="m-0 flex items-start gap-1.5 text-xs text-amber-600 dark:text-amber-400"
+      >
+        <TriangleAlert class="mt-px size-3.5 shrink-0" />
+        {{
+          $t("equalizer.house.bedtime.cannot_play_named", [
+            c.name,
+            playsAsName(setup),
+          ])
+        }}
       </p>
       <p
         v-if="sleep"
@@ -130,13 +143,15 @@ import {
   MoonStar,
   Pencil,
   Trash2,
+  TriangleAlert,
   X,
 } from "@lucide/vue";
 import { $t } from "@/plugins/i18n";
 import { computed } from "vue";
 import { stopSleep } from "../sleep/run";
 import type { SleepView } from "../sleep/useSleepClock";
-import { tonight, type Bedtime } from "./data";
+import { tonightKnown, type Bedtime } from "./data";
+import { useChoiceAccess } from "./useChoiceAccess";
 import { playAsNow, usePlayAsUsers } from "./usePlayAs";
 
 const props = defineProps<{
@@ -153,9 +168,18 @@ const emit = defineEmits<{
   homeAssistant: [];
 }>();
 
-const tonightChoice = computed(
-  () => props.setup.choices[tonight(props.setup, new Date())] ?? null,
-);
+/** tonight's choice, "something new" added when it starts with one, or that it is drawn */
+const tonightText = computed(() => {
+  const at = tonightKnown(props.setup, new Date());
+  if (at === null) return $t("equalizer.house.bedtime.tonight_random");
+  const c = props.setup.choices[at];
+  if (!c) return "";
+  return c.how === "new"
+    ? $t("equalizer.house.bedtime.tonight_new", [c.name])
+    : c.name;
+});
+const { blocked, playsAsName } = useChoiceAccess();
+const cannotPlay = computed(() => blocked(props.setup));
 const { nameOf: userName } = usePlayAsUsers();
 const how = computed(() => playAsNow(props.setup));
 const wantedName = computed(
