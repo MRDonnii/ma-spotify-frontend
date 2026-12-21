@@ -1,6 +1,7 @@
 <template>
   <div
     class="sp-tile"
+    :class="{ 'sp-tile--playing': playing }"
     role="link"
     tabindex="0"
     :title="item.name"
@@ -14,13 +15,17 @@
       <component :is="art.placeholderIcon" v-else class="size-6 opacity-70" />
     </span>
     <span class="sp-tile__name">{{ item.name }}</span>
+    <span v-if="playing" class="sp-tile__bars" aria-hidden="true">
+      <i></i><i></i><i></i>
+    </span>
     <button
       type="button"
       class="sp-play-btn sp-tile__play"
-      :aria-label="$t('play')"
+      :aria-label="$t(playing ? 'pause' : 'play')"
       @click.stop="play"
     >
-      <Play class="size-5 fill-current" />
+      <Pause v-if="playing" class="size-5 fill-current" />
+      <Play v-else class="size-5 fill-current" />
     </button>
   </div>
 </template>
@@ -31,9 +36,16 @@ import {
   handleMediaItemClick,
   handlePlayBtnClick,
 } from "@/helpers/media_item_actions";
-import type { ItemMapping, MediaItemType } from "@/plugins/api/interfaces";
-import { Play } from "@lucide/vue";
+import { api } from "@/plugins/api";
+import {
+  type ItemMapping,
+  type MediaItemType,
+  PlaybackState,
+} from "@/plugins/api/interfaces";
+import { store } from "@/plugins/store";
+import { Pause, Play } from "@lucide/vue";
 import { computed } from "vue";
+import { isPlayingFrom } from "./shortcuts";
 
 const ART_SIZE = 160;
 
@@ -44,12 +56,32 @@ const emit = defineEmits<{
 
 const art = computed(() => itemArtwork(props.item, ART_SIZE));
 
+// what the chosen speaker's queue was started from, playing or paused
+const isCurrent = computed(() => {
+  const queue = store.activePlayerQueue;
+  return !!queue?.active && isPlayingFrom(queue.sources, props.item);
+});
+const playing = computed(
+  () =>
+    isCurrent.value && store.activePlayerQueue?.state === PlaybackState.PLAYING,
+);
+const paused = computed(
+  () =>
+    isCurrent.value && store.activePlayerQueue?.state === PlaybackState.PAUSED,
+);
+
 function open(e: MouseEvent | KeyboardEvent) {
   const { clientX = 0, clientY = 0 } = e as MouseEvent;
   void handleMediaItemClick(props.item, clientX, clientY);
 }
 
 function play(e: MouseEvent) {
+  const player = store.activePlayer;
+  if (player && (playing.value || paused.value)) {
+    // go on where it was, like Spotify, instead of starting over
+    void api.playerCommandPlayPause(player.player_id);
+    return;
+  }
   void handlePlayBtnClick(props.item, e.clientX, e.clientY);
 }
 </script>
@@ -114,6 +146,47 @@ function play(e: MouseEvent) {
 .sp-tile:focus-within .sp-tile__play {
   opacity: 1;
 }
+/* the moving bars of the list that plays; the pause button takes their place */
+.sp-tile__bars {
+  position: absolute;
+  right: 20px;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 16px;
+  transition: opacity 0.2s ease;
+}
+.sp-tile__bars i {
+  width: 3px;
+  height: 100%;
+  border-radius: 1px;
+  background: var(--sp-accent-hover);
+  transform-origin: bottom;
+  animation: sp-tile-bars 0.9s ease-in-out infinite alternate;
+}
+.sp-tile__bars i:nth-child(2) {
+  animation-delay: -0.5s;
+}
+.sp-tile__bars i:nth-child(3) {
+  animation-delay: -0.25s;
+}
+.sp-tile:hover .sp-tile__bars,
+.sp-tile:focus-within .sp-tile__bars {
+  opacity: 0;
+}
+@keyframes sp-tile-bars {
+  from {
+    transform: scaleY(0.25);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sp-tile__bars i {
+    animation: none;
+  }
+}
 /* hidden only on touch-only devices: a touch screen PC with a mouse still
    reports "hover: none" for its primary input, so ask whether ANY input
    can hover */
@@ -123,6 +196,13 @@ function play(e: MouseEvent) {
   }
   .sp-tile {
     padding-right: 8px;
+  }
+  .sp-tile--playing {
+    padding-right: 34px;
+  }
+  .sp-tile .sp-tile__bars {
+    right: 10px;
+    opacity: 1;
   }
 }
 @media (max-width: 599px) {
