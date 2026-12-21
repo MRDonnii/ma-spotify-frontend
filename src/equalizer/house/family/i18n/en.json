@@ -1,0 +1,45 @@
+{
+    "equalizer": {
+        "house": {
+            "family": {
+                "title": "Family music",
+                "row_title": "{0} music and stories",
+                "and": "and",
+                "intro": "Everything that belongs to the children: their own playlists, also the ones only on their own music accounts, the songs, albums and podcasts they like, and the bedtime lists. It all plays as the child, from their own account, in the room chosen now.",
+                "setup": "Choose who",
+                "members": "Members",
+                "use_default": "Use the default",
+                "default_help": "Shown now by default: the users without admin rights who have a streaming account of their own. Tick to choose yourself.",
+                "no_default": "Nobody is chosen yet. Tick the members whose music should be shown.",
+                "chosen_help": "Each member gets a colour and one or two letters, shown on their music.",
+                "colour": "Colour {0}",
+                "initial": "Letters",
+                "row_name": "Name of the row on the front page",
+                "copy_to": "Copy to user…",
+                "copy": "Copy",
+                "copied": "Copied to {0}.",
+                "copy_failed": "Could not copy: {0}",
+                "copy_no_user": "The user was not found.",
+                "copy_newer": "That user has a newer version of the app's family setup. Update the app first.",
+                "newer": "The family setup was saved by a newer version of the app. Update the app to change it.",
+                "save_failed": "The family setup could not be saved.",
+                "no_scope_help": "Only an administrator can see and play the children's music, because it is read and played as them (Music Assistant's \"play as another user\"). Nothing is shown on the front page for other users.",
+                "no_scope": "You may not play as other users.",
+                "no_room": "Choose a room to play in first.",
+                "liked": "Liked songs",
+                "reason_bedtime": "Bedtime",
+                "play": "Play",
+                "shuffle": "Shuffle",
+                "play_as": "Play {0} as {1}",
+                "playing": "Playing {0} as {1} in {2}.",
+                "play_failed": "Could not play: {0}",
+                "read_as": "{0}'s list, read-only",
+                "empty": "The list is empty.",
+                "no_list": "No list to show. Play starts it.",
+                "list_failed": "Could not read the list: {0}",
+                "read_failed": "Could not read {0}'s music: {1}",
+                "nothing": "Nothing found for {0} yet."
+            }
+        }
+    }
+}

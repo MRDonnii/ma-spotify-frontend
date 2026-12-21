@@ -94,6 +94,8 @@
       </Button>
     </Alert>
 
+    <!-- Equalizer: the family's music (house/family/) -->
+    <FamilyHomeRow v-if="!editMode" />
     <HomeWidgetRows :edit-mode="editMode" />
 
     <!-- Floating exit button while editing the home screen; it stands in for
@@ -116,6 +118,8 @@ import Toolbar from "@/components/Toolbar.vue";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { useOnboarding } from "@/composables/useOnboarding";
+// Equalizer: the family's music row
+import FamilyHomeRow from "@/equalizer/house/family/FamilyHomeRow.vue";
 import { providerListingRoute } from "@/helpers/settings_sections";
 import { api } from "@/plugins/api";
 import { Scope } from "@/plugins/api/interfaces";
