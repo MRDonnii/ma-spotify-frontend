@@ -17,6 +17,7 @@
           :checkbox-id="getCheckboxId(candidate)"
           :model-value="isGroupMember(candidate)"
           :disabled="isRequiredMember(candidate)"
+          :show-volume="true"
           @update:model-value="updateGroupMember(candidate.player_id, $event)"
         />
       </div>

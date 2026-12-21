@@ -284,6 +284,7 @@ import { webPlayer } from "@/plugins/web_player";
 import { sidePanelTab } from "@/spotify/panel";
 // Spotify layout: docks the panel body in the right panel on wide screens
 import PopoverContent from "@/spotify/SpotifyPlayerPanelContent.vue";
+import { useExpandedGroupVolumes } from "@/spotify/useExpandedGroupVolumes";
 import { EllipsisVertical } from "@lucide/vue";
 import {
   computed,
@@ -437,6 +438,14 @@ watch(
     });
   },
 );
+
+// Spotify layout: a group shows the volume of each speaker without a tap
+useExpandedGroupVolumes({
+  players: () => filteredPlayers.value,
+  isOpen: () => store.showPlayersMenu,
+  expandedVolumes: expandedVolumePlayerIds,
+  expandedMembers: expandedMemberPlayerIds,
+});
 
 watch(
   [showSelectedPlayerFirst, showActivePlayersFirst, showGroupedPlayers],

@@ -4051,6 +4051,9 @@
         "start_radio": "Start radio",
         "radio_started": "Radio started from {0}",
         "radio_failed": "Could not start a radio from {0}",
+        "group_volume": "Volume per speaker",
+        "group_volume_all": "Whole group",
+        "group_volume_count": "{count} speaker | {count} speakers",
         "rec": {
             "mixed_for_you": "Mixed for you",
             "forgotten_favorites": "Forgotten favorites",
