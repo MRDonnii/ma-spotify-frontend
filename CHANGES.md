@@ -16,9 +16,10 @@ the second table.
 | `SpotifyRightPanel.vue` | Right panel with Kø/Højttalere tabs. It floats over the page below 1300 px. |
 | `SpotifyQueuePanel.vue` | Virtualised queue list. It reuses `useFullscreenQueue`, `QueueListItem` and `QueueModeBanner`, including drag reorder and item menus. |
 | `SpotifySpeakerChip.vue` | "Living room +2" chip in the player bar. It opens the speakers panel or the upstream popout. |
-| `SpotifyHomeHeader.vue` | Greeting, 2×4 shortcut tiles (recently played) and the "Your playlists" shelf. The header gradient takes the artwork colour. |
-| `recents.ts` (+test) | The shortcut tiles show what the user started, like Spotify's recents: playlists, albums, artists, stations, podcasts, books, and a track only when it was started on its own, newest first, no duplicates. One `music/recently_played_items` call with `user_initiated_only` (the server marks the started container, not the tracks that follow it); a server without that filter gets contexts first, filled up with tracks. Claude AI, 2026-12-21. |
-| `SpotifyShortcutTile.vue` | One shortcut tile with a hover play button. |
+| `SpotifyHomeHeader.vue` | Greeting, 2×4 shortcut tiles (see `shortcuts.ts`) and the "Your playlists" shelf. The header gradient takes the artwork colour. |
+| `shortcuts.ts` (+test) | Picks the shortcut tiles like Spotify: the lists, albums, artists, stations and podcasts the user starts most, newer starts counting more, and always the last three started. No single tracks; every source alike. From one `statistics/play_history` call (90 days); someone with little history gets the rest from `recents.ts`, then the library's playlists. Claude AI, 2026-12-21. |
+| `recents.ts` (+test) | What the user started last, to fill up the shortcut tiles: playlists, albums, artists, stations, podcasts, books, and a track only when it was started on its own, newest first, no duplicates. One `music/recently_played_items` call with `user_initiated_only` (the server marks the started container, not the tracks that follow it); a server without that filter gets contexts first, filled up with tracks. Claude AI, 2026-12-21. |
+| `SpotifyShortcutTile.vue` (+test) | One shortcut tile with a hover play button. The one the chosen speaker plays from shows moving bars, and its button pauses and goes on. |
 | `SpotifyPlaylistList.vue` | Virtualised library playlists list for the sidebar and the library page, with lazy images. |
 | `SpotifyLibraryView.vue` | Mobile "Your Library" page (route `/library`). |
 | `useLibraryPlaylists.ts` | Shared, event-refreshed library playlists. |

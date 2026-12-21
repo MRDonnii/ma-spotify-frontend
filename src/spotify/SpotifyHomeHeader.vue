@@ -42,7 +42,7 @@ import { greetingKey } from "./greeting";
 import SpotifyProfileButton from "./SpotifyProfileButton.vue";
 import SpotifyShortcutTile from "./SpotifyShortcutTile.vue";
 import SpotifySpeakerChip from "./SpotifySpeakerChip.vue";
-import { fetchRecents } from "./recents";
+import { fetchShortcuts } from "./shortcuts";
 
 const SHORTCUT_COUNT = 8;
 const COLOR_SAMPLE_SIZE = 64;
@@ -66,7 +66,7 @@ const headColor = useArtworkColor(colorSource);
 
 async function loadShortcuts() {
   try {
-    shortcuts.value = await fetchRecents(SHORTCUT_COUNT);
+    shortcuts.value = await fetchShortcuts(SHORTCUT_COUNT);
   } catch {
     toast.error($t("spotify.recents_load_failed"));
   }
