@@ -8,16 +8,17 @@ and colours, so it looks at home in any theme, light or dark, and it needs no ch
 
 Every hook is marked `Equalizer:`.
 
-| File                                                               | Change                                                                                                                                            |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/plugins/router.ts`                                            | The route `/equalizer/:playerId?`, loaded when it is opened, and `/house/:section?` (the house page).                                             |
-| `src/plugins/i18n.ts`                                              | Merges the texts of `i18n/` into each language (`messages.ts`).                                                                                   |
-| `src/components/navigation/utils/getMenuItems.ts`                  | The menu entries (`menu.ts`, `house/menu.ts`), before Settings.                                                                                   |
-| `src/views/settings/EditPlayerDsp.vue`                             | One import: the parametric EQ of a speaker's DSP opens `EqFilterEditor.vue`.                                                                      |
-| `src/layouts/default/PlayerOSD/PlayerFullscreenHeaderControls.vue` | The EQ button of the full-screen player (`EqPlayerButton.vue`).                                                                                   |
-| `src/App.vue`                                                      | Starts evening mode's runner (`evening/runner.ts`) once signed in. Puts a speaker's DSP back when the app opens after a cut-off test (`menu.ts`). |
-| `src/App.vue`                                                      | Starts the warning before taking over a room someone else listens in (`house/who/takeover.ts`).                                                   |
-| `tests/components/navigation/getMenuItems.test.ts`                 | Expects the menu entry.                                                                                                                           |
+| File                                                               | Change                                                                                                                                              |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/plugins/router.ts`                                            | The route `/equalizer/:playerId?`, loaded when it is opened, and `/house/:section?` (the house page).                                               |
+| `src/plugins/i18n.ts`                                              | Merges the texts of `i18n/` into each language (`messages.ts`).                                                                                     |
+| `src/components/navigation/utils/getMenuItems.ts`                  | The menu entries (`menu.ts`, `house/menu.ts`), before Settings.                                                                                     |
+| `src/views/settings/EditPlayerDsp.vue`                             | One import: the parametric EQ of a speaker's DSP opens `EqFilterEditor.vue`.                                                                        |
+| `src/layouts/default/PlayerOSD/PlayerFullscreenHeaderControls.vue` | The EQ button of the full-screen player (`EqPlayerButton.vue`).                                                                                     |
+| `src/App.vue`                                                      | Starts evening mode's runner (`evening/runner.ts`) once signed in. Puts a speaker's DSP back when the app opens after a cut-off test (`menu.ts`).   |
+| `src/App.vue`                                                      | Starts the warning before taking over a room someone else listens in (`house/who/takeover.ts`).                                                     |
+| `src/views/HomeView.vue`                                           | One import and one line before `HomeWidgetRows`: the family's music row (`house/family/FamilyHomeRow.vue`), hidden while the home screen is edited. |
+| `tests/components/navigation/getMenuItems.test.ts`                 | Expects the menu entry.                                                                                                                             |
 
 New files outside the module: `public/assets/room-sweep-48k-26s.wav` (the test sound),
 `public/assets/room-silence-20s.wav` (starts a speaker without a sound of its own in the way) and
@@ -130,7 +131,7 @@ room's person, with the command's `user` argument so that user's own music accou
 which needs `users.impersonate`; and suggestions for new Danish stories, found for that user and
 added to a Music Assistant playlist; "something new each night" starts a story or episode not
 started lately, "Get started" proposes a button per child's room from the family's own lists, and
-a choice the child's accounts cannot play is marked). What has to run while no page is open lives in Home Assistant, as generic blueprints with a guide in English and Danish in
+a choice the child's accounts cannot play is marked) and `family/` (a row on the front page and a tab per chosen member with the children's own playlists, likes and bedtime lists, read and played as them, `equalizer_family`). What has to run while no page is open lives in Home Assistant, as generic blueprints with a guide in English and Danish in
 `house/*/homeassistant/`. One rule for the volume: the room's limit (Music Assistant's
 `max_volume`) always applies; in the evening, evening mode can set a lower one, and then the lower
 of the two applies; when the evening ends, the room's limit applies again. Music Assistant counts
