@@ -41,6 +41,9 @@
       @update:model-value="emit('update:modelValue', $event === true)"
     />
   </label>
+  <!-- Spotify layout: a ticked speaker's own volume, beside the label so its
+       clicks never reach the checkbox -->
+  <SpotifyMemberVolume v-if="showVolume && modelValue" :player="player" />
 </template>
 
 <script setup lang="ts">
@@ -49,13 +52,16 @@ import PlayerStatusIcon from "@/components/settings/players/PlayerStatusIcon.vue
 import { Checkbox } from "@/components/ui/checkbox";
 import { getPlayerDisplayName, getPlayerSetupReason } from "@/helpers/players";
 import type { Player } from "@/plugins/api/interfaces";
+import SpotifyMemberVolume from "@/spotify/SpotifyMemberVolume.vue";
 
-const { disabled = false } = defineProps<{
+const { disabled = false, showVolume = false } = defineProps<{
   player: Player;
   // whether the player is (picked as) a member
   modelValue: boolean;
   checkboxId: string;
   disabled?: boolean;
+  // Spotify layout: show a member's own volume under its row
+  showVolume?: boolean;
 }>();
 
 const emit = defineEmits<{

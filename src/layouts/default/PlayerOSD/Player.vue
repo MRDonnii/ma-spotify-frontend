@@ -55,13 +55,19 @@
           :class="{ 'sp-active': sidePanelTab === 'queue' }"
         />
         <SpotifySpeakerChip />
+        <!-- Spotify layout: volume per speaker has its own button, so a click
+             on the group slider sets the volume instead of opening a popout -->
+        <SpotifyGroupVolumeButton
+          v-if="store.activePlayer"
+          :player="store.activePlayer"
+        />
         <PlayerVolume
           v-if="store.activePlayer"
           class="sp-bar-volume"
           :player="store.activePlayer"
           width="100%"
           :prefer-group-volume="true"
-          :enable-popout="true"
+          :enable-popout="false"
         />
       </div>
     </div>
@@ -143,6 +149,7 @@ import { ImageColorPalette, paletteFromServer } from "@/helpers/utils";
 import { getBreakpointValue } from "@/plugins/breakpoint";
 import { store } from "@/plugins/store";
 import { sidePanelTab } from "@/spotify/panel";
+import SpotifyGroupVolumeButton from "@/spotify/SpotifyGroupVolumeButton.vue";
 import SpotifySpeakerChip from "@/spotify/SpotifySpeakerChip.vue";
 import { computed, ref, watch } from "vue";
 import PlayerBarGroupControl from "./PlayerBarGroupControl.vue";

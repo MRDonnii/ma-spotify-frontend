@@ -48,7 +48,10 @@
         },
         "start_radio": "Start radio",
         "radio_started": "Radio startet ud fra {0}",
-        "radio_failed": "Kunne ikke starte radio ud fra {0}"
+        "radio_failed": "Kunne ikke starte radio ud fra {0}",
+        "group_volume": "Lydstyrke pr. højttaler",
+        "group_volume_all": "Hele gruppen",
+        "group_volume_count": "{count} højttaler | {count} højttalere"
     },
     "goto_track_radio": "Gå til sangradio",
     "goto_artist_radio": "Gå til kunstnerradio",

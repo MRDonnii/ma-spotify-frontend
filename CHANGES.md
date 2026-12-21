@@ -129,3 +129,20 @@ row's albums are YouTube Music albums; when one is played (play button,
 menu, album page) `api.playMedia` asks `playMediaResolver`, which does ONE
 album search on the user's own Spotify instance at that moment and plays the
 match (same title loosely, an artist in common), else the YouTube Music
+
+## 2026-12-21 (Claude AI): volume per speaker in a group
+
+| File | Change |
+|---|---|
+| `src/spotify/groupVolume.ts` (+test) | The group a player's volume belongs to (itself when it leads or is a group player, else the leader it is synced to or its active group) and that group's speakers with a volume of their own, by name. |
+| `src/spotify/SpotifyGroupVolumePanel.vue` | "Lydstyrke pr. højttaler": the whole group on top (green, `group_volume`, the server moves every speaker), then a row per speaker with name, mute button, slider and level (`volume_set` / `volume_mute`). Reuses `PlayerVolume`, so it updates live and keeps its touch handling. |
+| `src/spotify/SpotifyGroupVolumeButton.vue` | Shown only while the player is in a group: a popout over the bar on wide screens, a bottom sheet on phones. Icon in the bar, labelled pill in the fullscreen player. |
+| `src/spotify/SpotifyMemberVolume.vue` | A ticked speaker's own volume under its row in the group pickers; it appears the moment the box is ticked. |
+| `src/spotify/useExpandedGroupVolumes.ts` (+test) | The speakers list opens each group's per-speaker volumes by itself (on open, when a group forms, when its picker closes); the chevron still folds them. |
+| `src/spotify/SpotifyFullscreenVolume.vue` | The pill under the slider; the hidden tap-the-slider popout is off, so a tap sets the volume. |
+| `src/layouts/default/PlayerOSD/Player.vue` | The button beside the speaker chip; the bar slider's hidden popout is off. It stays when the slider is hidden below 1100 px. |
+| `src/layouts/default/PlayerOSD/PlayerBarMobileVolumeSheet.vue` | Only swaps the `PlayerVolumePanel` import for `SpotifyGroupVolumePanel` (the mini player's sheet). |
+| `src/layouts/default/PlayerSelect.vue` | One call to `useExpandedGroupVolumes` (script only). |
+| `src/components/PlayerGroupMemberRow.vue`, `PlayerGroupMembers.vue` | `showVolume` prop (fragment root, the label is unchanged); the group pickers pass it, the "add group" dialog does not. |
+| `tests/components/VolumeControl.test.ts` | Two counts updated: an open picker now also lists each ticked speaker's volume. |
+| `src/translations/en.json`, `src/spotify/da-overrides.json` | `spotify.group_volume`, `group_volume_all`, `group_volume_count`. |

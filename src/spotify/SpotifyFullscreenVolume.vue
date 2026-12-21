@@ -1,34 +1,44 @@
 <template>
   <!-- a slider is hard to hit precisely with a thumb, so phones and tablets
        get a button on each side of it: tap for one step, hold to keep going -->
-  <div
-    v-if="store.mobileLayout"
-    class="flex w-full items-center gap-2"
-    data-no-panel-drag
-    @click.stop
-  >
-    <button
-      v-for="side in SIDES"
-      :key="side.direction"
-      type="button"
-      class="sp-volume-step"
-      :class="side.direction > 0 ? 'order-3' : 'order-1'"
-      :disabled="disabled"
-      :aria-label="$t(side.label)"
-      @pointerdown="startHold($event, side.direction)"
-      @pointerup="stopHold"
-      @pointercancel="stopHold"
-      @pointerleave="stopHold"
-      @contextmenu.prevent
-      @click="onClick($event, side.direction)"
+  <div class="flex w-full flex-col items-center gap-2">
+    <div
+      v-if="store.mobileLayout"
+      class="flex w-full items-center gap-2"
+      data-no-panel-drag
+      @click.stop
     >
-      <component :is="side.icon" class="size-6" :stroke-width="2.2" />
-    </button>
-    <div class="order-2 min-w-0 flex-1">
-      <PlayerVolume v-bind="$attrs" :player="player" />
+      <button
+        v-for="side in SIDES"
+        :key="side.direction"
+        type="button"
+        class="sp-volume-step"
+        :class="side.direction > 0 ? 'order-3' : 'order-1'"
+        :disabled="disabled"
+        :aria-label="$t(side.label)"
+        @pointerdown="startHold($event, side.direction)"
+        @pointerup="stopHold"
+        @pointercancel="stopHold"
+        @pointerleave="stopHold"
+        @contextmenu.prevent
+        @click="onClick($event, side.direction)"
+      >
+        <component :is="side.icon" class="size-6" :stroke-width="2.2" />
+      </button>
+      <div class="order-2 min-w-0 flex-1">
+        <PlayerVolume v-bind="$attrs" :player="player" :enable-popout="false" />
+      </div>
     </div>
+    <PlayerVolume
+      v-else
+      v-bind="$attrs"
+      :player="player"
+      :enable-popout="false"
+    />
+    <!-- in a group, every speaker's own volume is one tap away; the hidden
+       tap-the-slider popout is off, so a tap on the slider sets the volume -->
+    <SpotifyGroupVolumeButton :player="player" variant="pill" />
   </div>
-  <PlayerVolume v-else v-bind="$attrs" :player="player" />
 </template>
 
 <script setup lang="ts">
@@ -41,6 +51,7 @@ import {
 } from "@/plugins/api/interfaces";
 import { store } from "@/plugins/store";
 import { Minus, Plus } from "@lucide/vue";
+import SpotifyGroupVolumeButton from "./SpotifyGroupVolumeButton.vue";
 import { computed, onBeforeUnmount } from "vue";
 import {
   createVolumeStepper,
