@@ -235,7 +235,12 @@ describe("VolumeControl", () => {
       showMemberControls: true,
     });
 
-    expect(wrapper.findAll(".player-volume")).toHaveLength(1);
+    // Spotify layout: the group slider, then each ticked speaker's own volume
+    expect(
+      wrapper
+        .findAll(".player-volume")
+        .map((volume) => volume.attributes("data-player-id")),
+    ).toEqual(["parent", "parent", "child"]);
     expect(
       wrapper
         .findAll(".member-checkbox")
@@ -296,7 +301,9 @@ describe("VolumeControl", () => {
       wrapper
         .findAll(".player-volume")
         .map((volume) => volume.attributes("data-player-id")),
-    ).toEqual(["parent", "parent"]);
+      // Spotify layout: the ticked parent has its own volume in the picker
+      // too; the offline member still has none
+    ).toEqual(["parent", "parent", "parent"]);
 
     await wrapper.get('[aria-label="Office"]').trigger("click");
     await vi.advanceTimersByTimeAsync(500);

@@ -50,7 +50,9 @@ import {
 } from "@/components/ui/sheet";
 import { getPlayerDisplayName } from "@/helpers/players";
 import type { Player } from "@/plugins/api/interfaces";
-import PlayerVolumePanel from "./PlayerVolumePanel.vue";
+// Spotify layout: the same volume-per-speaker panel as the player bar and the
+// fullscreen player (whole group on top, then one row per speaker)
+import PlayerVolumePanel from "@/spotify/SpotifyGroupVolumePanel.vue";
 
 defineProps<{
   player: Player;
