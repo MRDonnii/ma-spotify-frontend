@@ -128,7 +128,9 @@ statistics), `sleep/` (a sleep timer per room that fades and puts the volume bac
 sleep timer, `equalizer_bedtime`; it plays as a chosen Music Assistant user, by default the
 room's person, with the command's `user` argument so that user's own music account streams,
 which needs `users.impersonate`; and suggestions for new Danish stories, found for that user and
-added to a Music Assistant playlist). What has to run while no page is open lives in Home Assistant, as generic blueprints with a guide in English and Danish in
+added to a Music Assistant playlist; "something new each night" starts a story or episode not
+started lately, "Get started" proposes a button per child's room from the family's own lists, and
+a choice the child's accounts cannot play is marked). What has to run while no page is open lives in Home Assistant, as generic blueprints with a guide in English and Danish in
 `house/*/homeassistant/`. One rule for the volume: the room's limit (Music Assistant's
 `max_volume`) always applies; in the evening, evening mode can set a lower one, and then the lower
 of the two applies; when the evening ends, the room's limit applies again. Music Assistant counts

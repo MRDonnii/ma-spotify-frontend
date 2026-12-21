@@ -16,15 +16,15 @@ export const DEFAULT_MINUTES = 30;
 export const DEFAULT_AGE = 7;
 export const AGE_RANGE = { min: 2, max: 16 } as const;
 
-/** shuffle; from the start (a podcast: its newest episode); or go on where it stopped (a
- *  podcast: the next episode not heard to the end) */
-export type How = "shuffle" | "start" | "continue";
+/** something new each night (nightly.ts); shuffle; from the start (a podcast: its newest
+ *  episode); or go on where it stopped (a podcast: the next episode not heard to the end) */
+export type How = "new" | "shuffle" | "start" | "continue";
 
 /** What can be played at bedtime, and the ways each can start, the first being the default. */
 export const HOWS: Partial<Record<MediaType, How[]>> = {
-  [MediaType.PLAYLIST]: ["shuffle", "start", "continue"],
-  [MediaType.ALBUM]: ["start", "continue", "shuffle"],
-  [MediaType.PODCAST]: ["continue", "start"],
+  [MediaType.PLAYLIST]: ["new", "shuffle", "start", "continue"],
+  [MediaType.ALBUM]: ["new", "start", "continue", "shuffle"],
+  [MediaType.PODCAST]: ["continue", "new", "start"],
   [MediaType.AUDIOBOOK]: ["continue"],
   [MediaType.PODCAST_EPISODE]: ["continue"],
   [MediaType.RADIO]: ["start"],
@@ -39,8 +39,22 @@ export interface BedtimeChoice {
   how: How;
   /** the track it was at last, for "continue" on a playlist or album */
   lastTrack: string | null;
+  /** what "something new each night" started with, the latest last (nightly.ts) */
+  started: Started[];
   [key: string]: unknown;
 }
+
+/** A track or episode a choice started with, and the night (YYYY-MM-DD). */
+export interface Started {
+  night: string;
+  item: string;
+}
+export const MAX_STARTED = 60;
+
+/** Which choice plays tonight: always the first, the next one in turn each night, or a random
+ *  one that was not played last night. */
+export type Order = "first" | "rotate" | "random";
+export const ORDERS: Order[] = ["first", "rotate", "random"];
 
 export interface Bedtime {
   id: string;
@@ -48,7 +62,9 @@ export interface Bedtime {
   /** the rooms; several play together, led by the first */
   rooms: string[];
   choices: BedtimeChoice[];
-  /** a different choice each night, in turn */
+  /** which choice plays tonight */
+  order: Order;
+  /** the same for an older app: true for anything but "first" */
   rotate: boolean;
   /** 0-100 within the room's limit; null leaves it */
   volume: number | null;
@@ -166,7 +182,27 @@ function readChoice(raw: unknown): BedtimeChoice | null {
     how,
     lastTrack:
       typeof raw.lastTrack === "string" && raw.lastTrack ? raw.lastTrack : null,
+    started: readStarted(raw.started),
   };
+}
+
+function readStarted(raw: unknown): Started[] {
+  return (Array.isArray(raw) ? raw : [])
+    .filter(
+      (x): x is Started =>
+        isObject(x) &&
+        typeof x.night === "string" &&
+        NIGHT.test(x.night) &&
+        typeof x.item === "string" &&
+        !!x.item,
+    )
+    .map((x) => ({ night: x.night, item: x.item }))
+    .slice(-MAX_STARTED);
+}
+
+function readOrder(raw: Record<string, unknown>): Order {
+  if (ORDERS.includes(raw.order as Order)) return raw.order as Order;
+  return raw.rotate === true ? "rotate" : "first";
 }
 
 function readSetup(raw: unknown): Bedtime | null {
@@ -186,13 +222,15 @@ function readSetup(raw: unknown): Bedtime | null {
   const minutes = num(raw.minutes);
   const last = num(raw.last) ?? 0;
   const age = num(raw.age) ?? DEFAULT_AGE;
+  const order = readOrder(raw);
   return {
     ...raw,
     id: raw.id,
     name: text(raw.name).slice(0, MAX_NAME),
     rooms,
     choices,
-    rotate: raw.rotate === true,
+    order,
+    rotate: order !== "first",
     volume:
       volume === null ? null : Math.round(Math.min(100, Math.max(0, volume))),
     minutes:
@@ -258,6 +296,7 @@ export const emptyBedtime = (): Bedtime => ({
   name: "",
   rooms: [],
   choices: [],
+  order: "first",
   rotate: false,
   volume: 20,
   minutes: DEFAULT_MINUTES,
@@ -275,15 +314,29 @@ export function nightOf(at: Date): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
-/** Tonight's choice: the first, or with `rotate` the next one in turn on a new night and the
- *  same one again on the same night. */
-export function tonight(b: Bedtime, at: Date): number {
+/** Tonight's choice: the first; or on a new night the next one in turn, or a random one that
+ *  is not last night's; and the same one again on the same night. Null when it is drawn only
+ *  when it plays (random on a new night). */
+export function tonightKnown(b: Bedtime, at: Date): number | null {
   const n = b.choices.length;
   if (n === 0) return -1;
   const last = Math.min(b.last, n - 1);
-  if (!b.rotate) return 0;
-  if (b.lastNight === null) return 0;
-  return b.lastNight === nightOf(at) ? last : (last + 1) % n;
+  if (b.order === "first" || n === 1) return 0;
+  if (b.lastNight === nightOf(at)) return last;
+  if (b.order === "random") return null;
+  return b.lastNight === null ? 0 : (last + 1) % n;
+}
+
+/** Tonight's choice, drawn with `random` (0 <= x < 1) when it is a random one. */
+export function tonight(b: Bedtime, at: Date, random = Math.random): number {
+  const known = tonightKnown(b, at);
+  if (known !== null) return known;
+  const n = b.choices.length;
+  const last = b.lastNight === null ? -1 : Math.min(b.last, n - 1);
+  const others = [...Array(n).keys()].filter((i) => i !== last);
+  return others[
+    Math.min(others.length - 1, Math.floor(random() * others.length))
+  ];
 }
 
 /** How Music Assistant is asked to play a choice in the leading room. */
@@ -305,16 +358,24 @@ export function trackFrom(
   return container?.uri === choice.uri && track ? track : null;
 }
 
+/** `start`: what "something new each night" starts with, chosen beforehand (nightly.ts); without
+ *  one a playlist or album plays shuffled and a podcast goes on. */
 export function playRequest(
   choice: BedtimeChoice,
   current: WithOrigin,
+  start: string | null = null,
 ): PlayRequest {
   const uri = choice.uri;
   const listLike =
     choice.mediaType === MediaType.PLAYLIST ||
     choice.mediaType === MediaType.ALBUM;
+  if (choice.how === "new" && start)
+    return listLike
+      ? { uri, shuffle: false, startItem: start }
+      : { uri, startItem: start };
   if (listLike) {
-    if (choice.how === "shuffle") return { uri, shuffle: true };
+    if (choice.how === "shuffle" || choice.how === "new")
+      return { uri, shuffle: true };
     if (choice.how === "continue") {
       const at = trackFrom(choice, current) ?? choice.lastTrack;
       return at
