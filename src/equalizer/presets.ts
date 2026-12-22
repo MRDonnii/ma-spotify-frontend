@@ -59,6 +59,16 @@ export const BUILTIN_PRESETS: Record<string, () => EqModel> = {
       { type: "PK", freq: 2500, gain: -1, q: 1 },
       { type: "HSC", freq: 9000, gain: 2, q: 0.7 },
     ]),
+  // From an owner's microphone sweeps of a 2018 Tesla Model 3 (premium sound): the bass is already some
+  // 15 dB up at 50 Hz, so it only needs a nudge; the body dips at 110-160 Hz and 1.1 kHz sticks out.
+  car: () =>
+    preset(-2.5, [
+      { type: "LSC", freq: 70, gain: 2, q: 0.7 },
+      { type: "PK", freq: 140, gain: 2, q: 1.2 },
+      { type: "PK", freq: 1150, gain: -2.5, q: 2 },
+      { type: "PK", freq: 2500, gain: 1, q: 1 },
+      { type: "HSC", freq: 9000, gain: 2, q: 0.7 },
+    ]),
   late_night: () =>
     preset(0, [
       { type: "LSC", freq: 120, gain: -4, q: 0.7 },

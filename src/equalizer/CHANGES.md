@@ -49,6 +49,8 @@ New files outside the module: `public/assets/room-sweep-48k-26s.wav` (the test s
 with 11 dB of bass where a room's has 4, or the correction takes the bass away. A measurement made
 with a microphone for speech (a headset's, or the car's over Bluetooth) is refused: it holds no treble
 at all, and its bass cannot be trusted. Claude AI, 2026-12-22.
+The preset "Car (Tesla Model 3)" (`car` in `presets.ts`) is read off an owner's published UMIK-1 sweeps
+of a 2018 car with premium sound, taken in the passenger seat; other variants of the car may differ.
 
 **Filters.** An EQ that Music Assistant's `parametric_eq` can play goes to the speaker as that, exact
 at every sample rate. Band-pass and all-pass bands, GraphicEQ and speaker distance become a
