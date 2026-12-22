@@ -45,6 +45,11 @@ New files outside the module: `public/assets/room-sweep-48k-26s.wav` (the test s
 
 ## How it works
 
+**Cars.** A space that rings for 0.12 s or less is taken for a car's cabin: the target is then a car's,
+with 11 dB of bass where a room's has 4, or the correction takes the bass away. A measurement made
+with a microphone for speech (a headset's, or the car's over Bluetooth) is refused: it holds no treble
+at all, and its bass cannot be trusted. Claude AI, 2026-12-22.
+
 **Filters.** An EQ that Music Assistant's `parametric_eq` can play goes to the speaker as that, exact
 at every sample rate. Band-pass and all-pass bands, GraphicEQ and speaker distance become a
 convolution filter with the EQ's impulse response. Crossfeed, balance, width and dynamics use

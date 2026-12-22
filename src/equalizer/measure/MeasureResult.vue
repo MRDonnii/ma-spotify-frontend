@@ -144,6 +144,7 @@ import {
   lowerLimit,
   measuredEq,
   type FitRange,
+  defaultTarget,
   type TargetKind,
 } from "./autofit";
 import { correctedDb, profileFor, type MicProfile } from "./micProfile";
@@ -191,11 +192,14 @@ const range = ref<FitRange>(
 const { saved } = useTaste();
 const KINDS = computed<(TargetKind | "taste")[]>(() => [
   "house",
+  "car",
   "flat",
   ...(saved.value ? (["taste"] as const) : []),
   "custom",
 ]);
-const kind = ref<TargetKind | "taste">("house");
+const kind = ref<TargetKind | "taste">(
+  defaultTarget(props.measurement.decay?.seconds),
+);
 const taste = computed(() =>
   kind.value === "taste" ? saved.value?.taste : undefined,
 );

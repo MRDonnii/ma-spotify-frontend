@@ -39,7 +39,7 @@ export type FitRange = keyof typeof FIT_RANGES;
 export const defaultRange = (trustedMic: boolean): FitRange =>
   trustedMic ? "full" : "mid";
 
-export type TargetKind = "flat" | "house" | "custom";
+export type TargetKind = "flat" | "house" | "car" | "custom";
 
 export interface TargetOptions {
   kind: TargetKind;
@@ -65,17 +65,31 @@ export interface FitOptions extends TargetOptions {
   spread?: number[];
 }
 
+/** The lift of the bass, dB, and the middle of its slope, Hz. A car's small cabin lifts the bass
+ *  by itself, and music sounds right there with far more of it than in a room: held to a room's
+ *  curve a car sounds thin. */
+const LIFT = { house: [4, 120], car: [11, 130] } as const;
+const LIFT_HZ = 120;
+
+/** A space that rings this short is no room but a car's cabin. */
+const CABIN_DECAY_S = 0.12;
+export const defaultTarget = (decayS?: number | null): TargetKind =>
+  decayS && decayS <= CABIN_DECAY_S ? "car" : "house";
+
 /** The target curve on `freqs`: flat, a room ("house") curve with a soft bass lift and a
- *  gently falling top, or your own bass/treble. */
+ *  gently falling top, the same with a car's full bass, or your own bass/treble. */
 export function targetCurve(
   options: TargetOptions,
   freqs: number[] = RESPONSE_FREQS,
 ): number[] {
   if (options.kind === "flat") return freqs.map(() => 0);
-  const bass = options.kind === "house" ? 4 : (options.bass ?? 0);
-  const treble = options.kind === "house" ? -2 : (options.treble ?? 0);
+  const [bass, middle] =
+    options.kind === "custom"
+      ? [options.bass ?? 0, LIFT_HZ]
+      : LIFT[options.kind];
+  const treble = options.kind === "custom" ? (options.treble ?? 0) : -2;
   const lift = bandResponse(
-    { ...newBand(120, "LSC"), gain: bass, q: 0.6 },
+    { ...newBand(middle, "LSC"), gain: bass, q: 0.6 },
     freqs,
   );
   const tilt = bandResponse(

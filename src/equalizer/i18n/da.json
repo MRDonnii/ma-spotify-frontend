@@ -245,7 +245,8 @@
                 "no_signal": "Testlyden blev ikke hørt. Er højttaleren tændt, og er den rigtige mikrofon valgt? Nogle højttalere er længe om at gå i gang, så prøv en gang til.",
                 "early_sound": "Der var en lyd lige før testlyden, nok højttalerens egen startlyd. Mål igen.",
                 "noisy": "Der var for meget støj i rummet. Gør der mere stille, eller skru op for højttaleren, og mål igen.",
-                "interrupted": "Lyden stod stille et øjeblik under testlyden. Mål igen."
+                "interrupted": "Lyden stod stille et øjeblik under testlyden. Mål igen.",
+                "speech_mic": "Telefonen brugte en mikrofon til tale, sikkert bilens eller et headsets over Bluetooth. Den hører hverken bas eller diskant rigtigt. Slå Bluetooth fra på telefonen, og mål igen."
             },
             "back": "Tilbage",
             "finish": "Brug de {0}, jeg har",
@@ -263,6 +264,7 @@
             "result_help": "I det skraverede område, under {0} Hz, kan højttaleren ikke spille med, så dér skrues der ikke op.",
             "target": "Hvordan skal det lyde?",
             "target_house": "Blødt og fyldigt (anbefales)",
+            "target_car": "Som i en bil, med fuld bund",
             "target_flat": "Neutralt, lige meget af det hele",
             "target_custom": "Vælg selv bas og diskant",
             "custom_bass": "Bas",
