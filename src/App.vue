@@ -702,6 +702,10 @@ onMounted(async () => {
     await pruneStaleProviderFilters();
   });
 
+  // Equalizer: this browser as a speaker, without clicks between its pieces of sound
+  void import("@/equalizer/webPlayer/sampleStart").then((m) =>
+    m.startOnSamples(),
+  );
   // Equalizer: evening mode follows its times while any page of the app is open
   void import("@/equalizer/evening/runner").then((m) => m.startEvening());
   // Equalizer: warns before taking over a room someone else listens in
