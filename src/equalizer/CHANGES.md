@@ -17,6 +17,7 @@ Every hook is marked `Equalizer:`.
 | `src/layouts/default/PlayerOSD/PlayerFullscreenHeaderControls.vue` | The EQ button of the full-screen player (`EqPlayerButton.vue`).                                                                                     |
 | `src/App.vue`                                                      | Starts evening mode's runner (`evening/runner.ts`) once signed in. Puts a speaker's DSP back when the app opens after a cut-off test (`menu.ts`).   |
 | `src/App.vue`                                                      | Starts the warning before taking over a room someone else listens in (`house/who/takeover.ts`).                                                     |
+| `src/App.vue`                                                      | Starts this browser's own sounds on a sample, so a browser speaker does not click or lose treble (`webPlayer/sampleStart.ts`).                      |
 | `src/views/HomeView.vue`                                           | One import and one line before `HomeWidgetRows`: the family's music row (`house/family/FamilyHomeRow.vue`), hidden while the home screen is edited. |
 | `tests/components/navigation/getMenuItems.test.ts`                 | Expects the menu entry.                                                                                                                             |
 
