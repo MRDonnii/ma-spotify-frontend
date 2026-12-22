@@ -240,6 +240,7 @@ export type MeasureProblem =
   | "no_signal"
   | "early_sound"
   | "interrupted"
+  | "speech_mic"
   | null;
 
 const BLOCK_S = 0.1;
@@ -283,6 +284,21 @@ export function soundBeforeSweep(
   );
 }
 
+/** The treble a microphone that is made for speech leaves out altogether, against the notes it
+ *  does hear. Such a one (a headset's, or a car's over Bluetooth) takes 8,000 or 16,000 samples a
+ *  second, so above 4 or 8 kHz there is nothing at all, not even noise. */
+const SPEECH_LOST_DB = 50;
+export function heardBySpeechMic(
+  response: number[],
+  freqs: number[] = RESPONSE_FREQS,
+): boolean {
+  const mean = (lo: number, hi: number) => {
+    const at = response.filter((_, i) => freqs[i] >= lo && freqs[i] <= hi);
+    return at.reduce((s, v) => s + v, 0) / Math.max(at.length, 1);
+  };
+  return mean(10000, 14000) < mean(1000, 3000) - SPEECH_LOST_DB;
+}
+
 /** What is wrong with a measurement, if anything (an i18n key under equalizer.measure.problem). */
 export function measureProblem(
   check: RecordingCheck,
@@ -291,10 +307,13 @@ export function measureProblem(
   noisy = false,
   /** how much of the sweep arrived ahead of the rest, dB (astrayDb) */
   astray = 0,
+  /** the microphone hears no treble at all (heardBySpeechMic) */
+  speechMic = false,
 ): MeasureProblem {
   if (check.clipped) return "clipped";
   if (snrDb < 12) return "no_signal";
   if (astray > ASTRAY_DB) return "interrupted";
+  if (speechMic) return "speech_mic";
   if (snrDb < 25 || check.peakDb < -45) return noisy ? "noisy" : "too_quiet";
   return null;
 }
@@ -451,6 +470,7 @@ export function analyse(
       d.snrDb,
       roomNoiseDb(recording, d.start / fs, fs) > NOISY_DB,
       astrayDb(d.ir, d.start, fs),
+      heardBySpeechMic(response),
     ),
     earlySound: soundBeforeSweep(
       recording,

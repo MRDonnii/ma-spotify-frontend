@@ -245,7 +245,8 @@
                 "no_signal": "The test sound was not heard. Does the speaker play, and is the right microphone chosen?",
                 "early_sound": "Something was heard just before the test sound, probably the speaker's own chime. Measure again.",
                 "noisy": "The room was too noisy. Make it quieter, or turn the speaker up, and measure again.",
-                "interrupted": "Playback stood still for a moment during the test sound. Measure again."
+                "interrupted": "Playback stood still for a moment during the test sound. Measure again.",
+                "speech_mic": "The phone used a microphone made for speech, probably the car's or a headset's over Bluetooth. It hears neither bass nor treble properly. Turn off Bluetooth on the phone and measure again."
             },
             "back": "Back",
             "finish": "Use the {0} I have",
@@ -263,6 +264,7 @@
             "result_help": "In the shaded area, below {0} Hz, the speaker cannot keep up, so nothing is turned up there.",
             "target": "How should it sound?",
             "target_house": "Soft and full (recommended)",
+            "target_car": "As in a car, with full bass",
             "target_flat": "Neutral, the same of everything",
             "target_custom": "Choose bass and treble yourself",
             "custom_bass": "Bass",
