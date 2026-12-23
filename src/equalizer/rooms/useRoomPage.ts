@@ -130,8 +130,12 @@ export function useRoomPage(playerId: Ref<string>) {
     if (id === playerId.value) dsp.value = next;
   }
 
+  /** the EQ as it came into the editor; anything else was made by hand */
+  const opened = ref("");
+  const edited = computed(() => asText(model.value) !== opened.value);
   function put(next: EqModel, versionId: string | null = null) {
     model.value = cloneModel(next);
+    opened.value = asText(model.value);
     shownId.value = versionId;
   }
   const putVersion = (v: RoomVersion) => put(versionModel(v), v.id);
@@ -420,6 +424,8 @@ export function useRoomPage(playerId: Ref<string>) {
     use,
     switchBack,
     switchToStart,
+    edited,
+    showSpeaker,
     setTone,
     setTaste,
     moved,

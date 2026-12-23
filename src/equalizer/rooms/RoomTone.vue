@@ -13,7 +13,7 @@
         variant="ghost"
         size="sm"
         :disabled="disabled || (!draft.bass && !draft.treble)"
-        @click="reset"
+        @click="Object.assign(draft, { bass: 0, treble: 0 })"
       >
         <RotateCcw class="size-4" />
         {{ $t("equalizer.tone.reset") }}
@@ -48,7 +48,6 @@
             :disabled="disabled"
             :thumb-label="$t(`equalizer.tone.${key}`)"
             @update:model-value="(v) => v && (draft[key] = v[0])"
-            @value-commit="commit"
           />
           <Button
             variant="secondary"
@@ -65,19 +64,26 @@
         </div>
       </div>
     </div>
+    <UnsavedBar
+      inline
+      :unsaved="unsaved"
+      :disabled="disabled"
+      :text="$t('equalizer.tone.unsaved')"
+      :save="() => save(draft.bass, draft.treble)"
+      :discard="show"
+    />
   </section>
 </template>
 
 <script setup lang="ts">
-// A speaker restarts its music for every change, so a change is sent when the slider is let
-// go and nothing more happened for a moment. Claude AI, 2026-12-20.
+// A change is sent to the speaker when the user saves it, never by itself. Claude AI, 2026-12-20.
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { $t } from "@/plugins/i18n";
 import { Minus, Plus, RotateCcw } from "@lucide/vue";
-import { useDebounceFn } from "@vueuse/core";
-import { reactive, watch } from "vue";
+import { computed, reactive, watch } from "vue";
 import { num } from "../format";
+import UnsavedBar from "../saving/UnsavedBar.vue";
 import { TONE_MAX_DB } from "../tone";
 import type { Tone } from "./roomData";
 
@@ -86,35 +92,25 @@ const props = defineProps<{
   /** the version they belong to */
   version: number;
   disabled: boolean;
+  /** says whether the speaker has it */
+  save: (bass: number, treble: number) => Promise<boolean>;
 }>();
-const emit = defineEmits<{ change: [bass: number, treble: number] }>();
 
 const KEYS = ["bass", "treble"] as const;
 const STEP_DB = 0.5;
-/** long enough for a few taps in a row */
-const COMMIT_DELAY_MS = 900;
 const draft = reactive({ bass: 0, treble: 0 });
-watch(
-  [() => props.version, () => props.tone, () => props.disabled],
-  ([version], old) => {
-    // while a change is on its way the sliders stay where they were put
-    if (props.disabled && old?.[0] === version) return;
-    draft.bass = props.tone?.bass ?? 0;
-    draft.treble = props.tone?.treble ?? 0;
-  },
-  { immediate: true },
+const inUse = computed(() => ({
+  bass: props.tone?.bass ?? 0,
+  treble: props.tone?.treble ?? 0,
+}));
+const unsaved = computed(() =>
+  KEYS.some((key) => draft[key] !== inUse.value[key]),
 );
-const commit = useDebounceFn(
-  () => emit("change", draft.bass, draft.treble),
-  COMMIT_DELAY_MS,
-);
+const show = () => void Object.assign(draft, inUse.value);
+watch([() => props.version, () => JSON.stringify(inUse.value)], show, {
+  immediate: true,
+});
 function nudge(key: (typeof KEYS)[number], by: number) {
   draft[key] = Math.max(-TONE_MAX_DB, Math.min(TONE_MAX_DB, draft[key] + by));
-  void commit();
-}
-function reset() {
-  draft.bass = 0;
-  draft.treble = 0;
-  emit("change", 0, 0);
 }
 </script>

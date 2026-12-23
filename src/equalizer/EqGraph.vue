@@ -114,7 +114,11 @@
 </template>
 
 <script setup lang="ts">
-import { useMediaQuery, useResizeObserver } from "@vueuse/core";
+import {
+  useEventListener,
+  useMediaQuery,
+  useResizeObserver,
+} from "@vueuse/core";
 import { computed, ref } from "vue";
 import { bandResponse, logFreqs, totalResponse } from "./biquad";
 import { engineModel } from "./chain";
@@ -271,18 +275,33 @@ const hit = (x: number, y: number, radius = HIT_RADIUS) => {
   return best;
 };
 
+/** The point a finger may move: the one it tapped, until the page is scrolled. A finger on its way
+ *  down the page would otherwise take along any point it happens to land on. */
+const picked = ref<string | null>(null);
+let tap: { id: string; pointer: number; x: number; y: number } | null = null;
+const TAP_PX = 10;
+useEventListener(document, "scroll", () => (picked.value = null), {
+  capture: true,
+  passive: true,
+});
+
 let drag: { id: string; pointer: number; fixedGain: boolean } | null = null;
 
-// a finger on a point moves it, anywhere else it scrolls the page: browsers take touch-action
+// a finger on the picked point moves it, anywhere else it scrolls the page: browsers take touch-action
 // from the svg only, not from the shapes in it
 function onTouch(e: TouchEvent) {
   const { x, y } = local(e.touches[0], e.currentTarget);
-  if (hit(x, y, TOUCH_RADIUS)) e.preventDefault();
+  const pt = hit(x, y, TOUCH_RADIUS);
+  if (pt && pt.id === picked.value) e.preventDefault();
 }
 function onDown(e: PointerEvent) {
   const { x, y } = local(e, e.currentTarget);
   const pt = hit(x, y, e.pointerType === "touch" ? TOUCH_RADIUS : HIT_RADIUS);
   if (!pt) return;
+  if (e.pointerType === "touch" && pt.id !== picked.value) {
+    tap = { id: pt.id, pointer: e.pointerId, x: e.clientX, y: e.clientY };
+    return;
+  }
   (e.currentTarget as Element).setPointerCapture(e.pointerId);
   drag = {
     id: pt.id,
@@ -306,14 +325,29 @@ function onMove(e: PointerEvent) {
 }
 function onUp(e: PointerEvent) {
   if (drag && drag.pointer === e.pointerId) drag = null;
+  if (tap?.pointer !== e.pointerId) return;
+  const { id, x, y } = tap;
+  tap = null;
+  if (
+    e.type !== "pointerup" ||
+    Math.hypot(e.clientX - x, e.clientY - y) > TAP_PX
+  )
+    return;
+  picked.value = id;
+  emit("select", id);
 }
+// the wheel scrolls the page; only with Shift held does it set the width of a band
 function onWheel(e: WheelEvent) {
+  if (!e.shiftKey) return;
   const { x, y } = local(e, e.currentTarget);
   const pt = hit(x, y) ?? points.value.find((p) => p.id === props.selectedId);
   if (!pt) return;
   e.preventDefault();
   const q = Math.min(
-    Math.max(pt.band.q * Math.pow(Q_STEP, e.deltaY < 0 ? 1 : -1), 0.1),
+    Math.max(
+      pt.band.q * Math.pow(Q_STEP, (e.deltaY || e.deltaX) < 0 ? 1 : -1),
+      0.1,
+    ),
     20,
   );
   emit("q", pt.id, Math.round(q * 1000) / 1000);

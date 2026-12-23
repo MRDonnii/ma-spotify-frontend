@@ -67,14 +67,17 @@ it("keeps a preset whose first save failed, and saves it by itself later", async
   await vi.advanceTimersByTimeAsync(1000);
   expect(await Promise.resolve(saving)).not.toBe(true);
   expect(names()).toEqual(["Old"]);
-  // the next small edit, still away: it does not go
+  // the next small edit is not part of it
   eq.state.value.current.preamp = -1;
   await vi.advanceTimersByTimeAsync(1000);
   expect(Object.keys(eq.state.value.presets)).toEqual(["Old", "Mine"]);
   away = false;
   await vi.advanceTimersByTimeAsync(60_000);
   expect(names()).toEqual(["Old", "Mine"]);
-  expect(saved().current.preamp).toBe(-1);
+  expect(saved().current.bands[0].gain).toBe(5);
+  expect(saved().current.preamp).toBe(0);
+  expect(eq.state.value.current.preamp).toBe(-1);
+  expect(eq.unsaved.value).toBe(true);
 });
 
 it("follows what another device saves, and leaves the editor alone when nothing changed there", async () => {
@@ -115,18 +118,71 @@ it("overwrites only what was changed here", async () => {
   expect(names()).toEqual(["Old", "Phone"]);
 });
 
-it("sends an edit made just before the page closes or is hidden", async () => {
+it("never saves an edit by itself, only when asked to", async () => {
   const eq = useEqualizer();
   eq.state.value.current.preamp = -4;
+  await vi.advanceTimersByTimeAsync(60_000);
   window.dispatchEvent(new Event("pagehide"));
-  await vi.advanceTimersByTimeAsync(0);
-  expect(saved().current.preamp).toBe(-4);
-
   vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
-  eq.state.value.current.preamp = -5;
   document.dispatchEvent(new Event("visibilitychange"));
   await vi.advanceTimersByTimeAsync(0);
-  expect(saved().current.preamp).toBe(-5);
+  expect(api.updateUser).not.toHaveBeenCalled();
+  expect(eq.unsaved.value).toBe(true);
+  // something else that is saved does not take it along
+  eq.state.value.speakers = ["a"];
+  await vi.advanceTimersByTimeAsync(2000);
+  expect(saved().speakers).toEqual(["a"]);
+  expect(saved().current.preamp).toBe(0);
+  expect(eq.state.value.current.preamp).toBe(-4);
+
+  expect(await eq.saveCurrent()).toBe(true);
+  expect(saved().current.preamp).toBe(-4);
+  expect(eq.unsaved.value).toBe(false);
+});
+
+it("goes back to the saved EQ", async () => {
+  const eq = useEqualizer();
+  eq.setCurrent(bass(7), "Old");
+  expect(eq.unsaved.value).toBe(true);
+  eq.discard();
+  expect(eq.unsaved.value).toBe(false);
+  expect(eq.state.value.current.bands[0].gain).toBe(1);
+  expect(eq.state.value.presetName).toBeNull();
+});
+
+it("keeps an edit when another device saves its own EQ", async () => {
+  const eq = useEqualizer();
+  eq.state.value.current.preamp = -4;
+  await elsewhere((s) => {
+    s.current = bass(-8);
+    s.presets.Phone = bass(-8);
+  });
+  await refreshCurrentUser();
+  await vi.advanceTimersByTimeAsync(10);
+  expect(eq.state.value.current.preamp).toBe(-4);
+  expect(Object.keys(eq.state.value.presets)).toEqual(["Old", "Phone"]);
+  eq.discard();
+  expect(eq.state.value.current.bands[0].gain).toBe(-8);
+});
+
+it("keeps the saved EQ on its preset when that is renamed or deleted", async () => {
+  const eq = useEqualizer();
+  eq.setCurrent(eq.state.value.presets.Old, "Old");
+  await eq.saveCurrent();
+  expect(await eq.renamePreset("Old", "New")).toBe(true);
+  expect(saved().presetName).toBe("New");
+  expect(eq.unsaved.value).toBe(false);
+  expect(await eq.deletePreset("New")).toBe(true);
+  expect(saved().presetName).toBeNull();
+  expect(eq.unsaved.value).toBe(false);
+});
+
+it("sends what was still to be saved just before the page closes", async () => {
+  const eq = useEqualizer();
+  eq.state.value.speakers = ["a"];
+  window.dispatchEvent(new Event("pagehide"));
+  await vi.advanceTimersByTimeAsync(0);
+  expect(saved().speakers).toEqual(["a"]);
 });
 
 it("never saves one account's EQ on another", async () => {

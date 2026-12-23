@@ -6,7 +6,7 @@
         "title": "Equalizer",
         "subtitle": "Shape the sound of your speakers. Draw the curve, pick a preset or bring one in, and use it on as many speakers as you like.",
         "graph_label": "Equalizer curve",
-        "graph_hint": "Drag a point to move a band, scroll on it to make it narrower or wider, and double-click to add a new one.",
+        "graph_hint": "Drag a point to move a band, hold Shift and scroll to make it narrower or wider, and double-click to add a new one.",
         "add_band": "Add band",
         "undo": "Undo",
         "redo": "Redo",
@@ -506,7 +506,8 @@
             "treble": "Treble",
             "reset": "Reset",
             "less": "Less {0}",
-            "more": "More {0}"
+            "more": "More {0}",
+            "unsaved": "Bass and treble are not saved"
         },
         "backup": {
             "title": "Backup",
@@ -536,7 +537,18 @@
             "words_level": "The overall level (preamp) turns everything down to leave room for what you lift. Without it, loud music can distort. Auto finds the right setting.",
             "words_types": "Peak changes an area in the middle. Shelf changes everything from the bottom or from the top. Low cut and high cut remove the lowest or the highest. Notch removes a single note, band-pass keeps one area only, and all-pass does not change the tone, only when the notes arrive."
         },
-        "graph_hint_touch": "Drag a point to move a band. Make new ones with Add band, and set the width below.",
-        "per_octave": "{0} dB/oct"
+        "graph_hint_touch": "Tap a point to choose it, then drag it. Make new ones with Add band, and set the width below.",
+        "per_octave": "{0} dB/oct",
+        "save_preset": "Save to preset",
+        "unsaved_changes": "The changes are not saved",
+        "changes_saved": "The EQ is saved",
+        "discard": "Undo",
+        "leave": {
+            "title": "Save the changes?",
+            "stay": "Stay here",
+            "discard": "Don't save",
+            "room": "You have changed the EQ for {0}, but it is not in use yet.",
+            "dsp": "The sound changes are not saved on the speaker"
+        }
     }
 }

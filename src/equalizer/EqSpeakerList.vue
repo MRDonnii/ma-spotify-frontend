@@ -180,6 +180,10 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{
   load: [model: EqModel, speaker: string];
+  /** the EQ to begin with, when nothing is saved yet */
+  start: [model: EqModel, speaker: string];
+  /** the EQ now plays on a speaker */
+  applied: [];
 }>();
 /** chosen speakers; null = all */
 const chosen = defineModel<string[] | null>("speakers", { required: true });
@@ -306,7 +310,10 @@ async function apply() {
       );
     }
     const done = results.length - failed.length;
-    if (done) toast.success($t("equalizer.applied", [done]));
+    if (done) {
+      toast.success($t("equalizer.applied", [done]));
+      emit("applied");
+    }
   } catch (err) {
     toast.error(
       $t("equalizer.apply_error", [(err as Error)?.message ?? String(err)]),
@@ -321,7 +328,7 @@ onMounted(async () => {
   await refresh();
   if (!props.startFromSpeaker) return;
   const best = richestSpeakerEq();
-  if (best) emit("load", best.model, best.name);
+  if (best) emit("start", best.model, best.name);
 });
 onBeforeUnmount(() => clearTimeout(timer));
 // the status follows the EQ, a little after the last change

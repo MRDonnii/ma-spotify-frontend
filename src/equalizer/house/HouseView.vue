@@ -39,7 +39,10 @@ import { House } from "@lucide/vue";
 import { computed, defineAsyncComponent } from "vue";
 import { useRoute } from "vue-router";
 import "../equalizer.css";
+import { guardScrolling } from "../saving/scrollGuard";
 import { houseSections } from "./sections";
+
+guardScrolling();
 
 const route = useRoute();
 const sections = houseSections();

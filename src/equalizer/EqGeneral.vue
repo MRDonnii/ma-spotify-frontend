@@ -90,9 +90,17 @@
       :model="current"
       :label="label"
       :start-from-speaker="startFromSpeaker"
+      @start="onStart"
       @load="onLoadFromSpeaker"
+      @applied="saveCurrent"
     />
     <RoomsBackup />
+    <UnsavedBar
+      :unsaved="unsaved"
+      :text="$t('equalizer.unsaved_changes')"
+      :save="saveIt"
+      :discard="discard"
+    />
   </div>
 </template>
 
@@ -113,6 +121,7 @@ import type { EqModel } from "./model";
 import { roomEntries } from "./rooms/roomData";
 import RoomsBackup from "./rooms/RoomsBackup.vue";
 import { useRooms } from "./rooms/useRooms";
+import UnsavedBar from "./saving/UnsavedBar.vue";
 import { eqCandidates, roomPage } from "./speakers";
 import { EQ_PREFERENCE_KEY, useEqualizer } from "./useEqualizer";
 import { api } from "@/plugins/api";
@@ -128,7 +137,12 @@ const NOT_HERE = [
   "hearing",
 ];
 
-const { state, setCurrent } = useEqualizer();
+const { state, unsaved, setCurrent, saveCurrent, discard } = useEqualizer();
+async function saveIt() {
+  const ok = await saveCurrent();
+  if (ok) toast.success($t("equalizer.changes_saved"));
+  return ok;
+}
 // nothing saved yet: start from a speaker's own EQ rather than a flat one, so
 // applying right away never flattens it (Claude AI, 2026-11-21)
 const startFromSpeaker = !(
@@ -172,6 +186,12 @@ onMounted(async () => {
     );
 });
 
+/** The very first EQ comes from a speaker, unless something was made meanwhile. */
+function onStart(model: EqModel, speaker: string) {
+  if (unsaved.value) return;
+  onLoadFromSpeaker(model, speaker);
+  void saveCurrent();
+}
 function onLoadFromSpeaker(model: EqModel, speaker: string) {
   setCurrent({ ...model, effects: state.value.current.effects });
   toast.success($t("equalizer.loaded_from_speaker", [speaker]));

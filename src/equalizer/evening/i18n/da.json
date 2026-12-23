@@ -103,7 +103,8 @@
             "volume_rule": "Rummets grænse gælder altid. Om aftenen kan aftentilstand sætte en lavere grænse; så gælder den laveste af de to. Når aftenen slutter, gælder rummets grænse igen.",
             "limit_no_volume": "Music Assistant styrer ikke lydstyrken på den her højttaler, så den kan ikke få en grænse.",
             "limit_below_min": "Grænsen kan ikke være lavere end højttalerens laveste lydstyrke, {0} %. Den kan ændres under højttalerens indstillinger.",
-            "ha_limit_hint": "Har du ændret rummets grænse, så kopiér automatiseringen igen."
+            "ha_limit_hint": "Har du ændret rummets grænse, så kopiér automatiseringen igen.",
+            "unsaved": "Aftenlyden er ikke gemt"
         }
     }
 }

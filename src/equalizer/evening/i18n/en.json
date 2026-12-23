@@ -103,7 +103,8 @@
             "volume_rule": "The room's limit always applies. In the evening, evening mode can set a lower one; then the lower of the two applies. When the evening ends, the room's limit applies again.",
             "limit_no_volume": "Music Assistant does not control the volume of this speaker, so it cannot have a limit.",
             "limit_below_min": "The limit cannot be lower than the speaker's lowest volume, {0} %. That can be changed in the speaker's settings.",
-            "ha_limit_hint": "If you have changed the room's limit, copy the automation again."
+            "ha_limit_hint": "If you have changed the room's limit, copy the automation again.",
+            "unsaved": "The evening sound is not saved"
         }
     }
 }

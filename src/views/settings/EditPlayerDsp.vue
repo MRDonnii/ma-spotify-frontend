@@ -1,5 +1,6 @@
 <template>
-  <section class="p-6 max-md:px-3 max-md:py-4">
+  <!-- Equalizer: `eq-guard`, scrolling past moves no slider -->
+  <section class="eq-guard p-6 max-md:px-3 max-md:py-4">
     <SettingsHeaderCard
       :icon="AudioLines"
       :title="$t('settings.category.dsp')"
@@ -317,6 +318,15 @@
       </div>
     </template>
 
+    <!-- Equalizer: nothing reaches the speaker before it is saved -->
+    <UnsavedBar
+      class="mt-4"
+      :unsaved="!!scheduledManualSave"
+      :text="$t('equalizer.leave.dsp')"
+      :save="saveEdits"
+      :discard="discardEdits"
+    />
+
     <!-- Save DSP Preset Dialog -->
     <Dialog v-model:open="showSavePresetDialog">
       <DialogContent class="sm:max-w-[360px]">
@@ -395,7 +405,15 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, shallowRef, toRaw, watch, onBeforeUnmount } from "vue";
+import {
+  ref,
+  computed,
+  nextTick,
+  shallowRef,
+  toRaw,
+  watch,
+  onBeforeUnmount,
+} from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 import { api } from "@/plugins/api";
@@ -434,6 +452,8 @@ import DSPPipeline from "@/components/dsp/DSPPipeline.vue";
 import DSPSlider from "@/components/dsp/DSPSlider.vue";
 // Equalizer: its editor in place of the parametric EQ editor
 import DSPParametricEQ from "@/equalizer/EqFilterEditor.vue";
+import UnsavedBar from "@/equalizer/saving/UnsavedBar.vue";
+import { guardScrolling } from "@/equalizer/saving/scrollGuard";
 import DSPToneControl from "@/components/dsp/DSPToneControl.vue";
 import DSPTranspose from "@/components/dsp/DSPTranspose.vue";
 import DSPSafetyLimiter from "@/components/dsp/DSPSafetyLimiter.vue";
@@ -500,6 +520,8 @@ import {
 } from "@/helpers/audioProcessing";
 import SettingsHeaderCard from "./SettingsHeaderCard.vue";
 
+guardScrolling();
+
 const DSP_DOCS_URL = "https://music-assistant.io/dsp/";
 // the server skips these on a 5.1 or 7.1 stream, they only work on two channels
 const STEREO_ONLY_FILTER_TYPES = [
@@ -557,9 +579,6 @@ let applyRequestId = 0;
 let playerLoadRequestId = 0;
 let manualSaveRequestId = 0;
 let playerOperationVersion = 0;
-let saveTimeout: ReturnType<typeof setTimeout> | null = null;
-// a drag sends its newest value this often
-const SAVE_INTERVAL_MS = 500;
 interface ManualSaveContext {
   config: DSPConfig;
   generation: number;
@@ -567,10 +586,9 @@ interface ManualSaveContext {
   requestId: number;
 }
 const pendingManualSaves: ManualSaveContext[] = [];
+/** Equalizer: what was changed and not saved yet */
 const scheduledManualSave = shallowRef<ManualSaveContext>();
-const applying = computed(
-  () => scheduledManualSave.value !== undefined || changeApplying.value,
-);
+const applying = computed(() => changeApplying.value);
 interface PresetApplyContext {
   canceledManualSave?: ManualSaveContext;
   generation: number;
@@ -796,8 +814,6 @@ const loadPreset = async (preset: DSPConfigPreset) => {
       ? pendingPresetApply.canceledManualSave
       : undefined;
   const canceledManualSave = scheduledManualSave.value ?? carriedManualSave;
-  if (saveTimeout) clearTimeout(saveTimeout);
-  saveTimeout = null;
   scheduledManualSave.value = undefined;
   localConfigGeneration += 1;
   selectedStage.value = null;
@@ -824,15 +840,8 @@ const loadPreset = async (preset: DSPConfigPreset) => {
   } catch {
     if (applyContext.playerId === props.playerId) markFailed(change);
     const isCurrentApply = isCurrentPresetApply(applyContext);
-    if (
-      applyContext.canceledManualSave &&
-      isLatestPlayerOperation(applyContext)
-    ) {
-      if (isCurrentApply && dsp.value) {
-        scheduleSave(dsp.value);
-      } else {
-        void saveManualDSPConfig(applyContext.canceledManualSave, false);
-      }
+    if (applyContext.canceledManualSave) {
+      if (isCurrentApply && dsp.value) keepUnsaved(dsp.value);
     } else if (isCurrentApply) {
       await reloadDSPConfigAfterFailedApply(applyContext);
     }
@@ -879,6 +888,8 @@ const resetToDefaults = () => {
         preset_id: null,
       };
       selectedStage.value = null;
+      // confirmed already, so there is no Save to press
+      void nextTick(saveEdits);
     },
   });
 };
@@ -923,7 +934,7 @@ watch(
   () => props.playerId,
   async (val) => {
     if (unsubPlayerDSP) unsubPlayerDSP();
-    flushScheduledManualSave();
+    scheduledManualSave.value = undefined;
     pendingPresetApply = undefined;
     localConfigGeneration += 1;
     const loadRequestId = ++playerLoadRequestId;
@@ -996,7 +1007,7 @@ onBeforeUnmount(() => {
   if (unsubPlayerDSP) unsubPlayerDSP();
   if (unsubPlayerConfig) unsubPlayerConfig();
   layoutRequestId += 1;
-  flushScheduledManualSave();
+  scheduledManualSave.value = undefined;
   localConfigGeneration += 1;
   playerLoadRequestId += 1;
   pendingPresetApply = undefined;
@@ -1018,21 +1029,15 @@ async function loadOutputLayout(playerId: string): Promise<void> {
   );
 }
 
-const scheduleSave = (newVal: DSPConfig) => {
-  const playerId = props.playerId;
-  if (!playerId) return;
+// Equalizer: a change waits here until the user saves it
+const keepUnsaved = (newVal: DSPConfig) => {
+  if (!props.playerId) return;
   scheduledManualSave.value = {
     config: structuredClone(toRaw(newVal)),
     generation: localConfigGeneration,
-    playerId,
+    playerId: props.playerId,
     requestId: ++manualSaveRequestId,
   };
-  saveTimeout ??= setTimeout(() => {
-    saveTimeout = null;
-    const saveContext = scheduledManualSave.value;
-    scheduledManualSave.value = undefined;
-    if (saveContext) void saveManualDSPConfig(saveContext);
-  }, SAVE_INTERVAL_MS);
 };
 
 watch(
@@ -1040,8 +1045,6 @@ watch(
   (newVal, oldVal) => {
     if (updatedFromServer) {
       // Skip resending, since we just got the config
-      if (saveTimeout) clearTimeout(saveTimeout);
-      saveTimeout = null;
       scheduledManualSave.value = undefined;
       updatedFromServer = false;
       return;
@@ -1056,7 +1059,7 @@ watch(
       ) {
         newVal.preset_id = null;
       }
-      scheduleSave(newVal);
+      keepUnsaved(newVal);
     }
   },
   { deep: true },
@@ -1137,15 +1140,7 @@ async function reloadDSPConfigAfterFailedApply(
 
 async function saveManualDSPConfig(
   saveContext: ManualSaveContext,
-  requireCurrentContext = true,
 ): Promise<void> {
-  if (
-    requireCurrentContext &&
-    (props.playerId !== saveContext.playerId ||
-      localConfigGeneration !== saveContext.generation)
-  ) {
-    return;
-  }
   pendingManualSaves.push(saveContext);
   const change =
     saveContext.playerId === props.playerId ? markChanged() : undefined;
@@ -1156,6 +1151,7 @@ async function saveManualDSPConfig(
     if (change !== undefined && saveContext.playerId === props.playerId) {
       markFailed(change);
     }
+    throw new Error("DSP not saved");
   } finally {
     const index = pendingManualSaves.findIndex(
       (pending) => pending.requestId === saveContext.requestId,
@@ -1190,14 +1186,41 @@ function asStoredByServer(sent: DSPConfig, stored: DSPConfig): DSPConfig {
   };
 }
 
-function flushScheduledManualSave(): void {
-  if (saveTimeout) clearTimeout(saveTimeout);
-  saveTimeout = null;
+/** Sends what was changed to the speaker, and says whether it has it. */
+async function saveEdits(): Promise<boolean> {
   const saveContext = scheduledManualSave.value;
+  if (!saveContext) return true;
   scheduledManualSave.value = undefined;
-  if (saveContext) {
-    void saveManualDSPConfig(saveContext, false);
+  try {
+    await saveManualDSPConfig(saveContext);
+  } catch {
+    // The API already surfaced the command failure. The change is still here to be saved.
+    if (
+      props.playerId === saveContext.playerId &&
+      localConfigGeneration === saveContext.generation
+    )
+      scheduledManualSave.value ??= saveContext;
+    return false;
   }
+  if (
+    props.playerId === saveContext.playerId &&
+    localConfigGeneration === saveContext.generation
+  )
+    serverDSPConfig = structuredClone(saveContext.config);
+  return true;
+}
+
+/** Back to what the speaker has. */
+function discardEdits(): void {
+  scheduledManualSave.value = undefined;
+  if (!serverDSPConfig) return;
+  if (
+    typeof selectedStage.value === "number" &&
+    selectedStage.value >= serverDSPConfig.filters.length
+  )
+    selectedStage.value = null;
+  localConfigGeneration += 1;
+  setServerDSPConfig(serverDSPConfig);
 }
 
 function markPlayerOperation(playerId: string): number {

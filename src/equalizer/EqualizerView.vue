@@ -13,8 +13,11 @@
 import { computed } from "vue";
 import { useRoute } from "vue-router";
 import "./equalizer.css";
+import { guardScrolling } from "./saving/scrollGuard";
 import EqGeneral from "./EqGeneral.vue";
 import RoomPage from "./rooms/RoomPage.vue";
+
+guardScrolling();
 
 const route = useRoute();
 const playerId = computed(() =>

@@ -5,7 +5,7 @@
         class="flex flex-col gap-1 text-sm [&>[data-slot=native-select-wrapper]]:w-full"
       >
         {{ $t("equalizer.evening.applies_to") }}
-        <NativeSelect v-model="target" class="h-11 text-sm">
+        <NativeSelect v-model="target" :disabled="unsaved" class="h-11 text-sm">
           <NativeSelectOption value="">{{
             $t("equalizer.evening.all_speakers")
           }}</NativeSelectOption>
@@ -69,7 +69,6 @@
         :step="0.5"
         :thumb-label="$t(`equalizer.evening.${key}`)"
         @update:model-value="(v) => v && (draft[key] = v[0])"
-        @value-commit="save"
       />
     </div>
 
@@ -80,7 +79,7 @@
           $t("equalizer.evening.compressor_help")
         }}</span>
       </span>
-      <Switch v-model="draft.compressor" @update:model-value="save" />
+      <Switch v-model="draft.compressor" />
     </label>
     <div>
       <label class="flex min-h-11 items-center gap-3 text-sm">
@@ -96,10 +95,7 @@
           :model-value="draft.maxVolume !== null"
           :disabled="noVolume"
           @update:model-value="
-            (v) => {
-              draft.maxVolume = v ? capEvening(START_VOLUME, room) : null;
-              save();
-            }
+            (v) => (draft.maxVolume = v ? capEvening(START_VOLUME, room) : null)
           "
         />
       </label>
@@ -113,7 +109,6 @@
           :disabled="top <= MAX_VOLUME_RANGE.min"
           :thumb-label="$t('equalizer.evening.max_volume')"
           @update:model-value="(v) => v && (draft.maxVolume = v[0])"
-          @value-commit="save"
         />
         <span class="w-12 shrink-0 text-right text-sm tabular-nums"
           >{{ shownMax }} %</span
@@ -129,13 +124,19 @@
         {{ $t("equalizer.evening.volume_rule") }}
       </p>
     </div>
+    <UnsavedBar
+      inline
+      :unsaved="unsaved"
+      :text="$t('equalizer.evening.unsaved')"
+      :save="save"
+      :discard="show"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
 // How evening mode sounds, for all speakers or one. A speaker that plays in evening mode gets
-// the new sound when nothing more was changed for a moment, as each change interrupts its
-// music. Claude AI, 2026-12-20.
+// the new sound when it is saved, which interrupts its music. Claude AI, 2026-12-20.
 import {
   NativeSelect,
   NativeSelectOption,
@@ -144,9 +145,9 @@ import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import type { Player } from "@/plugins/api/interfaces";
 import { $t } from "@/plugins/i18n";
-import { useDebounceFn } from "@vueuse/core";
 import { computed, reactive, ref, watch } from "vue";
 import { toast } from "vue-sonner";
+import UnsavedBar from "../saving/UnsavedBar.vue";
 import { hasVolume, readEvening, roomLimit, switchEvening } from "./control";
 import {
   BASS_RANGE,
@@ -165,7 +166,6 @@ const props = defineProps<{ speakers: Player[] }>();
 const TONES = ["bass", "treble"] as const;
 const RANGES = { bass: BASS_RANGE, treble: TREBLE_RANGE };
 const START_VOLUME = 40;
-const SAVE_DELAY_MS = 1200;
 
 /** a speaker, or "" for all that have no sound of their own */
 const target = ref("");
@@ -173,12 +173,12 @@ const stored = computed<EveningSound>(() =>
   target.value ? soundFor(state.value, target.value) : state.value.sound,
 );
 const draft = reactive<EveningSound>({ ...stored.value });
-let dirty = false;
-watch([target, stored], ([now], [before]) => {
-  // what is being changed is not pulled away by what was saved before it
-  if (dirty && now === before) return;
-  Object.assign(draft, stored.value);
-});
+const text = (s: EveningSound) =>
+  JSON.stringify([s.strength, s.bass, s.treble, s.compressor, s.maxVolume]);
+const unsaved = computed(() => text(draft) !== text(stored.value));
+const show = () => void Object.assign(draft, stored.value);
+// what is being changed is not pulled away by the same sound read once more
+watch([target, () => text(stored.value)], show);
 const noVolume = computed(
   () =>
     !!target.value &&
@@ -223,22 +223,19 @@ async function apply(ids: string[]) {
 const here = () =>
   props.speakers.filter((p) => p.available).map((p) => p.player_id);
 
-const saveLater = useDebounceFn(async (id: string, sound: EveningSound) => {
+async function save(): Promise<boolean> {
+  if (draft.maxVolume !== null)
+    draft.maxVolume = capEvening(draft.maxVolume, room.value);
+  const id = target.value;
+  const sound = { ...draft };
   const ok = await updateEvening((s) =>
     id ? { ...s, own: { ...s.own, [id]: sound } } : { ...s, sound },
   );
-  dirty = false;
   if (ok) await apply(id ? [id] : here().filter((p) => !state.value.own[p]));
-}, SAVE_DELAY_MS);
-function save() {
-  dirty = true;
-  if (draft.maxVolume !== null)
-    draft.maxVolume = capEvening(draft.maxVolume, room.value);
-  void saveLater(target.value, { ...draft });
+  return ok;
 }
 function choose(strength: Strength) {
   Object.assign(draft, { strength, ...SOUNDS[strength] });
-  save();
 }
 async function sameAsAll() {
   const id = target.value;

@@ -38,6 +38,7 @@ import { toast } from "vue-sonner";
 import { toApoConfig } from "./apoImport";
 import EqEditor from "./EqEditor.vue";
 import "./equalizer.css";
+import { guardScrolling } from "./saving/scrollGuard";
 import EqImportButton from "./EqImportButton.vue";
 import { needsFir } from "./fir";
 import { fromParametricEq, nativeBandType, toParametricEq } from "./maDsp";
@@ -45,6 +46,8 @@ import { cloneModel, type EqModel } from "./model";
 import { downloadText } from "./download";
 import PresetMenu from "./PresetMenu.vue";
 import { roomPage } from "./roomPath";
+
+guardScrolling();
 
 const filter = defineModel<ParametricEQFilter>({ required: true });
 

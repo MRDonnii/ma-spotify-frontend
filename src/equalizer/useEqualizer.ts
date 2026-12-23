@@ -1,6 +1,7 @@
 // The equalizer's state: the EQ being edited, the user's presets and the chosen speakers,
 // saved as one user preference so it lives on the server - it survives frontend updates and
-// is the same on every device the user signs in on. (MA's DSP presets can only hold MA's own
+// is the same on every device the user signs in on. The EQ being edited is a draft until the user
+// saves it. (MA's DSP presets can only hold MA's own
 // filter values, not band slopes, GraphicEQ, speaker placement or names of presets in this
 // EQ, so they are not used for this.) Claude AI, 2026-11-22.
 import {
@@ -10,7 +11,7 @@ import {
 import { $t } from "@/plugins/i18n";
 import { store } from "@/plugins/store";
 import { useDebounceFn } from "@vueuse/core";
-import { computed, ref, watch } from "vue";
+import { computed, ref, shallowRef, watch } from "vue";
 import { toast } from "vue-sonner";
 import { cloneModel, defaultModel, type EqModel } from "./model";
 import { sanitizeModel } from "./presets";
@@ -121,13 +122,32 @@ export function mergeState(
 const state = ref<EqState>(readState());
 let loadedFor: string | undefined;
 
-/** What is on the server, so loading it does not write it straight back. */
-let savedJson = JSON.stringify(state.value);
-const dirty = () => JSON.stringify(state.value) !== savedJson;
+type Eq = Pick<EqState, "current" | "presetName">;
+const copyOf = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
+const eqOf = ({ current, presetName }: Eq): Eq => ({ current, presetName });
+const sameEq = (a: Eq, b: Eq) => asText(eqOf(a)) === asText(eqOf(b));
 
-/** Takes over what differs. The rest is left alone: a new EQ object would clear the editor's
- *  undo history. */
-function adopt(next: EqState) {
+/** What is on the server, so loading it does not write it straight back. */
+const saved = shallowRef<EqState>(copyOf(state.value));
+/** the EQ the user asked to save, until the server has it */
+let wanted: Eq | null = null;
+/** The EQ in the editor is not the saved one. It is never saved by itself: scrolling past, or
+ *  trying something out, must not change anything. */
+const unsaved = computed(() => !sameEq(state.value, saved.value));
+/** What is to be saved: everything but an EQ nobody asked to save. */
+const mine = (): EqState => ({
+  ...state.value,
+  ...eqOf(wanted ?? saved.value),
+});
+const dirty = () => asText(mine()) !== asText(saved.value);
+
+/** Takes over what differs, but not over an EQ being edited (`from` is the EQ the editor holds
+ *  when it is not). The rest is left alone: a new EQ object would clear the editor's undo
+ *  history. */
+function adopt(merged: EqState, from: Eq) {
+  const next = sameEq(state.value, from)
+    ? merged
+    : { ...merged, ...eqOf(state.value) };
   const now: EqState = { ...state.value };
   const take = <K extends keyof EqState>(key: K) => {
     if (asText(now[key]) !== asText(next[key])) state.value[key] = next[key];
@@ -142,9 +162,11 @@ async function save(fresh: boolean): Promise<boolean> {
   if (fresh && !(await refreshCurrentUser())) return false;
   // another account's EQ is on the page now
   if (loadedFor !== owner) return true;
-  adopt(mergeState(JSON.parse(savedJson) as EqState, state.value, readState()));
-  const json = JSON.stringify(state.value);
-  const next = JSON.parse(json) as EqState;
+  const asked = wanted;
+  const own = mine();
+  const merged = mergeState(saved.value, own, readState());
+  const next = copyOf(merged);
+  adopt(copyOf(merged), own);
   const ok = await setUserPreferences(
     {
       // with whatever a newer app keeps there too
@@ -153,9 +175,12 @@ async function save(fresh: boolean): Promise<boolean> {
     },
     { suppressGlobalError: true },
   );
-  // until the server has it, `savedJson` stays: the next merge would otherwise take a preset
+  // until the server has it, `saved` stays: the next merge would otherwise take a preset
   // that never arrived for one that was deleted elsewhere
-  if (ok && loadedFor === owner) savedJson = json;
+  if (ok && loadedFor === owner) {
+    saved.value = next;
+    if (wanted === asked) wanted = null;
+  }
   return ok;
 }
 
@@ -192,8 +217,23 @@ export function useEqualizer() {
   if (userId !== loadedFor) {
     loadedFor = userId;
     state.value = readState();
-    savedJson = JSON.stringify(state.value);
+    saved.value = copyOf(state.value);
+    wanted = null;
   }
+
+  /** The EQ in the editor becomes the saved one. */
+  const saveCurrent = () => {
+    wanted = copyOf(eqOf(state.value));
+    return saveNow();
+  };
+  /** Back to the saved EQ. */
+  const discard = () => Object.assign(state.value, copyOf(eqOf(saved.value)));
+  /** The saved EQ follows when its preset gets another name, or none. */
+  const presetNow = (from: string, to: string | null) => {
+    if (state.value.presetName === from) state.value.presetName = to;
+    const eq = wanted ?? eqOf(saved.value);
+    if (eq.presetName === from) wanted = { ...eq, presetName: to };
+  };
 
   /** Replaces the EQ being edited (the editor's undo history starts over). */
   const setCurrent = (model: EqModel, presetName: string | null = null) => {
@@ -208,13 +248,13 @@ export function useEqualizer() {
       [name]: cloneModel(state.value.current),
     };
     state.value.presetName = name;
-    return saveNow();
+    return saveCurrent();
   };
   const deletePreset = (name: string) => {
     const next = { ...state.value.presets };
     delete next[name];
     state.value.presets = next;
-    if (state.value.presetName === name) state.value.presetName = null;
+    presetNow(name, null);
     return saveNow();
   };
   const renamePreset = (from: string, to: string) => {
@@ -224,14 +264,17 @@ export function useEqualizer() {
         v,
       ]),
     );
-    if (state.value.presetName === from) state.value.presetName = to;
+    presetNow(from, to);
     return saveNow();
   };
 
   return {
     state,
     current: computed(() => state.value.current),
+    unsaved,
     setCurrent,
+    saveCurrent,
+    discard,
     savePreset,
     deletePreset,
     renamePreset,
@@ -244,10 +287,11 @@ watch(state, () => void persist(), { deep: true });
 // two are then merged by that save.
 watch(stored, () => {
   if (store.currentUser?.user_id !== loadedFor || dirty()) return;
-  adopt(readState());
-  savedJson = JSON.stringify(state.value);
+  const next = readState();
+  adopt(next, saved.value);
+  saved.value = copyOf(next);
 });
-// an edit made just before the page closes or the phone locks: there is no time to read first
+// something to be saved just before the page closes or the phone locks: there is no time to read first
 const flush = () => {
   if (dirty()) void saveNow(false);
 };

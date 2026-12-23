@@ -6,7 +6,7 @@
         "title": "Equalizer",
         "subtitle": "Ret lyden i dine højttalere til. Træk i kurven, vælg et preset eller hent et udefra, og brug det på så mange højttalere, du vil.",
         "graph_label": "Equalizer-kurve",
-        "graph_hint": "Træk i et punkt for at flytte et bånd, rul på det for at gøre det smallere eller bredere, og dobbeltklik for at tilføje et nyt.",
+        "graph_hint": "Træk i et punkt for at flytte et bånd, hold Shift og rul for at gøre det smallere eller bredere, og dobbeltklik for at tilføje et nyt.",
         "add_band": "Tilføj bånd",
         "undo": "Fortryd",
         "redo": "Gentag",
@@ -506,7 +506,8 @@
             "treble": "Diskant",
             "reset": "Nulstil",
             "less": "Mindre {0}",
-            "more": "Mere {0}"
+            "more": "Mere {0}",
+            "unsaved": "Bund og diskant er ikke gemt"
         },
         "backup": {
             "title": "Sikkerhedskopi",
@@ -536,7 +537,18 @@
             "words_level": "Det samlede niveau (preamp) skruer ned for det hele, så der er luft til det, du løfter. Uden luft kan høj musik forvrænge. Auto finder det rigtige.",
             "words_types": "Peak ændrer et område midt i. Shelf ændrer alt nedefra eller oppefra. Lavcut og højcut fjerner det dybeste eller det lyseste. Notch fjerner en enkelt tone, band-pass lader kun ét område være, og all-pass ændrer ikke klangen, kun hvornår tonerne når frem."
         },
-        "graph_hint_touch": "Træk i et punkt for at flytte et bånd. Nye laves med Tilføj bånd, og bredden indstilles nedenfor.",
-        "per_octave": "{0} dB/okt"
+        "graph_hint_touch": "Tryk på et punkt for at vælge det, og træk så i det. Nye laves med Tilføj bånd, og bredden indstilles nedenfor.",
+        "per_octave": "{0} dB/okt",
+        "save_preset": "Gem i preset",
+        "unsaved_changes": "Ændringerne er ikke gemt",
+        "changes_saved": "EQ er gemt",
+        "discard": "Fortryd",
+        "leave": {
+            "title": "Vil du gemme ændringerne?",
+            "stay": "Bliv her",
+            "discard": "Gem ikke",
+            "room": "Du har ændret EQ for {0}, men den er ikke taget i brug.",
+            "dsp": "Lydændringerne er ikke gemt på højttaleren"
+        }
     }
 }

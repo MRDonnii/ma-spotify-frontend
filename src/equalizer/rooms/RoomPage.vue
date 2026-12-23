@@ -112,7 +112,7 @@
             :version="page.activeVersion.value.n"
             :tone="page.activeVersion.value.tone"
             :disabled="!canWrite || loading || busy"
-            @change="page.setTone"
+            :save="page.setTone"
           />
           <RoomTaste
             :player-id="playerId"
@@ -178,12 +178,28 @@
                 <Check v-else class="size-4" />
                 {{ $t("equalizer.room.use", [page.name.value]) }}
               </Button>
+              <Button
+                v-if="differs"
+                variant="ghost"
+                class="max-sm:w-full"
+                :disabled="busy || loading"
+                @click="page.showSpeaker"
+              >
+                {{ $t("equalizer.discard") }}
+              </Button>
               <span class="text-xs text-muted-foreground max-sm:hidden">{{
                 $t("equalizer.room.use_help")
               }}</span>
             </div>
           </section>
           <EqExtras v-model="page.model.value" />
+          <LeaveGuard
+            :unsaved="canWrite && differs && page.edited.value"
+            :text="$t('equalizer.leave.room', [page.name.value])"
+            :save-label="$t('equalizer.room.use', [page.name.value])"
+            :save="() => page.use(page.model.value)"
+            :discard="page.showSpeaker"
+          />
           <CompareMeasurements
             v-if="measurementCount > 1"
             :player-id="playerId"
@@ -311,6 +327,7 @@ import SameRoomHint from "../moves/SameRoomHint.vue";
 import type { ChosenTry } from "../moves/useMoves";
 import { leaveRoom } from "../moves/useMoveStore";
 import PresetMenu from "../PresetMenu.vue";
+import LeaveGuard from "../saving/LeaveGuard.vue";
 import { groupNote, leadsOthers, roomPage } from "../speakers";
 import RoomTaste from "../taste/RoomTaste.vue";
 import CompareMeasurements from "./CompareMeasurements.vue";

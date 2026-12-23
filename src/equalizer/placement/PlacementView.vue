@@ -248,6 +248,7 @@ import {
 import { computed, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import "../equalizer.css";
+import { guardScrolling } from "../saving/scrollGuard";
 import { roomAdvice } from "../roomplan/advice";
 import type { FurnitureKind, Opening } from "../roomplan/types";
 import { roomPage } from "../speakers";
@@ -277,6 +278,8 @@ import SpeakerPicker from "./SpeakerPicker.vue";
 import StepGuide from "./StepGuide.vue";
 import { isDanish, metres, pt } from "./text";
 import { usePlacementPage } from "./usePlacementPage";
+
+guardScrolling();
 
 const route = useRoute();
 const playerId = computed(() => String(route.params.playerId ?? ""));

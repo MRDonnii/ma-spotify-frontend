@@ -36,7 +36,7 @@
       @click="save"
     >
       <Save class="size-4" />
-      {{ $t("equalizer.save") }}
+      {{ $t("equalizer.save_preset") }}
     </Button>
     <Button variant="secondary" size="sm" @click="askName('save_as')">
       <CopyPlus class="size-4" />

@@ -139,33 +139,96 @@ describe("the words of the main path", () => {
 });
 
 describe("the curve under a finger", () => {
-  const touch = async (dx: number) => {
+  const place = (x = 0) => {
+    const dot = shown!.findAll("circle").at(-1)!;
+    return {
+      clientX: Number(dot.attributes("cx")) + x,
+      clientY: Number(dot.attributes("cy")),
+    };
+  };
+  const draw = () => {
     const band = { ...newBand(1000), gain: 6 };
     shown = mount(EqGraph, {
       global: plugins,
       props: { model: { ...emptyModel(), bands: [band] } },
     });
     const svg = shown.find("svg").element;
+    svg.setPointerCapture = () => undefined;
     svg.getBoundingClientRect = () =>
       ({ left: 0, top: 0, width: 600, height: 260 }) as DOMRect;
-    const dot = shown.findAll("circle").at(-1)!;
+    return svg;
+  };
+  const pointer = (type: string, x = 0) =>
+    shown!.find("svg").element.dispatchEvent(
+      new PointerEvent(type, {
+        bubbles: true,
+        pointerId: 1,
+        pointerType: "touch",
+        ...place(x),
+      }),
+    );
+  const tap = () => {
+    pointer("pointerdown");
+    pointer("pointerup");
+  };
+  /** whether the page is kept still */
+  const touch = async (dx: number) => {
     const event = new Event("touchstart", { bubbles: true, cancelable: true });
-    Object.assign(event, {
-      touches: [
-        {
-          clientX: Number(dot.attributes("cx")) + dx,
-          clientY: Number(dot.attributes("cy")),
-        },
-      ],
-    });
-    svg.dispatchEvent(event);
+    Object.assign(event, { touches: [place(dx)] });
+    shown!.find("svg").element.dispatchEvent(event);
     await nextTick();
     return event.defaultPrevented;
   };
-  it("keeps the page still on a point", async () =>
-    expect(await touch(15)).toBe(true));
-  it("lets the page scroll everywhere else", async () =>
-    expect(await touch(80)).toBe(false));
+  it("keeps the page still on the point that was tapped", async () => {
+    draw();
+    tap();
+    expect(shown!.emitted("select")).toHaveLength(1);
+    expect(await touch(15)).toBe(true);
+    pointer("pointerdown");
+    pointer("pointermove", 30);
+    expect(shown!.emitted("drag")).toHaveLength(1);
+  });
+  it("moves no point that a finger only passes", async () => {
+    draw();
+    expect(await touch(0)).toBe(false);
+    pointer("pointerdown");
+    pointer("pointermove", 30);
+    pointer("pointercancel", 30);
+    expect(shown!.emitted()).not.toHaveProperty("drag");
+    expect(shown!.emitted()).not.toHaveProperty("select");
+  });
+  it("forgets the tapped point once the page is scrolled", async () => {
+    draw();
+    tap();
+    document.dispatchEvent(new Event("scroll"));
+    expect(await touch(0)).toBe(false);
+  });
+  it("lets the page scroll everywhere else", async () => {
+    draw();
+    tap();
+    expect(await touch(80)).toBe(false);
+  });
+  it("lets the wheel scroll the page, unless Shift is held", () => {
+    const svg = draw();
+    const wheel = (shiftKey: boolean) => {
+      // the test browser's own wheel events know no Shift
+      const e = Object.assign(
+        new MouseEvent("wheel", {
+          bubbles: true,
+          cancelable: true,
+          shiftKey,
+          ...place(),
+        }),
+        { deltaY: -100 },
+      );
+      svg.dispatchEvent(e);
+      return e.defaultPrevented;
+    };
+    expect(wheel(false)).toBe(false);
+    expect(shown!.emitted("q")).toBeUndefined();
+    expect(wheel(true)).toBe(true);
+    expect(shown!.emitted("q")).toHaveLength(1);
+  });
 });
 
 it("does not make an iPhone zoom in on a field", () => {

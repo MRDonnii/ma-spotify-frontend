@@ -9,6 +9,12 @@
   z-index: 5;
 }
 
+/* a finger on a slider scrolls the page unless it goes sideways (saving/scrollGuard.ts) */
+:is(.eq-root, .eq-touch, .eq-guard)
+  [data-slot="slider"][data-orientation="horizontal"] {
+  touch-action: pan-y !important;
+}
+
 @media (pointer: coarse) {
   :is(.eq-root, .eq-touch)
     :is(
