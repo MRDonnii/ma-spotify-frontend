@@ -97,16 +97,13 @@ function play(e: MouseEvent) {
   padding-right: 56px;
   border-radius: 6px;
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--sp-tile);
   cursor: pointer;
   transition: background-color 0.2s ease;
 }
-:root:not(.dark) .sp-tile {
-  background: rgba(0, 0, 0, 0.06);
-}
 .sp-tile:hover,
 .sp-tile:focus-visible {
-  background: rgba(255, 255, 255, 0.18);
+  background: var(--sp-tile-hover);
 }
 .sp-tile__art {
   flex: 0 0 64px;
@@ -114,7 +111,7 @@ function play(e: MouseEvent) {
   display: grid;
   place-items: center;
   background: var(--sp-highlight);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 8px 24px var(--sp-shadow);
 }
 .sp-tile__art img {
   width: 100%;
@@ -160,7 +157,7 @@ function play(e: MouseEvent) {
   width: 3px;
   height: 100%;
   border-radius: 1px;
-  background: var(--sp-accent-hover);
+  background: var(--sp-accent-text);
   transform-origin: bottom;
   animation: sp-tile-bars 0.9s ease-in-out infinite alternate;
 }

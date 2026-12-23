@@ -135,7 +135,7 @@ onBeforeUnmount(stopHold);
   width: 48px;
   height: 48px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
+  background: color-mix(in srgb, currentColor 12%, transparent);
   color: inherit;
   touch-action: manipulation;
   user-select: none;
@@ -143,12 +143,9 @@ onBeforeUnmount(stopHold);
   -webkit-touch-callout: none;
 }
 .sp-volume-step:active {
-  background: rgba(255, 255, 255, 0.28);
+  background: color-mix(in srgb, currentColor 28%, transparent);
 }
 .sp-volume-step:disabled {
   opacity: 0.35;
-}
-:root:not(.dark) .sp-volume-step {
-  background: rgba(0, 0, 0, 0.08);
 }
 </style>

@@ -332,6 +332,7 @@
 </template>
 
 <script setup lang="ts">
+import { isDark } from "@/composables/useThemePreference";
 import ShowDashboardButton from "@/components/ShowDashboardButton.vue";
 import LyricsViewer from "@/components/LyricsViewer.vue";
 import PartyQR from "@/components/party/PartyQR.vue";
@@ -379,7 +380,6 @@ import {
   WifiIcon,
   WifiOff,
 } from "@lucide/vue";
-import { useColorMode } from "@vueuse/core";
 import Color from "color";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
@@ -450,8 +450,6 @@ const toggleGuestAccess = async () => {
 const requestBadgeColor = ref("");
 const boostBadgeColor = ref("");
 const isFullscreen = computed(() => store.frameless);
-const colorMode = useColorMode();
-const isDark = computed(() => colorMode.value === "dark");
 const darkBackground = computed(
   () => useAlbumArtBackground.value && !!albumArtUrl.value,
 );
@@ -1001,6 +999,9 @@ watch(
   left: -5%;
   width: 110%;
   height: 110%;
+  /* the text on top is white: artwork with transparent parts must not let a
+     light page through */
+  background-color: #1a1a1a;
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;

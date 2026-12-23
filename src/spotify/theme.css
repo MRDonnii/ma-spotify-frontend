@@ -14,6 +14,18 @@
   --sp-elevated: #1f1f1f;
   --sp-highlight: #2a2a2a;
   --sp-text-sub: #b3b3b3;
+  /* the accent where it is text or a thin line, not a filled shape */
+  --sp-accent-text: var(--sp-accent);
+  --sp-hover: rgba(255, 255, 255, 0.07);
+  --sp-fill: rgba(255, 255, 255, 0.1);
+  --sp-fill-strong: rgba(255, 255, 255, 0.18);
+  --sp-shadow: rgba(0, 0, 0, 0.5);
+  --sp-tile: rgba(255, 255, 255, 0.08);
+  --sp-tile-hover: rgba(255, 255, 255, 0.18);
+  /* how much of an artwork colour the home header shows */
+  --sp-head-tint: 85%;
+  --sp-disc: #ffffff;
+  --sp-disc-glyph: #000000;
   --sp-gap: 8px;
   --sp-radius: 8px;
   --sp-right-panel-width: 340px;
@@ -24,6 +36,40 @@
   --ring: var(--sp-accent);
   --sidebar-primary: var(--sp-accent);
   --sidebar-ring: var(--sp-accent);
+}
+
+/* Light: the same layout on a grey frame with white panels. Everything below
+   reads these, so a rule only needs its own light version when its shape
+   differs. The accent is darker as text: the bright green is unreadable on
+   white. */
+:root:not(.dark) {
+  --sp-base: #e9e9e9;
+  --sp-surface: #ffffff;
+  --sp-elevated: #ffffff;
+  --sp-highlight: #e8e8e8;
+  --sp-text-sub: #5f5f5f;
+  --sp-accent-text: #0f7a36;
+  --sp-hover: rgba(0, 0, 0, 0.05);
+  --sp-fill: rgba(0, 0, 0, 0.07);
+  --sp-fill-strong: rgba(0, 0, 0, 0.13);
+  --sp-shadow: rgba(0, 0, 0, 0.18);
+  --sp-tile: rgba(255, 255, 255, 0.6);
+  --sp-tile-hover: rgba(255, 255, 255, 0.95);
+  --sp-head-tint: 32%;
+  --sp-disc: #121212;
+  --sp-disc-glyph: #ffffff;
+
+  --background: var(--sp-surface);
+  --primary: var(--sp-accent-text);
+  --primary-foreground: #ffffff;
+  --ring: var(--sp-accent-text);
+  --secondary: var(--sp-highlight);
+  --muted: #efefef;
+  --muted-foreground: var(--sp-text-sub);
+  --accent: var(--sp-highlight);
+  --sidebar: var(--sp-surface);
+  --sidebar-primary: var(--sp-accent-text);
+  --sidebar-ring: var(--sp-accent-text);
 }
 
 .dark {
@@ -54,7 +100,17 @@
   --v-theme-on-primary: 0, 0, 0;
 }
 .v-theme--light {
-  --v-theme-primary: 29, 185, 84;
+  --v-theme-background: 255, 255, 255;
+  --v-theme-surface: 255, 255, 255;
+  --v-theme-primary: 15, 122, 54;
+  --v-theme-on-primary: 255, 255, 255;
+}
+
+/* a link styled as a quiet button is no blue browser link */
+@layer base {
+  a[data-slot="button"] {
+    color: inherit;
+  }
 }
 
 html,
@@ -74,9 +130,9 @@ body,
  * sidebar, page and right panel, player bar flush at the bottom.
  * --------------------------------------------------------------------- */
 
-.dark .main-layout--spotify,
-.dark .main-layout--spotify ~ .v-footer,
-.dark body:has(.main-layout--spotify) {
+.main-layout--spotify,
+.main-layout--spotify ~ .v-footer,
+body:has(.main-layout--spotify) {
   background: var(--sp-base) !important;
 }
 
@@ -86,10 +142,6 @@ body,
   gap: var(--sp-gap);
   padding: var(--sp-gap) var(--sp-gap) 0 0;
   background: var(--sp-base);
-}
-.light .main-layout--spotify [data-slot="sidebar-wrapper"],
-:root:not(.dark) .main-layout--spotify [data-slot="sidebar-wrapper"] {
-  background: #e9e9e9;
 }
 
 /* the fixed sidebar ends above the player bar instead of running under it
@@ -111,9 +163,6 @@ body,
   overflow: hidden;
   --background: var(--sp-surface);
 }
-:root:not(.dark) .main-layout--spotify [data-slot="sidebar-inset"] {
-  --background: #ffffff;
-}
 
 /* ------------------------------------------------------------------------
  * Sidebar cards
@@ -129,9 +178,6 @@ body,
   border-radius: var(--sp-radius);
   background: var(--sp-surface);
   padding: 8px 0;
-}
-:root:not(.dark) .sp-card {
-  background: #ffffff;
 }
 .sp-card--library {
   flex: 1 1 auto;
@@ -168,7 +214,7 @@ body,
   background: var(--sp-highlight);
 }
 .sp-sidebar [data-sidebar="menu-button"][data-active="true"] > svg {
-  color: var(--sp-accent);
+  color: var(--sp-accent-text);
 }
 
 /* plugins + system: ordinary rows under a hairline at the foot of the
@@ -233,7 +279,7 @@ html body .main-layout--spotify .sp-sidebar [data-sidebar="menu-button"] > svg {
  * Desktop player bar
  * --------------------------------------------------------------------- */
 
-.dark .v-footer.mediacontrols-player-default {
+.main-layout--spotify ~ .v-footer.mediacontrols-player-default {
   background: var(--sp-base) !important;
 }
 .main-layout--spotify ~ .v-footer .mediacontrols-bg {
@@ -318,7 +364,7 @@ html body .main-layout--spotify .sp-sidebar [data-sidebar="menu-button"] > svg {
   transition: background-color 0.2s ease;
 }
 .main-layout .ed-card.ed-card:hover {
-  background: rgba(255, 255, 255, 0.07);
+  background: var(--sp-hover);
 }
 .main-layout .ed-card .ed-card__meta {
   margin-top: 8px;
@@ -402,6 +448,19 @@ html body .main-layout--spotify .sp-sidebar [data-sidebar="menu-button"] > svg {
   );
   box-shadow: none;
 }
+:root:not(.dark) .mobile-bottom-navigation {
+  background: transparent !important;
+}
+:root:not(.dark) .mobile-bottom-navigation::before {
+  border-radius: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.92) 38%,
+    #fff 62%
+  );
+  box-shadow: none;
+}
 
 /* pill chips (panel tabs, speaker chip) */
 .sp-chip {
@@ -419,14 +478,11 @@ html body .main-layout--spotify .sp-sidebar [data-sidebar="menu-button"] > svg {
   transition: background-color 0.15s ease;
 }
 .sp-chip:hover {
-  background: #333;
+  background: color-mix(in srgb, var(--foreground) 6%, var(--sp-highlight));
 }
 .sp-chip.active {
   background: var(--foreground);
   color: var(--background);
-}
-:root:not(.dark) .sp-chip {
-  background: #e3e3e3;
 }
 
 /* ------------------------------------------------------------------------
@@ -446,6 +502,15 @@ html body .main-layout--spotify .sp-sidebar [data-sidebar="menu-button"] > svg {
     180deg,
     rgba(0, 0, 0, 0) 40%,
     rgba(0, 0, 0, 0.35) 100%
+  );
+}
+/* the hero's text is white in both themes, so in light it fades towards black
+   instead of the white page */
+:root:not(.dark) .detail-hero.sp-hero--tinted {
+  background: linear-gradient(
+    180deg,
+    var(--sp-hero-color) 0%,
+    color-mix(in srgb, var(--sp-hero-color) 75%, #000) 100%
   );
 }
 .detail-hero h1 {
@@ -487,7 +552,7 @@ html body .main-layout--spotify .sp-sidebar [data-sidebar="menu-button"] > svg {
   gap: 4px;
 }
 .sp-bar-right .sp-active {
-  color: var(--sp-accent) !important;
+  color: var(--sp-accent-text) !important;
 }
 @media (max-width: 1099px) {
   .sp-bar-volume {
@@ -511,17 +576,14 @@ html body .main-layout--spotify .sp-sidebar [data-sidebar="menu-button"] > svg {
 [data-state="collapsed"] > .sp-sidebar [data-sidebar="footer"] {
   padding: 6px 0 !important;
 }
-:root:not(.dark) .main-layout--spotify .sp-sidebar {
-  --sidebar: #e9e9e9;
-}
 .sp-bar-volume .volume-level-text {
   display: none !important;
 }
 
-/* Spotify's play button: white disc, black glyph */
+/* Spotify's play button: white disc, black glyph (the other way round in light) */
 #player-bar .play-btn-icon {
-  background: #fff !important;
-  color: #000 !important;
+  background: var(--sp-disc) !important;
+  color: var(--sp-disc-glyph) !important;
   border-radius: 999px;
 }
 #player-bar .play-btn-icon:hover {
@@ -529,9 +591,10 @@ html body .main-layout--spotify .sp-sidebar [data-sidebar="menu-button"] > svg {
 }
 
 /* "Now playing": Spotify keeps title and artist left-aligned under the art */
+/* its text colour follows the artwork and the visualizer, not only the theme */
 .fullscreen-player-card .play-btn-icon {
-  background: #fff !important;
-  color: #000 !important;
+  background: var(--text-color, #fff) !important;
+  color: var(--text-color-inverse, #000) !important;
   border-radius: 999px;
 }
 @media (max-width: 768px) {
@@ -579,6 +642,9 @@ html body .main-layout--spotify .sp-sidebar [data-sidebar="menu-button"] > svg {
   column-gap: 16px;
 }
 .dark #player-bar.mediacontrols {
+  background-color: var(--sp-base);
+}
+:root:not(.dark) .main-layout--spotify ~ .v-footer #player-bar.mediacontrols {
   background-color: var(--sp-base);
 }
 #player-bar .mediacontrols-bottom-center {
@@ -648,7 +714,18 @@ html body .main-layout--spotify .sp-sidebar [data-sidebar="menu-button"] > svg {
 #player-bar .sp-bar-timeline [data-slot="slider-thumb"] {
   width: 12px !important;
   height: 12px !important;
-  background-color: #fff !important;
+  background-color: var(--sp-disc) !important;
+}
+
+/* the timeline dims its labels itself, so they start from black */
+:root:not(.dark) #player-bar .sp-bar-timeline .time-text-left,
+:root:not(.dark) #player-bar .sp-bar-timeline .time-text-right {
+  color: var(--foreground);
+}
+/* light grey dims to nothing on the light bar: full strength here */
+:root:not(.dark) .v-footer button.rounded-full[class*="bg-[#212121]"],
+:root:not(.dark) .sp-sidebar kbd {
+  opacity: 1 !important;
 }
 
 /* left and right halves share one height and line up on the bar's middle */
@@ -680,6 +757,12 @@ html body .main-layout--spotify .sp-sidebar [data-sidebar="menu-button"] > svg {
   padding: 24px !important;
   column-gap: 32px !important;
 }
+:root:not(.dark) .main-layout section.rounded-2xl.bg-primary\/15 {
+  border-radius: var(--sp-radius) !important;
+  background: color-mix(in srgb, var(--sp-accent) 10%, #fff) !important;
+  padding: 24px !important;
+  column-gap: 32px !important;
+}
 .main-layout section.rounded-2xl.bg-primary\/15 p.text-\[64px\] {
   font-size: 48px !important;
   letter-spacing: -0.03em !important;
@@ -691,7 +774,7 @@ html body .main-layout--spotify .sp-sidebar [data-sidebar="menu-button"] > svg {
   color: var(--sp-text-sub) !important;
 }
 @media (max-width: 768px) {
-  .main-layout section.rounded-2xl.bg-primary\/15 {
+  :root .main-layout section.rounded-2xl.bg-primary\/15 {
     padding: 16px !important;
   }
   .main-layout section.rounded-2xl.bg-primary\/15 p.text-\[64px\] {
@@ -761,6 +844,13 @@ html body .main-layout--spotify .sp-sidebar [data-sidebar="menu-button"] > svg {
   background: linear-gradient(to bottom, rgb(0 0 0 / 0.4), rgb(0 0 0 / 0));
   content: "";
 }
+:root:not(.dark) .main-layout.main-layout--mobile::before {
+  background: linear-gradient(
+    to bottom,
+    rgb(255 255 255 / 0.75),
+    rgb(255 255 255 / 0)
+  );
+}
 
 /* The tab bar reaches the bottom edge: its surface covers the home
    indicator area, and the tabs sit just above the indicator rather than a
@@ -792,7 +882,10 @@ html body .main-layout--spotify .sp-sidebar [data-sidebar="menu-button"] > svg {
 }
 /* detail pages (album, artist, playlist …): the hero's own backdrop covers its
    padding, so the island inset goes inside the hero instead of above it */
-:root .main-layout--mobile .content-section--mobile > :first-child:has(.detail-hero) {
+:root
+  .main-layout--mobile
+  .content-section--mobile
+  > :first-child:has(.detail-hero) {
   padding-top: 0;
 }
 :root .main-layout--mobile .detail-hero {

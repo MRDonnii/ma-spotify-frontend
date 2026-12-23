@@ -117,10 +117,10 @@ const isActive = (item: Playlist) =>
   text-decoration: none;
 }
 .sp-playlists__row:hover {
-  background: rgba(255, 255, 255, 0.07);
+  background: var(--sp-hover);
 }
 .sp-playlists__row.active {
-  background: rgba(255, 255, 255, 0.12);
+  background: var(--sp-fill);
 }
 .compact .sp-playlists__row {
   justify-content: center;
@@ -134,7 +134,7 @@ const isActive = (item: Playlist) =>
   overflow: hidden;
   display: grid;
   place-items: center;
-  background: #282828;
+  background: var(--sp-highlight);
 }
 .compact .sp-playlists__thumb {
   width: 36px;

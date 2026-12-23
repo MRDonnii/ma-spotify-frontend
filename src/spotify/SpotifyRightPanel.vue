@@ -92,7 +92,7 @@ const title = computed(() =>
     right: var(--sp-gap);
     bottom: 0;
     z-index: 20;
-    box-shadow: -12px 0 32px rgba(0, 0, 0, 0.55);
+    box-shadow: -12px 0 32px var(--sp-shadow);
   }
 }
 .sp-right-panel__head {
