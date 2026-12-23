@@ -101,7 +101,7 @@ onBeforeUnmount(() => unsubscribe?.());
   pointer-events: none;
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--sp-head-color) 85%, transparent) 0%,
+    color-mix(in srgb, var(--sp-head-color) var(--sp-head-tint), transparent) 0%,
     transparent 100%
   );
   transition: background 0.6s ease;

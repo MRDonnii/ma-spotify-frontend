@@ -139,20 +139,17 @@ const iconClass = computed(() =>
   max-width: 100%;
   padding: 0 14px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--sp-fill);
   font-size: 13px;
   font-weight: 700;
   touch-action: manipulation;
 }
 .sp-group-volume-pill:active {
-  background: rgba(255, 255, 255, 0.2);
-}
-:root:not(.dark) .sp-group-volume-pill {
-  background: rgba(0, 0, 0, 0.07);
+  background: var(--sp-fill-strong);
 }
 .sp-group-volume-icon.sp-active,
 .sp-group-volume-pill.sp-active {
-  color: var(--sp-accent, #1ed760);
+  color: var(--sp-accent-text);
 }
 </style>
 

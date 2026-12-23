@@ -63,14 +63,18 @@ export function useThemePreference() {
   };
 
   function applyTheme(preference: ThemePreference): void {
-    // Spotify layout: "auto" means the dark Spotify look, not the OS scheme;
-    // an explicit light or dark choice still applies
-    const resolvedTheme = preference === "light" ? "light" : "dark";
+    const resolvedTheme =
+      preference === "dark" ||
+      (preference === "auto" &&
+        typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-color-scheme: dark)").matches)
+        ? "dark"
+        : "light";
 
     themePreference.value = preference;
     applyResolvedTheme(resolvedTheme);
-    colorMode.value = resolvedTheme;
-    syncVuetifyToSystemScheme(resolvedTheme);
+    colorMode.value = preference === "auto" ? "auto" : resolvedTheme;
+    syncVuetifyToSystemScheme(preference);
   }
 
   function applyResolvedTheme(value: "light" | "dark"): void {

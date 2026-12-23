@@ -12,6 +12,7 @@ the second table.
 | File | Purpose |
 |---|---|
 | `theme.css` | Global skin: black frame, rounded `#121212` panels, green accent, Figtree font, sidebar cards, chips, tinted detail hero, mobile tab fade. Overrides shadcn and Vuetify theme variables. |
+| Light theme | The `:root:not(.dark)` block in `theme.css` gives the light values of the `--sp-*` variables (grey frame, white panels, a darker green for text). Components read the variables, never fixed colours. "Auto" follows the device, like upstream. |
 | `panel.ts` | State of the docked right panel (queue / speakers). The speakers tab reuses `store.showPlayersMenu`, so every existing trigger keeps working. |
 | `SpotifyRightPanel.vue` | Right panel with Kø/Højttalere tabs. It floats over the page below 1300 px. |
 | `SpotifyQueuePanel.vue` | Virtualised queue list. It reuses `useFullscreenQueue`, `QueueListItem` and `QueueModeBanner`, including drag reorder and item menus. |
@@ -57,8 +58,8 @@ the second table.
 | `src/components/details/DetailHero.vue` | Tinted with the cover colour where upstream used the blurred cover. |
 | `src/translations/en.json`, `da.json` | New `spotify.*` keys, with Danish translations. |
 | `src/plugins/i18n.ts` | Merges `spotify/da-extra.json` (≈2000 Danish strings upstream lacks) and `spotify/da-overrides.json` (Playlister/Numre wording) into the Danish locale. |
-| `src/composables/useThemePreference.ts` | "Auto" means the dark Spotify look instead of following the OS. Explicit light/dark still apply. |
-| `tests/…` (BottomNavigation, DetailHero, useThemePreference) | Updated to the intended new behaviour, marked "Spotify layout:". |
+| `src/views/PartyDashboardView.vue`, `src/views/DashboardNowPlayingView.vue` | Use the app's own `isDark`. They had a colour mode of their own that followed the device: on a light PC, opening party mode turned half of a dark app white. Party artwork has a dark base under its white text. |
+| `tests/…` (BottomNavigation, DetailHero) | Updated to the intended new behaviour, marked "Spotify layout:". |
 
 ## Design polish (Claude AI, 2026-11-21)
 

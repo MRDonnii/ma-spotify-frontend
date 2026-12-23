@@ -60,7 +60,7 @@ function toggle() {
   color: var(--foreground);
 }
 .sp-speaker-chip.is-remote {
-  color: var(--sp-accent);
+  color: var(--sp-accent-text);
   background: color-mix(in srgb, var(--sp-accent) 14%, transparent);
 }
 .sp-speaker-chip.active {
