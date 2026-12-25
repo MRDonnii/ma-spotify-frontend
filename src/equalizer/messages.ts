@@ -20,9 +20,29 @@ interface MessageTarget {
     locale: string,
     message: Record<string, unknown>,
   ) => void;
+  setLocaleMessage?: (locale: string, message: never) => void;
 }
 
+/** Upstream loads a language only when it is missing, so ours must not be there first:
+ *  Danish is added when upstream's Danish arrives, the rest right away. */
 export function applyEqualizerMessages(target: MessageTarget) {
+  const later: Record<string, unknown>[] = [];
+  const set = target.setLocaleMessage?.bind(target);
+  addapplyEqualizerMessages({
+    mergeLocaleMessage: (locale, message) => {
+      if (set && locale === "da") later.push(message);
+      else target.mergeLocaleMessage(locale, message);
+    },
+  });
+  if (!set) return;
+  target.setLocaleMessage = (locale, message) => {
+    set(locale, message);
+    if (locale === "da")
+      later.forEach((ours) => target.mergeLocaleMessage("da", ours));
+  };
+}
+
+function addapplyEqualizerMessages(target: MessageTarget) {
   target.mergeLocaleMessage("en", en);
   target.mergeLocaleMessage("da", da);
   applyPlacementMessages(target);
