@@ -40,7 +40,36 @@ if [[ "$variant" != design ]]; then
     die "Equalizeren mangler helt eller delvist, når design og equalizer flettes"
 fi
 corepack pnpm install -q --frozen-lockfile || { echo "FEJL: pakkerne kunne ikke hentes"; exit 75; }
-corepack pnpm build || die "$variant kunne ikke bygges"
+if [[ "${RUN_TESTS:-1}" == 1 && -x ./node_modules/.bin/vitest ]]; then
+  tests=()
+  for t in \
+    src/spotify/danish.test.ts \
+    src/spotify/newReleases.test.ts \
+    src/equalizer/messages.test.ts \
+    src/equalizer/levels/levels.test.ts \
+    src/equalizer/house/sleep/sleep.test.ts \
+    src/equalizer/useEqualizer.test.ts; do
+    [[ ! -f "$t" ]] || tests+=("$t")
+  done
+  if ((${#tests[@]})); then
+    tcode=0
+    ./node_modules/.bin/vitest run --maxWorkers=2 "${tests[@]}" || tcode=$?
+    if ((tcode == 137 || tcode == 143)); then
+      echo "FEJL: for lidt hukommelse under test af $variant"
+      exit 75
+    elif ((tcode != 0)); then
+      die "$variant bestod ikke sine tests"
+    fi
+  fi
+fi
+bcode=0
+corepack pnpm build || bcode=$?
+if ((bcode == 137 || bcode == 143)); then
+  echo "FEJL: for lidt hukommelse under bygning af $variant"
+  exit 75
+elif ((bcode != 0)); then
+  die "$variant kunne ikke bygges"
+fi
 [[ -f music_assistant_frontend/index.html && -f music_assistant_frontend/__init__.py ]] || die "bygningen er ikke komplet"
 mkdir -p "$out"
 cp -r music_assistant_frontend/. "$out/"

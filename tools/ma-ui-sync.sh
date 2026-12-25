@@ -34,7 +34,18 @@ export REPO_DIR UI_DIR
 [[ -d "$UI_DIR" ]] || { echo "FEJL: mappen $UI_DIR findes ikke (er drevet koblet på?)"; exit 1; }
 
 log() { echo "$(date '+%F %T') $*" | tee -a "$LOG"; }
-status() { echo "$(date '+%F %T') $*" >"$UI_DIR/STATUS.txt"; }
+status() {
+  local prev next_word msg="$*"
+  prev=$(awk '{print $3}' "$UI_DIR/STATUS.txt" 2>/dev/null || true)
+  next_word=${msg%% *}
+  echo "$(date '+%F %T') $msg" >"$UI_DIR/STATUS.txt"
+  if [[ -n "${NOTIFY_WEBHOOK:-}" && -n "$prev" && "$prev" != "$next_word" ]]; then
+    if [[ "$next_word" == BEHIND || "$next_word" == FALLBACK || "$prev" == BEHIND || "$prev" == FALLBACK ]]; then
+      jq -nc --arg state "$next_word" --arg message "$msg" '{state:$state,message:$message}' |
+        curl -fsS -m 10 -H "Content-Type: application/json" -d @- "$NOTIFY_WEBHOOK" >/dev/null 2>&1 || true
+    fi
+  fi
+}
 
 # one run at a time: a manual run and the timer must not write active/ together
 exec 9>"${XDG_RUNTIME_DIR:-/tmp}/ma-ui-sync.lock"
@@ -143,6 +154,8 @@ rebase_branch() {
   log "rebasing $branch from $base onto $version"
   if ! "${src[@]}" rebase -q --onto "refs/tags/$version" "refs/tags/$base" >>"$LOG" 2>&1; then
     conflicts=$("${src[@]}" diff --name-only --diff-filter=U | paste -sd' ')
+    "${src[@]}" rebase --abort >/dev/null 2>&1 || true
+    git -C "$REPO_DIR" worktree remove --force "$work/src" >/dev/null 2>&1 || true
     fail "$branch kan ikke flyttes fra $base til $version, konflikt i: ${conflicts:-se sync.log}"
     return 1
   fi
@@ -170,10 +183,17 @@ build() { # <variant>; on failure $problem says why
 }
 
 build_ours() {
-  local branch code=0 id
+  local branch code=0 id rebase_why=""
   git -C "$REPO_DIR" fetch -q upstream "refs/tags/$version:refs/tags/$version" 2>>"$LOG" ||
     { fail_for_now "kunne ikke hente $version fra Music Assistant"; return 1; }
-  for branch in "${BRANCHES[@]}"; do rebase_branch "$branch" || return 1; done
+  for branch in "${BRANCHES[@]}"; do
+    if ! rebase_branch "$branch"; then
+      git -C "$REPO_DIR" worktree remove --force "$work/src" >/dev/null 2>&1 || true
+      ((retry)) && return 1
+      rebase_why+="${rebase_why:+; }$why"
+    fi
+  done
+  if [[ -n "$rebase_why" ]]; then why=$rebase_why; return 1; fi
   export DESIGN_REF=${tip[design]} EQUALIZER_REF=${tip[equalizer]}
   sources=${DESIGN_REF:0:7}.${EQUALIZER_REF:0:7} id=$VARIANT.$sources
 

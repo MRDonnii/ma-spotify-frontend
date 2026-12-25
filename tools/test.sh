@@ -263,6 +263,9 @@ for v in both design equalizer both; do
 done
 install; ok "husker valget, intet nyt" said "Allerede nyeste"
 change design newer; sync; install; ok "opdateret uden valg (cron)" grep -q newer "$I/index.html"
+install rollback; ok "rollback genskaber forrige udgave" bash -c "! grep -q newer '$I/index.html'"
+install; ok "rollback fastholdes mod samme udgivelse" bash -c "! grep -q newer '$I/index.html'"
+change design newest; sync; install; ok "nyere udgivelse efter rollback installeres" grep -q newest "$I/index.html"
 for n in 1 2; do
   echo $n >"$T/kill-cp"; install design || true; ok "afbrudt $n: siden passer til filerne" test -f "$I/$(grep -oP 'assets/app-\w+\.js' "$I/index.html")"
   install both; ok "afbrudt $n: det gamle valg kommer helt tilbage" whole "$I" design+equalizer

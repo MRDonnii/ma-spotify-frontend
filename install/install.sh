@@ -18,10 +18,41 @@ MA_URL=${MA_URL:-http://localhost:8095}
 MA_UI_DIR=${MA_UI_DIR:-/opt/ma-ui}
 REPO=${MA_UI_REPO:-MRDonnii/ma-spotify-frontend}
 DEST="$MA_UI_DIR/music_assistant_frontend"
+PREV="$MA_UI_DIR/previous"
+SKIP_FILE="$MA_UI_DIR/.skip-release"
 umask 022 # the container must be able to read the files
 VARIANT=${1:-${MA_UI_VARIANT:-}}
 
 die() { echo "FEJL: $*" >&2; exit 1; }
+
+replace_in_place() { # <source folder> <version line>
+  local src=$1 ver_line=$2 f
+  mkdir -p "$DEST"
+  echo "afbrudt ${ver_line#* }" >"$DEST/VERSION.txt"
+  for f in $(cd "$src" && find . -type f ! -name VERSION.txt ! -name index.html ! -name sw.js); do
+    mkdir -p "$DEST/$(dirname "$f")"
+    cp "$src/$f" "$DEST/$f"
+  done
+  for f in index.html sw.js; do [[ ! -f "$src/$f" ]] || cp "$src/$f" "$DEST/$f"; done
+  (cd "$DEST" && find . -type f ! -name VERSION.txt ! -path "*/__pycache__/*") | while read -r f; do
+    [[ -e "$src/$f" ]] || rm -f "$DEST/$f"
+  done
+  echo "$ver_line" >"$DEST/VERSION.txt"
+}
+
+if [[ "$VARIANT" == rollback ]]; then
+  [[ -f "$PREV/index.html" && -f "$PREV/__init__.py" && -d "$PREV/assets" && -f "$PREV/VERSION.txt" ]] ||
+    die "der er ingen tidligere udgave i $PREV at rulle tilbage til"
+  [[ -w "$MA_UI_DIR" && (! -e "$DEST" || -w "$DEST") ]] ||
+    die "må ikke skrive i $MA_UI_DIR. Prøv med sudo."
+  bad_tag=""
+  [[ ! -f "$DEST/VERSION.txt" ]] || read -r bad_tag _ <"$DEST/VERSION.txt" || true
+  [[ -z "$bad_tag" || "$bad_tag" == afbrudt ]] || echo "$bad_tag" >"$SKIP_FILE"
+  prev_ver=$(cat "$PREV/VERSION.txt")
+  replace_in_place "$PREV" "$prev_ver"
+  echo "Rullet tilbage til: $prev_ver"
+  exit 0
+fi
 for tool in curl unzip sed grep awk; do command -v "$tool" >/dev/null || die "mangler programmet $tool"; done
 auth=()
 [[ -z "${GITHUB_TOKEN:-}" ]] || auth=(-H "Authorization: Bearer $GITHUB_TOKEN")
@@ -50,13 +81,14 @@ releases=$(curl -fsSL -m 30 "${auth[@]}" "https://api.github.com/repos/$REPO/rel
   die "kan ikke læse udgivelserne på $REPO (et privat repo kræver GITHUB_TOKEN)"
 # Newest release for exactly this frontend version that has the variant. Tags are
 # ui-<version>-<sources>; GitHub does not list them by publishing time.
+skip_tag=$(cat "$SKIP_FILE" 2>/dev/null || true)
 found=$(grep -oE '"(tag_name|published_at)": ?"[^"]+"|"url": ?"[^"]*/releases/assets/[0-9]+"|"name": ?"ma-ui-[a-z]+\.zip"' <<<"$releases" |
   sed -E 's/"([a-z_]+)": ?"(.*)"/\1 \2/' |
-  awk -v prefix="ui-$wanted-" -v file="ma-ui-$VARIANT.zip" '
+  awk -v prefix="ui-$wanted-" -v file="ma-ui-$VARIANT.zip" -v skip="$skip_tag" '
     $1 == "tag_name" { tag = $2 }
     $1 == "published_at" { time = $2 }
     $1 == "url" { url = $2 }
-    $1 == "name" && $2 == file && index(tag, prefix) == 1 && time > newest { newest = time; best = tag " " url }
+    $1 == "name" && $2 == file && tag != skip && index(tag, prefix) == 1 && time > newest { newest = time; best = tag " " url }
     END { print best }') || true
 tag=${found% *} asset=${found#* }
 if [[ -z "$tag" ]]; then
@@ -84,6 +116,16 @@ unzip -q "$tmp/ui.zip" -d "$tmp/x" 2>/dev/null || die "den hentede fil er beskad
 new="$tmp/x/music_assistant_frontend"
 [[ -f "$new/index.html" && -f "$new/__init__.py" && -d "$new/assets" ]] || die "den hentede fil er ikke komplet; intet er ændret"
 
+# Keep a copy of the working previous version so `install.sh rollback` can restore it
+if [[ -n "$current" && "$current" != afbrudt && -f "$DEST/index.html" && -f "$DEST/__init__.py" && -d "$DEST/assets" ]]; then
+  rm -rf "$PREV.part"
+  mkdir -p "$PREV.part"
+  cp -R "$DEST/." "$PREV.part/"
+  echo "$current $installed_variant" >"$PREV.part/VERSION.txt"
+  rm -rf "$PREV"
+  mv "$PREV.part" "$PREV"
+fi
+
 # Written in place: the container has this folder mounted. index.html and sw.js
 # come after the files they point to, so a page opened meanwhile works. If it is
 # interrupted, VERSION.txt says so, and the next run starts over.
@@ -99,5 +141,6 @@ for f in index.html sw.js; do [[ ! -f "$tmp/last/$f" ]] || cp "$tmp/last/$f" "$D
   [[ -e "$new/$f" || -e "$tmp/last/$f" ]] || rm -f "$DEST/$f"
 done
 echo "$tag $VARIANT" >"$DEST/VERSION.txt"
+rm -f "$SKIP_FILE"
 echo "Installeret: $VARIANT ($tag) i $DEST"
 [[ -n "$current" && "$current" != afbrudt ]] || echo "Næste skridt: kobl mappen på containeren, se install/README.md"
