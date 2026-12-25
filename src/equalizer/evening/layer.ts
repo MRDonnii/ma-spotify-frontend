@@ -13,6 +13,11 @@ import {
   type ParametricEQBand,
   type ParametricEQFilter,
 } from "@/plugins/api/interfaces";
+import {
+  appendBeforeLimiter,
+  ensureSafetyLimiter,
+  isDefaultSafetyLimiter,
+} from "../limiter";
 
 export const STRENGTHS = ["gentle", "medium", "strong"] as const;
 export type Strength = (typeof STRENGTHS)[number];
@@ -143,13 +148,27 @@ export function withoutEvening(config: DSPConfig): DSPConfig {
   const eq = config.filters.find(isEveningEq);
   if (!eq) {
     // an older app puts its EQ in the place of the evening one and leaves the compressor
-    const filters = config.filters.filter((f) => !isEveningCompressor(f));
+    const hadComp = config.filters.some(isEveningCompressor);
+    let filters = config.filters.filter((f) => !isEveningCompressor(f));
+    if (hadComp && isDefaultSafetyLimiter(filters[filters.length - 1])) {
+      filters = filters.slice(0, -1);
+    }
     return filters.length === config.filters.length
       ? config
       : { ...config, filters };
   }
-  const own = config.filters.filter((f) => !isEveningFilter(f));
+  let own = config.filters.filter((f) => !isEveningFilter(f));
   const notes = eq.bands.filter((b) => !b.enabled).map((b) => b.gain);
+  if (notes.length === 1 && isDefaultSafetyLimiter(own[own.length - 1])) {
+    return { ...config, filters: own.slice(0, -1) };
+  }
+  if (
+    notes.length === own.length + 1 &&
+    notes.length >= 2 &&
+    isDefaultSafetyLimiter(own[own.length - 1])
+  ) {
+    own = own.slice(0, -1);
+  }
   // a filter added or removed meanwhile: the notes no longer say which is which
   if (notes.length !== own.length + 2) return { ...config, filters: own };
   return {
@@ -164,8 +183,12 @@ export function withoutEvening(config: DSPConfig): DSPConfig {
 /** The speaker's DSP with evening mode on top, in place of one it may have already. */
 export function withEvening(config: DSPConfig, sound: EveningSound): DSPConfig {
   const normal = withoutEvening(config);
+  const base = normal.enabled ? normal : silentDsp(normal);
+  const lim = ensureSafetyLimiter(base.filters);
   const notes = normal.enabled
-    ? []
+    ? lim.added
+      ? [note(1)]
+      : []
     : [
         note(normal.input_gain || 0),
         note(normal.output_gain || 0),
@@ -183,22 +206,21 @@ export function withEvening(config: DSPConfig, sound: EveningSound): DSPConfig {
       makeup: 0,
     });
   return {
-    ...(normal.enabled ? normal : silentDsp(normal)),
+    ...base,
     enabled: true,
     preset_id: null,
-    filters: [
-      ...(normal.enabled ? normal : silentDsp(normal)).filters,
-      ...layer,
-    ],
+    filters: appendBeforeLimiter(lim.filters, layer),
   };
 }
 
-/** A DSP that is on but does nothing, like one that is off. */
+/** A DSP that is on but does nothing, like one that is off, while keeping any Safety Limiter. */
 const silentDsp = (config: DSPConfig): DSPConfig => ({
   ...config,
   input_gain: 0,
   output_gain: 0,
-  filters: config.filters.map((f) => ({ ...f, enabled: false })),
+  filters: config.filters.map((f) =>
+    f.type === DSPFilterType.SAFETY_LIMITER ? f : { ...f, enabled: false },
+  ),
 });
 
 /** The normal sound as a DSP preset. Applying one always switches DSP on, so for a speaker

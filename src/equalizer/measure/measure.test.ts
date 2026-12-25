@@ -225,6 +225,7 @@ describe("the speaker's own DSP", () => {
             mode: HighLowPassMode.HIGH_PASS,
             frequency: 30,
             slope: 24,
+            channel: AudioChannel.ALL,
           },
           { type: DSPFilterType.GAIN, enabled: true, gain: -6 },
           {

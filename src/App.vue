@@ -685,6 +685,8 @@ onMounted(async () => {
   void import("@/equalizer/evening/runner").then((m) => m.startEvening());
   // Equalizer: warns before taking over a room someone else listens in
   void import("@/equalizer/house/who/takeover").then((m) => m.watchTakeOver());
+  // Equalizer: carries out any running sleep-timer fade when the app is reopened
+  void import("@/equalizer/house/sleep/run").then((m) => m.watchSleepTimers());
 
   // every save sends the whole preference set, so a copy another tab or device of
   // this user has since changed would write that change off again

@@ -161,7 +161,7 @@
               class="flex flex-wrap items-center gap-3"
               :class="{
                 'eq-sticky -mx-2 rounded-md border bg-card p-2 shadow-lg':
-                  differs,
+                  differs && page.edited.value,
               }"
             >
               <Button
@@ -179,7 +179,7 @@
                 {{ $t("equalizer.room.use", [page.name.value]) }}
               </Button>
               <Button
-                v-if="differs"
+                v-if="differs && page.edited.value"
                 variant="ghost"
                 class="max-sm:w-full"
                 :disabled="busy || loading"

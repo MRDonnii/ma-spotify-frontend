@@ -327,7 +327,7 @@ const openings = computed(() =>
 
 // ---------- speakers ----------
 /** a small speaker is still to be seen */
-const SMALLEST = 12;
+const SMALLEST = 26;
 const sw = computed(() =>
   Math.max(props.speakerSize.width * props.scale, SMALLEST),
 );

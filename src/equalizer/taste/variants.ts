@@ -123,7 +123,9 @@ export function variantDsp(
   });
   const own = config.enabled
     ? config.filters
-    : config.filters.map((f) => ({ ...f, enabled: false }));
+    : config.filters.map((f) =>
+        f.type === DSPFilterType.SAFETY_LIMITER ? f : { ...f, enabled: false },
+      );
   // ahead of the filters that only protect, so these still have the last word
   const protects = own.findIndex(
     (f) => f.type === DSPFilterType.SAFETY_LIMITER,

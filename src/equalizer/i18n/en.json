@@ -263,6 +263,7 @@
             "curve_target": "Wanted",
             "curve_predicted": "With the correction",
             "result_help": "In the shaded area, below {0} Hz, the speaker cannot keep up, so nothing is turned up there.",
+            "result_help_phone": "Below {0} Hz the phone microphone hears too little for us to turn it up, though clear boom is still tamed.",
             "target": "How should it sound?",
             "target_house": "Soft and full (recommended)",
             "target_car": "As in a car, with full bass",

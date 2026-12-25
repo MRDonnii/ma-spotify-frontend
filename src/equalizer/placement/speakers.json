@@ -182,7 +182,7 @@
             "depth": 12
         },
         "sound": {
-            "lowestUsefulHz": null,
+            "lowestUsefulHz": 48,
             "responseHz": null,
             "tolerance": null,
             "crossoverHz": null,
@@ -479,7 +479,7 @@
             "depth": 10
         },
         "sound": {
-            "lowestUsefulHz": null,
+            "lowestUsefulHz": 75,
             "responseHz": null,
             "tolerance": null,
             "crossoverHz": null,
@@ -561,7 +561,8 @@
         ],
         "confidence": "general",
         "fieldConfidence": {
-            "rearWallCm": "general"
+            "rearWallCm": "general",
+            "lowestUsefulHz": "general"
         },
         "sources": [
             {
@@ -721,7 +722,7 @@
             "depth": 10
         },
         "sound": {
-            "lowestUsefulHz": null,
+            "lowestUsefulHz": 145,
             "responseHz": null,
             "tolerance": null,
             "crossoverHz": null,
@@ -830,7 +831,7 @@
             "depth": 7
         },
         "sound": {
-            "lowestUsefulHz": null,
+            "lowestUsefulHz": 125,
             "responseHz": null,
             "tolerance": null,
             "crossoverHz": null,
@@ -905,7 +906,8 @@
         ],
         "confidence": "general",
         "fieldConfidence": {
-            "rearWallCm": "general"
+            "rearWallCm": "general",
+            "lowestUsefulHz": "general"
         },
         "sources": [
             {

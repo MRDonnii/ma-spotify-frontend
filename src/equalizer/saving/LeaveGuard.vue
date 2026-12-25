@@ -33,7 +33,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
-import { ref, shallowRef } from "vue";
+import { onBeforeUnmount, onMounted, ref, shallowRef } from "vue";
 import {
   onBeforeRouteLeave,
   onBeforeRouteUpdate,
@@ -77,6 +77,16 @@ function ask() {
 }
 const samePage = (a: RouteLocationNormalized, b: RouteLocationNormalized) =>
   a.path === b.path && a.query.player === b.query.player;
+const onBeforeUnload = (e: BeforeUnloadEvent) => {
+  if (!props.unsaved) return;
+  e.preventDefault();
+  e.returnValue = "";
+};
+onMounted(() => window.addEventListener("beforeunload", onBeforeUnload));
+onBeforeUnmount(() =>
+  window.removeEventListener("beforeunload", onBeforeUnload),
+);
+
 onBeforeRouteLeave(ask);
 onBeforeRouteUpdate((to, from) => samePage(to, from) || ask());
 </script>

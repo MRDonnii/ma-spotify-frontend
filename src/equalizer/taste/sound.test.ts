@@ -86,7 +86,16 @@ describe("the sounds of the test", () => {
     const next = variantDsp(own, LIKED, matchLevels(own));
     expect(next.enabled).toBe(true);
     expect([next.input_gain, next.output_gain]).toEqual([0, 0]);
-    expect(next.filters.filter((f) => f.enabled)).toHaveLength(1);
+    expect(
+      next.filters.filter(
+        (f) => f.enabled && f.type !== DSPFilterType.SAFETY_LIMITER,
+      ),
+    ).toHaveLength(1);
+    expect(
+      next.filters.some(
+        (f) => f.type === DSPFilterType.SAFETY_LIMITER && f.enabled,
+      ),
+    ).toBe(true);
   });
 
   it("are the same whether or not an earlier taste is on", () => {
@@ -200,6 +209,7 @@ describe("a taste on a version", () => {
           enabled: true,
           ir_id: "x",
           gain: 0,
+          per_channel_irs: {},
         },
       ],
     });

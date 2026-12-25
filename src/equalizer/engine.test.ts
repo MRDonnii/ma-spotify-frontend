@@ -242,7 +242,13 @@ describe("speaker chains", () => {
     filters: [
       other,
       { ...peq, bands: [] },
-      { type: DSPFilterType.CONVOLUTION, enabled: true, ir_id: "old", gain: 0 },
+      {
+        type: DSPFilterType.CONVOLUTION,
+        enabled: true,
+        ir_id: "old",
+        gain: 0,
+        per_channel_irs: {},
+      },
     ],
   };
 
@@ -253,6 +259,7 @@ describe("speaker chains", () => {
     expect(merged.filters.map((f) => f.type)).toEqual([
       DSPFilterType.TONE_CONTROL,
       DSPFilterType.PARAMETRIC_EQ,
+      DSPFilterType.SAFETY_LIMITER,
     ]);
     expect(eqStatus(merged, peq, {}, new Set(["old"]))).toBe("ok");
     expect(eqStatus(base, peq, {}, new Set(["old"]))).toBe("differs");
@@ -284,6 +291,26 @@ describe("speaker chains", () => {
       DSPFilterType.SAFETY_LIMITER,
     ]);
     expect(eqStatus(merged, conv, fx, new Set(["old", "new"]))).toBe("ok");
+    const balanceOnly = model([], {
+      effects: { ...DEFAULT_EFFECTS, manage: true, balance: 20 },
+    });
+    const withOwnLimiter = mergeDsp(
+      {
+        ...base,
+        filters: [
+          ...base.filters,
+          { type: DSPFilterType.SAFETY_LIMITER, enabled: true, ceiling: -2 },
+        ],
+      },
+      peq,
+      effectFilters(balanceOnly),
+      new Set(["old"]),
+    );
+    expect(
+      withOwnLimiter.filters.some(
+        (f) => f.type === DSPFilterType.SAFETY_LIMITER && f.enabled,
+      ),
+    ).toBe(true);
     expect(effectFilters(model([]))).toEqual({});
   });
 });
@@ -343,12 +370,14 @@ describe("the user's own FIR", () => {
           enabled: true,
           ir_id: "room1",
           gain: 0,
+          per_channel_irs: {},
         },
         {
           type: DSPFilterType.CONVOLUTION,
           enabled: true,
           ir_id: "mine",
           gain: 0,
+          per_channel_irs: {},
         },
       ],
     };
@@ -357,7 +386,12 @@ describe("the user's own FIR", () => {
       merged.filters.map((f) =>
         f.type === DSPFilterType.CONVOLUTION ? f.ir_id : f.type,
       ),
-    ).toEqual([DSPFilterType.PARAMETRIC_EQ, "room2", "mine"]);
+    ).toEqual([
+      DSPFilterType.PARAMETRIC_EQ,
+      "room2",
+      "mine",
+      DSPFilterType.SAFETY_LIMITER,
+    ]);
     expect(eqStatus(merged, peq, {}, new Set(), fir)).toBe("ok");
     expect(
       eqStatus(merged, peq, {}, new Set(), { filter: null, ids: fir.ids }),

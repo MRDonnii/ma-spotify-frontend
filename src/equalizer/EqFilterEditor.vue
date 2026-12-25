@@ -51,20 +51,6 @@ guardScrolling();
 
 const filter = defineModel<ParametricEQFilter>({ required: true });
 
-const model = ref<EqModel>(fromParametricEq(filter.value));
-let lastWritten = "";
-
-// the editor's model goes back to the speaker's filter …
-watch(
-  model,
-  (next) => {
-    const peq = toParametricEq(next);
-    lastWritten = JSON.stringify(peq);
-    filter.value = { ...filter.value, ...peq };
-  },
-  { deep: true },
-);
-// … and another filter (another speaker, a preset) comes into the editor
 const filterJson = (f: ParametricEQFilter) =>
   JSON.stringify({
     type: f.type,
@@ -73,10 +59,33 @@ const filterJson = (f: ParametricEQFilter) =>
     per_channel_preamp: f.per_channel_preamp,
     bands: f.bands,
   });
+
+const model = ref<EqModel>(fromParametricEq(filter.value));
+let lastWritten = filterJson(toParametricEq(model.value));
+
+// the editor's model goes back to the speaker's filter …
+watch(
+  model,
+  (next) => {
+    const peq = toParametricEq(next);
+    const nextJson = filterJson(peq);
+    if (nextJson === lastWritten && nextJson === filterJson(filter.value)) {
+      return;
+    }
+    lastWritten = nextJson;
+    filter.value = { ...filter.value, ...peq };
+  },
+  { deep: true },
+);
+// … and another filter (another speaker, a preset) comes into the editor
 watch(
   () => filterJson(filter.value),
   (json) => {
-    if (json !== lastWritten) model.value = fromParametricEq(filter.value);
+    if (json !== lastWritten) {
+      const incoming = fromParametricEq(filter.value);
+      lastWritten = filterJson(toParametricEq(incoming));
+      model.value = incoming;
+    }
   },
 );
 

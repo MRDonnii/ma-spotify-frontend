@@ -88,7 +88,17 @@ describe("evening mode on a speaker's DSP", () => {
     const on = withEvening(off, DEFAULT_SOUND);
     expect(on.enabled).toBe(true);
     expect(on.input_gain).toBe(0);
-    expect(on.filters.slice(0, 3).every((f) => !f.enabled)).toBe(true);
+    expect(
+      on.filters
+        .filter((f) => f.type !== DSPFilterType.SAFETY_LIMITER)
+        .slice(0, 2)
+        .every((f) => !f.enabled),
+    ).toBe(true);
+    expect(
+      on.filters.some(
+        (f) => f.type === DSPFilterType.SAFETY_LIMITER && f.enabled,
+      ),
+    ).toBe(true);
     expect(withoutEvening(copy(on))).toEqual(off);
     const nothing = dsp({ enabled: false, filters: [] });
     expect(withoutEvening(withEvening(nothing, DEFAULT_SOUND))).toEqual(

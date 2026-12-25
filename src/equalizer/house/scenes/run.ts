@@ -13,6 +13,7 @@ import { activeEq, versionModel } from "../../rooms/activeVersion";
 import { putOn } from "../../rooms/applyRoom";
 import type { Room } from "../../rooms/roomData";
 import { playingUser, someoneElse } from "../owner";
+import { dropOverTimers } from "../sleep/run";
 import type { Scene } from "./data";
 
 export interface ScenePlan {
@@ -157,6 +158,7 @@ export async function runScene(
   const touched = [
     ...new Set([...scene.rooms.map((r) => r.playerId), ...plan.stop]),
   ];
+  await dropOverTimers(touched, Boolean(scene.media)).catch(() => undefined);
   for (const id of touched) run[id] = { state: "waiting", notes: [] };
   const report = () => opts.report?.(structuredClone(run));
   const note = (id: string, key: string, args?: (string | number)[]) =>

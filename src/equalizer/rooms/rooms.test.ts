@@ -515,14 +515,26 @@ describe("level-matched A/B", () => {
     expect(plan.changeDb).toBeLessThan(0);
     expect(plan.withEq).toBe(quiet);
     expect(plan.withoutEq.enabled).toBe(true);
-    expect(plan.withoutEq.output_gain).toBeCloseTo(-1 + plan.changeDb, 5);
+    expect(plan.withoutEq.output_gain).toBe(-1);
     expect(plan.withoutEq.filters.map((f) => [f.type, f.enabled])).toEqual([
       [DSPFilterType.PARAMETRIC_EQ, false],
+      [DSPFilterType.GAIN, true],
       [DSPFilterType.SAFETY_LIMITER, true],
     ]);
+    expect((plan.withoutEq.filters[1] as { gain: number }).gain).toBeCloseTo(
+      plan.changeDb,
+      5,
+    );
     const loud = abPlan(speakerWith(eq(6, 1000), base));
     expect(loud.changeDb).toBeGreaterThan(0);
-    expect(loud.withEq.output_gain).toBeCloseTo(-1 - loud.changeDb, 5);
+    expect(loud.withEq.output_gain).toBe(-1);
+    expect(
+      (
+        loud.withEq.filters.find((f) => f.type === DSPFilterType.GAIN) as {
+          gain: number;
+        }
+      ).gain,
+    ).toBeCloseTo(-loud.changeDb, 5);
     expect(loud.withoutEq.output_gain).toBe(-1);
   });
 
@@ -538,6 +550,7 @@ describe("level-matched A/B", () => {
             enabled: true,
             ir_id: "x",
             gain: 0,
+            per_channel_irs: {},
           },
         ],
       }),

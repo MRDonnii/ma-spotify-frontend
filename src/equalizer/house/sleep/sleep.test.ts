@@ -248,4 +248,72 @@ describe("the runner", () => {
     expect(api.players.a.volume_level).toBe(40);
     expect(sleepStore.state.value.timers).toEqual([]);
   });
+
+  it("never restores a stale timer hours or days later, or one that never faded", async () => {
+    // 3 days old record, speaker idle at 8
+    sleepStore.state.value = {
+      timers: [
+        {
+          playerId: "a",
+          endsAt: NOW - 3 * 24 * 60 * MIN,
+          fade: 10,
+          startedAt: NOW - 3 * 24 * 60 * MIN - 30 * MIN,
+          rooms: [{ playerId: "a", before: 60, lastSet: 0 }],
+        },
+      ],
+    };
+    api.players.a.sleep_timer_expires_at = null;
+    api.players.a.playback_state = PlaybackState.IDLE;
+    api.players.a.volume_level = 8;
+    await sleepTick(NOW);
+    expect(api.players.a.volume_level).toBe(8);
+    expect(sleepStore.state.value.timers).toEqual([]);
+
+    // timer ended 5 min ago while no browser faded it
+    sleepStore.state.value = {
+      timers: [
+        {
+          playerId: "a",
+          endsAt: NOW - 5 * MIN,
+          fade: 10,
+          startedAt: NOW - 35 * MIN,
+          rooms: [{ playerId: "a", before: 60 }],
+        },
+      ],
+    };
+    api.players.a.volume_level = 15;
+    await sleepTick(NOW);
+    expect(api.players.a.volume_level).toBe(15);
+    expect(sleepStore.state.value.timers).toEqual([]);
+  });
+
+  it("respects a single step down by hand during the fade and waits for an offline speaker", async () => {
+    await startSleep("a", 30);
+    await sleepTick(NOW + 25 * MIN);
+    expect(api.players.a.volume_level).toBe(20);
+    // user turns it down to 5 by hand: fade must not turn it back up to 16 or 40
+    api.players.a.volume_level = 5;
+    await sleepTick(NOW + 26 * MIN);
+    expect(api.players.a.volume_level).toBe(5);
+    api.players.a.sleep_timer_expires_at = null;
+    api.players.a.playback_state = PlaybackState.IDLE;
+    await sleepTick(NOW + 31 * MIN);
+    expect(api.players.a.volume_level).toBe(5);
+
+    // offline at timer end, then reconnects a minute later
+    api.players.a.volume_level = 40;
+    api.players.a.playback_state = PlaybackState.PLAYING;
+    await startSleep("a", 30);
+    await sleepTick(NOW + 25 * MIN);
+    expect(api.players.a.volume_level).toBe(20);
+    api.players.a.sleep_timer_expires_at = null;
+    api.players.a.playback_state = PlaybackState.IDLE;
+    api.players.a.available = false;
+    await sleepTick(NOW + 31 * MIN);
+    expect(sleepStore.state.value.timers).toHaveLength(1);
+    api.players.a.available = true;
+    await sleepTick(NOW + 32 * MIN);
+    expect(api.players.a.volume_level).toBe(40);
+    expect(sleepStore.state.value.timers).toEqual([]);
+  });
 });

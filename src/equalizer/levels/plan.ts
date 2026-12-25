@@ -1,8 +1,9 @@
 // How much each speaker is turned down so that all of them sound equally loud. The quietest
 // one sets the level and nothing is ever turned up. Claude AI, 2026-12-20.
 import type { DSPConfig } from "@/plugins/api/interfaces";
+import { withoutLevel } from "./gain";
 import { dspLevel, loudness } from "./loudness";
-import type { LevelCheck } from "./levelData";
+import type { AppliedLevel, LevelCheck } from "./levelData";
 
 /** The most a speaker is turned down. A weak one that would need more stays behind. */
 export const MAX_CUT_DB = 8;
@@ -62,8 +63,10 @@ export function loudnessNow(
   check: LevelCheck,
   config: DSPConfig,
   own: number,
+  applied?: AppliedLevel,
 ): number | null {
-  const now = dspLevel({ ...config, output_gain: own });
+  const stripped = applied ? withoutLevel(config, applied) : config;
+  const now = dspLevel({ ...stripped, output_gain: own });
   if (now.unknown !== check.unknown) return null;
   return loudness(check.db.map((v, i) => v + now.db[i]));
 }

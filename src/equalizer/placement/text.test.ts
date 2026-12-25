@@ -1,8 +1,13 @@
-import { i18n } from "@/plugins/i18n";
+import { i18n, switchLocale } from "@/plugins/i18n";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { SPEAKER_TYPES } from "./catalogue";
+
+beforeAll(async () => {
+  await switchLocale("da");
+  await switchLocale("en");
+});
 import { FURNITURE_KINDS, OPENING_KINDS, ROOM_STARTS } from "./furniture";
 import da from "./i18n/da.json";
 import en from "./i18n/en.json";

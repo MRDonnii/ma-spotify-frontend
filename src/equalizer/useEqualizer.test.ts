@@ -230,3 +230,17 @@ it("gets back the presets that the first version, left open elsewhere, wrote ove
   await refreshCurrentUser();
   expect(Object.keys(eq.state.value.presets)).toEqual(["Old"]);
 });
+
+it("cancels a failed pending EQ save when the user presses Undo", async () => {
+  const eq = useEqualizer();
+  const updateSpy = vi.mocked(api.updateUser);
+  const realImpl = updateSpy.getMockImplementation()!;
+  updateSpy.mockRejectedValueOnce(new Error("offline"));
+  eq.state.value.current.preamp = -7;
+  expect(await eq.saveCurrent()).toBe(false);
+  eq.discard();
+  expect(eq.state.value.current.preamp).toBe(0);
+  updateSpy.mockImplementation(realImpl);
+  await vi.advanceTimersByTimeAsync(60_000);
+  expect(saved().current.preamp).toBe(0);
+});

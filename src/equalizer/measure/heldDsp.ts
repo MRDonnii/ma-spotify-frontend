@@ -14,6 +14,13 @@ import {
   withEvening,
   withoutEvening,
 } from "../evening/layer";
+import {
+  ensureSafetyLimiter,
+  insertBeforeLimiter,
+  isDefaultSafetyLimiter,
+  trailingGainFilter,
+  trailingGainIndex,
+} from "../limiter";
 import { isBare } from "../rooms/chain";
 import { PENDING_KEY } from "./pendingKey";
 
@@ -85,6 +92,43 @@ function isTemporary(held: Held, now: DSPConfig): boolean {
   return isBare(now) || Date.now() - held.at < UNNAMED_MS;
 }
 
+/** Strips an extra trailing Gain filter (and an extra default Safety Limiter) that `now` has
+ *  on top of `ref`, returning the stripped config and what was added. */
+function diffLevelTail(
+  now: DSPConfig,
+  ref: DSPConfig,
+): { stripped: DSPConfig; gainDb: number | null; addedLimiter: boolean } {
+  const filters = [...now.filters];
+  let addedLimiter = false;
+  if (
+    isDefaultSafetyLimiter(filters[filters.length - 1]) &&
+    !isDefaultSafetyLimiter(ref.filters[ref.filters.length - 1])
+  ) {
+    filters.pop();
+    addedLimiter = true;
+  }
+  let gainDb: number | null = null;
+  const nowIdx = trailingGainIndex(filters);
+  const refTail = trailingGainFilter(ref.filters);
+  if (
+    nowIdx >= 0 &&
+    (!refTail ||
+      Math.abs((filters[nowIdx] as { gain: number }).gain - refTail.gain) >=
+        0.05)
+  ) {
+    gainDb = (filters[nowIdx] as { gain: number }).gain - (refTail?.gain ?? 0);
+    if (refTail) {
+      filters[nowIdx] = refTail;
+    } else {
+      filters.splice(nowIdx, 1);
+    }
+  } else if (refTail && nowIdx < 0) {
+    gainDb = -refTail.gain;
+    filters.push(refTail);
+  }
+  return { stripped: { ...now, filters }, gainDb, addedLimiter };
+}
+
 /** What to put back over `now`; null when the speaker has another sound by now. Evening mode
  *  and the loudness are set by other devices too, on top of what was put on it for a moment:
  *  that change is kept, and the speaker's own filters still come back. */
@@ -94,21 +138,61 @@ function wayBack(held: Held, now: DSPConfig): DSPConfig | null {
   const evening = isEvening(now);
   if (!evening && temporary.some((t) => sameChain(t, now))) return config;
   const normal = withoutEvening(now);
-  const under = temporary
-    .map(withoutEvening)
-    .find((t) =>
-      sameChain({ ...t, output_gain: 0 }, { ...normal, output_gain: 0 }),
-    );
-  if (!under) return null;
-  const turned = (normal.output_gain || 0) - (under.output_gain || 0);
+  let matched:
+    | { under: DSPConfig; gainDb: number | null; addedLimiter: boolean }
+    | undefined;
+  for (const t of temporary.map(withoutEvening)) {
+    const diff = diffLevelTail(normal, t);
+    if (
+      sameChain({ ...t, output_gain: 0 }, { ...diff.stripped, output_gain: 0 })
+    ) {
+      matched = {
+        under: t,
+        gainDb: diff.gainDb,
+        addedLimiter: diff.addedLimiter,
+      };
+      break;
+    }
+  }
+  if (!matched) return null;
+  const turned = (normal.output_gain || 0) - (matched.under.output_gain || 0);
   const own = withoutEvening(config);
+  let filters = [...own.filters];
+  if (matched.addedLimiter) {
+    filters = ensureSafetyLimiter(filters).filters;
+  }
+  if (matched.gainDb !== null && Math.abs(matched.gainDb) >= 0.05) {
+    const idx = trailingGainIndex(filters);
+    if (idx >= 0 && matched.under.filters.some((f) => f.type === "gain")) {
+      const nextGain =
+        Math.round(
+          (((filters[idx] as { gain: number }).gain || 0) + matched.gainDb) *
+            100,
+        ) / 100;
+      if (nextGain) {
+        filters[idx] = { ...filters[idx], gain: nextGain } as never;
+      } else {
+        filters.splice(idx, 1);
+      }
+    } else {
+      filters = insertBeforeLimiter(filters, {
+        type: "gain" as never,
+        enabled: true,
+        gain: Math.round(matched.gainDb * 100) / 100,
+      });
+    }
+  }
   const next: DSPConfig = {
     ...own,
+    filters,
     preset_id: null,
     output_gain: Math.round(((own.output_gain || 0) + turned) * 100) / 100,
   };
+  const levelChanged =
+    Boolean(turned) ||
+    (matched.gainDb !== null && Math.abs(matched.gainDb) >= 0.05);
   // only its loudness was set: evening mode was not what changed
-  const sound = evening ? soundOf(now) : turned ? soundOf(config) : null;
+  const sound = evening ? soundOf(now) : levelChanged ? soundOf(config) : null;
   return sound ? withEvening(next, sound) : next;
 }
 

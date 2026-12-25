@@ -14,7 +14,8 @@ let waiting: { id: number; x: number; y: number; target: Element } | null =
 let handingOver = false;
 
 function onDown(e: PointerEvent) {
-  if (handingOver || e.pointerType !== "touch") return;
+  if (handingOver || (e.pointerType !== "touch" && e.pointerType !== "pen"))
+    return;
   const target = e.target;
   if (!(target instanceof Element) || !target.closest(SLIDER)) return;
   e.stopPropagation();

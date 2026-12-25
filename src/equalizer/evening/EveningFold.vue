@@ -12,8 +12,10 @@
         :class="{ 'rotate-180': open }"
       />
     </CollapsibleTrigger>
-    <CollapsibleContent>
-      <div class="flex flex-col gap-4 px-3 pb-4 pt-1"><slot /></div>
+    <CollapsibleContent force-mount>
+      <div v-show="open" class="flex flex-col gap-4 px-3 pb-4 pt-1">
+        <slot />
+      </div>
     </CollapsibleContent>
   </Collapsible>
 </template>

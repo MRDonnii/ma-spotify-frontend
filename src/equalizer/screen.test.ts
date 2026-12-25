@@ -1,9 +1,14 @@
 // What a person sees, touches and hears read aloud. Claude AI, 2026-12-20.
-import { i18n } from "@/plugins/i18n";
+import { i18n, switchLocale } from "@/plugins/i18n";
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it } from "vitest";
+
+beforeAll(async () => {
+  await switchLocale("da");
+  await switchLocale("en");
+});
 import { defineComponent, h, nextTick, reactive, ref } from "vue";
 import da from "./i18n/da.json";
 import en from "./i18n/en.json";

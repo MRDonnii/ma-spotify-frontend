@@ -3,6 +3,7 @@
 import { api } from "@/plugins/api";
 import { $t } from "@/plugins/i18n";
 import { toast } from "vue-sonner";
+import { roomLimit } from "../../evening/control";
 import type { FixAction } from "./problems";
 
 /** The test sound in the app's public folder, served by Music Assistant's own web server. */
@@ -28,10 +29,26 @@ export async function playTestSound(
     toast.error($t("equalizer.house.check.test_no_address"));
     return false;
   }
+  const p = api.players[playerId];
+  if (p?.volume_muted) {
+    toast.warning($t("equalizer.house.check.problem.muted"));
+    return false;
+  }
   try {
+    let volumeArg: { volume?: number } = {};
+    if (p) {
+      const limit = await roomLimit(playerId).catch(() => 100);
+      if (limit < 100) {
+        const base =
+          typeof p.volume_level === "number" && p.volume_level > 0
+            ? p.volume_level
+            : 25;
+        volumeArg = { volume: Math.min(limit, base) };
+      }
+    }
     await api.sendCommand(
       "players/cmd/play_announcement",
-      { player_id: playerId, url, pre_announce: false },
+      { player_id: playerId, url, pre_announce: false, ...volumeArg },
       QUIET,
     );
     toast.success($t("equalizer.house.check.test_done", [name]));

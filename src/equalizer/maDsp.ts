@@ -14,6 +14,7 @@ import {
 import { butterworthQs } from "./biquad";
 import { engineModel } from "./chain";
 import { needsFir } from "./fir";
+import { ensureSafetyLimiter } from "./limiter";
 import {
   DEFAULT_EFFECTS,
   newBand,
@@ -187,6 +188,7 @@ export function userFirFilter(model: EqModel): DSPFilter | null {
     enabled: model.enabled,
     ir_id: model.fir.irId,
     gain: Math.max(-60, Math.min(60, model.fir.gain || 0)),
+    per_channel_irs: {},
   };
 }
 
@@ -207,6 +209,7 @@ export function eqFilter(model: EqModel, fir?: FirRef): DSPFilter {
       enabled: model.enabled,
       ir_id: fir.irId,
       gain: Math.max(-60, Math.min(60, round(fir.gainDb, 3))),
+      per_channel_irs: {},
     };
   }
   return toParametricEq(model);
@@ -249,10 +252,15 @@ export function effectFilters(
               : COMPRESSOR_PRESETS.medium),
           }
         : null,
-    [DSPFilterType.SAFETY_LIMITER]:
-      dyn === "off"
-        ? null
-        : { type: DSPFilterType.SAFETY_LIMITER, enabled: true, ceiling: -1 },
+    ...(dyn === "off"
+      ? {}
+      : {
+          [DSPFilterType.SAFETY_LIMITER]: {
+            type: DSPFilterType.SAFETY_LIMITER,
+            enabled: true,
+            ceiling: -1,
+          },
+        }),
   };
 }
 
@@ -307,7 +315,12 @@ export function mergeDsp(
   // the user's own FIR plays right after the EQ
   if (userFir.filter)
     filters.splice(filters.indexOf(eq) + 1, 0, userFir.filter);
-  return { ...config, enabled: true, filters, preset_id: null };
+  return {
+    ...config,
+    enabled: true,
+    filters: ensureSafetyLimiter(filters).filters,
+    preset_id: null,
+  };
 }
 
 export type EqStatus = "ok" | "differs" | "missing" | "dsp_off";

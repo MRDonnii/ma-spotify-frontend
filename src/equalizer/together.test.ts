@@ -24,6 +24,7 @@ import {
 } from "./evening/layer";
 import { EVENING_PREFERENCE_KEY } from "./evening/store";
 import { useLevels } from "./levels/useLevels";
+import { trailingGainFilter } from "./limiter";
 import { toParametricEq } from "./maDsp";
 import { PENDING_KEY } from "./measure/pendingKey";
 import {
@@ -136,9 +137,13 @@ describe("a taste test in evening mode", () => {
     const put = begin(original);
     await elsewhere(() => useLevels().setLevels({ a: -4 }));
     await giveBack("a", original, put);
-    expect(held.output_gain).toBe(-4);
+    expect(trailingGainFilter(withoutEvening(held).filters)?.gain).toBe(-4);
     expect(isEvening(held)).toBe(true);
-    expect(withoutEvening(held).filters).toEqual(own().filters);
+    expect(
+      withoutEvening(held).filters.filter(
+        (f) => f.type === DSPFilterType.PARAMETRIC_EQ,
+      ),
+    ).toEqual(own().filters);
   });
 });
 
@@ -165,7 +170,8 @@ describe("another device, while a speaker is measured", () => {
       const bare = await bareSpeaker("a");
       await elsewhere(() => useLevels().setLevels({ a: -4 }));
       await bare.restore();
-      expect(held).toEqual({ ...before, output_gain: -4 });
+      expect(trailingGainFilter(withoutEvening(held).filters)?.gain).toBe(-4);
+      expect(isEvening(held)).toBe(isEvening(before));
       await useLevels().setLevels({ a: 0 });
       expect(held).toEqual(before);
     }
@@ -202,7 +208,15 @@ it("compares the normal sound in evening mode, and gives it back", async () => {
   // another device sees that evening mode comes back
   const { isTried } = await import("./evening/control");
   expect(isTried(held)).toBe(true);
-  expect(held.filters.every((f) => !f.enabled)).toBe(true);
+  expect(
+    held.filters
+      .filter(
+        (f) =>
+          f.type !== DSPFilterType.GAIN &&
+          f.type !== DSPFilterType.SAFETY_LIMITER,
+      )
+      .every((f) => !f.enabled),
+  ).toBe(true);
   await ab.stop();
   expect(held).toEqual(before);
   page.unmount();
@@ -222,7 +236,14 @@ it("goes through all of them and ends where it began", async () => {
     await switchEvening("a", true);
     expect(await levels.setLevels({ a: -2 })).toEqual([]);
     await putBackBefore("a", room);
-    expect(held.filters).toHaveLength(1);
+    expect(
+      held.filters.filter(
+        (f) =>
+          f.type !== DSPFilterType.GAIN &&
+          f.type !== DSPFilterType.SAFETY_LIMITER,
+      ),
+    ).toHaveLength(1);
+    expect(trailingGainFilter(held.filters)?.gain).toBe(-2);
     await switchEvening("a", true);
     await levels.setLevels({ a: 0 });
     await switchEvening("a", false);

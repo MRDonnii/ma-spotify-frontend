@@ -1,5 +1,6 @@
 // Presets, "Lyder det forkert?" moves, preset files and AutoEQ lookup of the equalizer.
 // Ported from the user's own desktop EQ (Claude AI, 2026-11-22).
+import { safePreamp } from "./chain";
 import {
   DEFAULT_EFFECTS,
   EQ_BAND_TYPES,
@@ -116,6 +117,9 @@ export function fixMove(model: EqModel, move: PresetBand): EqModel {
       gain: move.gain,
       q: move.q,
     });
+  }
+  if (!out.autoBalance && move.gain > 0) {
+    out.preamp = Math.min(out.preamp || 0, safePreamp(out));
   }
   return out;
 }

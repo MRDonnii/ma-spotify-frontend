@@ -77,11 +77,37 @@ export function chainResponse(
   return totalResponse(engineModel(model), freqs, ear);
 }
 
+/** Extra frequencies where narrow peaks or sub-20 Hz shelves can crest between grid points,
+ *  plus the extra peak gain that stereo widening > 1 adds (`extrastereo=m=width`). */
+function peakFreqs(model: EqModel, base: number[]): number[] {
+  if (base !== CHAIN_FREQS) return base;
+  const extra = new Set<number>([10, 14, 18, ...base]);
+  for (const b of engineModel(model).bands) {
+    if (!b.enabled) continue;
+    const f = b.freq;
+    const span = f / Math.max(1, (b.q || 1) * 2);
+    for (const c of [f, f - span * 0.5, f + span * 0.5]) {
+      if (c >= 5 && c <= 22000) extra.add(c);
+    }
+  }
+  return [...extra].sort((a, b) => a - b);
+}
+
+function widthGainDb(model: EqModel): number {
+  const fx = model.effects;
+  if (!fx?.manage || !(fx.width > 1)) return 0;
+  return 20 * Math.log10((1 + fx.width) / 2);
+}
+
 /** The loudest point of the chain, of either ear when left and right differ. */
 export function chainPeak(model: EqModel, freqs = CHAIN_FREQS): number {
-  return Math.max(
-    ...chainResponse(model, freqs, "L"),
-    ...(usesEars(model) ? chainResponse(model, freqs, "R") : []),
+  if (!model.enabled) return 0;
+  const grid = peakFreqs(model, freqs);
+  return (
+    Math.max(
+      ...chainResponse(model, grid, "L"),
+      ...(usesEars(model) ? chainResponse(model, grid, "R") : []),
+    ) + (freqs === CHAIN_FREQS ? widthGainDb(model) : 0)
   );
 }
 

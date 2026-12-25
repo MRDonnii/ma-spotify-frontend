@@ -336,3 +336,17 @@ it("brings along what was saved under the speaker's former id", async () => {
   expect(await page.switchBack(entryOf(1))).toBe(true);
   delete api.players.b;
 });
+
+it("preserves unsaved EQ band edits when Bass/Treble or My taste is saved", async () => {
+  await page.use(bass(3));
+  page.model.value = {
+    ...page.model.value,
+    bands: [{ ...page.model.value.bands[0], gain: -6 }],
+  };
+  expect(page.edited.value).toBe(true);
+  await page.setTone(4, -2);
+  expect(page.model.value.bands[0].gain).toBe(-6);
+  expect(page.model.value.tone).toMatchObject({ bass: 4, treble: -2 });
+  expect(page.edited.value).toBe(true);
+  expect(page.differs.value).toBe(true);
+});

@@ -2,7 +2,11 @@
 // what is saved, what happens when a speaker refuses, and the volume of a check.
 // Claude AI, 2026-12-20.
 import { api } from "@/plugins/api";
-import type { DSPConfig, User } from "@/plugins/api/interfaces";
+import {
+  DSPFilterType,
+  type DSPConfig,
+  type User,
+} from "@/plugins/api/interfaces";
 import { store } from "@/plugins/store";
 import { flushPromises } from "@vue/test-utils";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -19,6 +23,7 @@ import { emptyModel, newBand } from "../model";
 import { putBackBefore, putOn } from "../rooms/applyRoom";
 import { NO_CHAIN } from "../rooms/chain";
 import { emptyRoom } from "../rooms/roomData";
+import { trailingGainFilter } from "../limiter";
 import { levelState } from "./gain";
 import { LEVELS_PREFERENCE_KEY, useLevels } from "./useLevels";
 import {
@@ -81,19 +86,26 @@ afterEach(() => {
 it("turns speakers down, keeps it through every EQ, and takes it off again", async () => {
   const before = copy(held);
   expect(await levels.setLevels({ a: -4, b: 0 })).toEqual([]);
-  expect(held.a.output_gain).toBe(-4);
-  expect(held.a.filters).toEqual(before.a.filters);
+  expect(held.a.output_gain).toBe(0);
+  expect(trailingGainFilter(held.a.filters)?.gain).toBe(-4);
+  expect(held.a.filters.at(-1)?.type).toBe(DSPFilterType.SAFETY_LIMITER);
   // b had nothing to change, so it was not interrupted
   expect(api.saveDSPConfig).toHaveBeenCalledTimes(1);
   expect(server.preferences).toHaveProperty(LEVELS_PREFERENCE_KEY);
   expect(server.preferences?.other).toBe(1);
 
   await putOn("a", model(6), NO_CHAIN, "Room");
-  expect(held.a.output_gain).toBe(-4);
+  expect(trailingGainFilter(held.a.filters)?.gain).toBe(-4);
   const room = { ...emptyRoom(), before: { date: "", config: before.a } };
   await putBackBefore("a", room);
-  expect(held.a.output_gain).toBe(-4);
-  expect(held.a.filters).toEqual(before.a.filters);
+  expect(trailingGainFilter(held.a.filters)?.gain).toBe(-4);
+  expect(
+    held.a.filters.filter(
+      (f) =>
+        f.type !== DSPFilterType.GAIN &&
+        f.type !== DSPFilterType.SAFETY_LIMITER,
+    ),
+  ).toEqual(before.a.filters);
 
   expect(await levels.setLevels({ a: 0 })).toEqual([]);
   expect(held.a).toEqual({ ...before.a, preset_id: null });
@@ -102,8 +114,8 @@ it("turns speakers down, keeps it through every EQ, and takes it off again", asy
 it("forgets an adjustment a speaker did not take, and keeps the others", async () => {
   refuses = "b";
   expect(await levels.setLevels({ a: -2, b: -3 })).toEqual(["b"]);
-  expect(held.a.output_gain).toBe(-2);
-  expect(held.b.output_gain).toBe(0);
+  expect(trailingGainFilter(held.a.filters)?.gain).toBe(-2);
+  expect(trailingGainFilter(held.b.filters)).toBeNull();
   expect(levels.state.value.applied.a.db).toBe(-2);
   expect(stateOf("b")).toBe("none");
 });
@@ -132,8 +144,10 @@ it("does not add to what another page has turned a speaker down by", async () =>
   };
   held.a.output_gain = -5;
   await levels.setLevels({ a: -5 });
-  expect(held.a.output_gain).toBe(-5);
+  expect(trailingGainFilter(held.a.filters)?.gain).toBe(-5);
+  expect(held.a.output_gain).toBe(0);
   await levels.setLevels({ a: 0 });
+  expect(trailingGainFilter(held.a.filters)).toBeNull();
   expect(held.a.output_gain).toBe(0);
 });
 
@@ -142,17 +156,35 @@ it("gives a DSP that was off back exactly, also by way of the sound from before"
   const before = copy(held.a);
   await levels.setLevels({ a: -3 });
   // neither its filters nor its gains were heard, so they are not now
-  expect(held.a).toMatchObject({ enabled: true, input_gain: 0 });
-  expect(held.a.output_gain).toBe(-3);
-  expect(held.a.filters.some((f) => f.enabled)).toBe(false);
+  expect(held.a).toMatchObject({
+    enabled: true,
+    input_gain: 0,
+    output_gain: 0,
+  });
+  expect(trailingGainFilter(held.a.filters)?.gain).toBe(-3);
+  expect(
+    held.a.filters.some(
+      (f) =>
+        f.enabled &&
+        f.type !== DSPFilterType.GAIN &&
+        f.type !== DSPFilterType.SAFETY_LIMITER,
+    ),
+  ).toBe(false);
 
   await putOn("a", model(6), NO_CHAIN, "Room");
   await putBackBefore("a", {
     ...emptyRoom(),
     before: { date: "", config: before },
   });
-  expect(held.a.output_gain).toBe(-3);
-  expect(held.a.filters.some((f) => f.enabled)).toBe(false);
+  expect(trailingGainFilter(held.a.filters)?.gain).toBe(-3);
+  expect(
+    held.a.filters.some(
+      (f) =>
+        f.enabled &&
+        f.type !== DSPFilterType.GAIN &&
+        f.type !== DSPFilterType.SAFETY_LIMITER,
+    ),
+  ).toBe(false);
   await levels.setLevels({ a: 0 });
   expect(held.a).toEqual({ ...before, preset_id: null });
 });
@@ -243,7 +275,7 @@ it("turns a speaker down without touching its evening mode", async () => {
   held.a = withEvening(held.a, DEFAULT_SOUND);
   expect(await levels.setLevels({ a: -3 })).toEqual([]);
   expect(soundOf(held.a)).not.toBeNull();
-  expect(withoutEvening(held.a).output_gain).toBe(-3);
+  expect(trailingGainFilter(withoutEvening(held.a).filters)?.gain).toBe(-3);
   expect(await levels.setLevels({ a: 0 })).toEqual([]);
-  expect(withoutEvening(held.a).output_gain).toBe(0);
+  expect(trailingGainFilter(withoutEvening(held.a).filters)).toBeNull();
 });

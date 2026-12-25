@@ -22,7 +22,8 @@ import { ownIrIds, sameChain, statusOf } from "../applyEq";
 import { hasEq } from "../hasEq";
 import { eqSlot, fromParametricEq } from "../maDsp";
 import { lowerLimit } from "../measure/autofit";
-import { correctedDb } from "../measure/micProfile";
+import { correctedDb, profileFor } from "../measure/micProfile";
+import { speakerLowestHz } from "../placement/usePlacements";
 import { hasPendingDsp, restorePendingDsp } from "../measure/session";
 import {
   cloneModel,
@@ -108,9 +109,32 @@ export function useRoomPage(playerId: Ref<string>) {
       ? room.value.versions.find((v) => v.id === a.id)
       : undefined;
   });
+  /** True when the model has no audible bands, preamp, FIR or managed effects. */
+  const isUntouchedFlat = (m: EqModel) =>
+    !m.preamp &&
+    !m.loudness &&
+    !m.fir &&
+    !m.graphic?.length &&
+    !m.effects?.manage &&
+    !m.tone?.bass &&
+    !m.tone?.treble &&
+    !m.taste &&
+    !m.bands.some(
+      (b) =>
+        b.enabled &&
+        (Boolean(b.gain) || ["HP", "LP", "NO", "BP", "AP"].includes(b.type)),
+    );
+
   /** the editor holds something the speaker does not play */
   const differs = computed(() => {
     if (!dsp.value) return false;
+    if (
+      !edited.value &&
+      active.value?.kind === "flat" &&
+      isUntouchedFlat(model.value)
+    ) {
+      return false;
+    }
     const { config, irs } = dsp.value;
     const status = statusOf(config, { ...model.value, enabled: true }, irs);
     if (status === "ok") return false;
@@ -218,16 +242,22 @@ export function useRoomPage(playerId: Ref<string>) {
       ...(api.players[playerId.value] ? { name: name.value } : {}),
     }));
 
-  /** Where the speaker stops playing bass, from a measurement. */
-  const limitOf = (m?: RoomMeasurement) =>
-    m &&
-    Math.round(
+  /** Where the speaker stops playing bass, from a measurement or known speaker model. */
+  const limitOf = (m?: RoomMeasurement) => {
+    if (!m) return speakerLowestHz(playerId.value) ?? undefined;
+    const raw = Math.round(
       lowerLimit(
         correctedDb(m, rooms.state.value.mics),
         undefined,
         m.trusted?.[0],
       ),
     );
+    const knownMic = Boolean(
+      m.calibrated || profileFor(m, rooms.state.value.mics),
+    );
+    if (knownMic) return raw;
+    return speakerLowestHz(playerId.value) ?? Math.min(60, raw);
+  };
 
   /** The way back is saved before the speaker is changed: what it had at first, and an EQ changed
    *  by hand since, also one that is switched off. Says whether that is safe now. `nextId` is
@@ -353,7 +383,26 @@ export function useRoomPage(playerId: Ref<string>) {
         ),
       }));
       if (!saved) return false;
-      if (shownId.value === v.id) putVersion(next);
+      if (shownId.value === v.id) {
+        if (!edited.value) {
+          putVersion(next);
+        } else {
+          // Keep unsaved EQ band edits in the editor while updating only the saved tone/taste layer
+          const patchLayer = (base: EqModel) =>
+            versionModel({
+              ...next,
+              model: withoutTaste(withoutTone(cloneModel(base))),
+            });
+          try {
+            opened.value = asText(
+              patchLayer(JSON.parse(opened.value) as EqModel),
+            );
+          } catch {
+            opened.value = asText(versionModel(next));
+          }
+          model.value = patchLayer(model.value);
+        }
+      }
     });
   const setTone = (bass: number, treble: number) =>
     setLayer({ tone: bass || treble ? { bass, treble } : undefined });

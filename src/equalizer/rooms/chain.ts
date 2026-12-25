@@ -6,6 +6,7 @@ import {
   type DSPFilter,
 } from "@/plugins/api/interfaces";
 import { sameChain } from "../applyEq";
+import { ensureSafetyLimiter } from "../limiter";
 import { eqSlot } from "../maDsp";
 
 /** Level and protection only: no part of a version, and left as they are on the speaker. */
@@ -53,17 +54,18 @@ export function composeDsp(
         ? []
         : [{ ...f, enabled: false }];
     });
+  const filters = ensureSafetyLimiter([
+    ...rest(0, at),
+    ...chain.before,
+    eq,
+    ...chain.after,
+    ...rest(at, config.filters.length),
+  ]).filters;
   return {
     ...config,
     enabled: true,
     preset_id: null,
-    filters: [
-      ...rest(0, at),
-      ...chain.before,
-      eq,
-      ...chain.after,
-      ...rest(at, config.filters.length),
-    ],
+    filters,
   };
 }
 

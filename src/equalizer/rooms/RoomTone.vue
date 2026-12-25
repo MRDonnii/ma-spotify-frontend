@@ -107,9 +107,14 @@ const unsaved = computed(() =>
   KEYS.some((key) => draft[key] !== inUse.value[key]),
 );
 const show = () => void Object.assign(draft, inUse.value);
-watch([() => props.version, () => JSON.stringify(inUse.value)], show, {
-  immediate: true,
-});
+watch(
+  [() => props.version, () => JSON.stringify(inUse.value)],
+  ([_v, nextTone], prev) => {
+    // Keep a dirty Bass/Treble draft when saving a new EQ version bumps `version`
+    if (!prev || prev[1] !== nextTone || !unsaved.value) show();
+  },
+  { immediate: true },
+);
 function nudge(key: (typeof KEYS)[number], by: number) {
   draft[key] = Math.max(-TONE_MAX_DB, Math.min(TONE_MAX_DB, draft[key] + by));
 }

@@ -48,6 +48,10 @@ export interface AppliedLevel {
   /** the speaker's own output gain without it */
   own: number;
   date: string;
+  /** stored as its own trailing Gain filter (new server) rather than output_gain */
+  filter?: boolean;
+  /** a default Safety Limiter was appended when this level was applied */
+  addedLimiter?: boolean;
   wasOff?: WasOff;
   /** what it had before this, until it is known that this one arrived */
   was?: AppliedLevel;
@@ -133,6 +137,8 @@ function readApplied(v: unknown): AppliedLevel | null {
     db: Math.min(0, Number(a.db)),
     own: Number(a.own),
     date: text(a.date),
+    ...(a.filter === true ? { filter: true } : {}),
+    ...(a.addedLimiter === true ? { addedLimiter: true } : {}),
     ...(Array.isArray(off.on)
       ? {
           wasOff: {

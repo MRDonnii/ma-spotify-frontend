@@ -64,8 +64,9 @@ export function useLevelRows() {
     for (const [id, check] of Object.entries(state.value.checks)) {
       const config = configs.value[id];
       if (!config) continue;
-      const own = ownGain(config, state.value.applied[id]);
-      out[id] = loudnessNow(check, config, own);
+      const applied = state.value.applied[id];
+      const own = ownGain(config, applied);
+      out[id] = loudnessNow(check, config, own, applied);
     }
     return out;
   });

@@ -16,8 +16,10 @@ export const MINUTES_RANGE = { min: 1, max: 240 } as const;
 const FADE_SHARE = 1 / 3;
 const FADE_MAX_MIN = 10;
 const FADE_MIN_MIN = 1;
-/** a volume this much above what the fade set means someone turned it up by hand */
-export const TAKEN_OVER_MARGIN = 3;
+/** any manual step away from the volume the fade set (up or down) hands control back */
+export const TAKEN_OVER_MARGIN = 1;
+/** an expired timer older than this is forgotten without touching any speaker's volume */
+export const MAX_STALE_MS = 3 * 3600_000;
 /** the server's end and ours count as the same when this close (ms) */
 export const SAME_END_MS = 5000;
 /** how long a new timer may take to show on the player before it counts as gone (ms) */
@@ -45,6 +47,10 @@ export interface SleepRoom {
   playerId: string;
   /** the volume before the timer, put back afterwards */
   before: number;
+  /** the last volume the fade actually sent to this speaker */
+  lastSet?: number;
+  /** true once someone changed the volume by hand during the fade */
+  takenOver?: boolean;
   [key: string]: unknown;
 }
 
@@ -211,6 +217,8 @@ export function nextSleepStep(
       })),
     };
   }
+  // a record hours or days past its end is stale and must never turn a room back up
+  if (now - rec.endsAt > MAX_STALE_MS) return { kind: "drop" };
   // a timer just started may not have reached the player's state yet
   if (end === null && now - rec.startedAt < SETTLE_MS) return { kind: "wait" };
   // the timer ended, or was changed or taken off elsewhere: the volume goes back, unless

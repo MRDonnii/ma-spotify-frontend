@@ -2,6 +2,7 @@
 // down by what the EQ adds, so louder does not win. Claude AI, 2026-12-20.
 import { DSPFilterType, type DSPConfig } from "@/plugins/api/interfaces";
 import { bandResponse, logFreqs, totalResponse } from "./biquad";
+import { insertBeforeLimiter } from "./limiter";
 import { fromParametricEq } from "./maDsp";
 import { newBand } from "./model";
 
@@ -73,16 +74,19 @@ export function abPlan(config: DSPConfig): AbPlan {
     ]);
   }
   changeDb = Math.round(changeDb * 10) / 10;
-  const turned = (c: DSPConfig, db: number): DSPConfig =>
-    db
+  const turned = (c: DSPConfig, db: number): DSPConfig => {
+    const gain = Math.max(-OUTPUT_GAIN_LIMIT, Math.round(db * 10) / 10);
+    return gain
       ? {
           ...c,
-          output_gain: Math.max(
-            -OUTPUT_GAIN_LIMIT,
-            Math.round((c.output_gain + db) * 10) / 10,
-          ),
+          filters: insertBeforeLimiter(c.filters, {
+            type: DSPFilterType.GAIN,
+            enabled: true,
+            gain,
+          }),
         }
       : c;
+  };
   const flat: DSPConfig = {
     ...config,
     filters: config.filters.map((f) =>

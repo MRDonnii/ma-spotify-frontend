@@ -276,13 +276,18 @@ function redo() {
   lastEmitted = next;
   model.value = JSON.parse(next) as EqModel;
 }
-// another EQ loaded from outside (a preset, an import): its history starts over
+// another EQ loaded from outside (a preset, an import): keep the previous state on the undo stack
 watch(
   () => model.value,
   (next) => {
-    if (JSON.stringify(next) === lastEmitted) return;
-    undoStack.value = [];
+    const json = JSON.stringify(next);
+    if (json === lastEmitted) return;
+    if (lastEmitted) {
+      undoStack.value.push(lastEmitted);
+      if (undoStack.value.length > UNDO_LIMIT) undoStack.value.shift();
+    }
     redoStack.value = [];
+    lastEmitted = json;
     if (!next.bands.some((b) => b.id === selectedId.value)) {
       selectedId.value = next.bands[0]?.id ?? null;
     }

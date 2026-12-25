@@ -24,7 +24,14 @@
       :trusted="measurement.trusted"
     />
     <p class="m-0 text-xs text-muted-foreground">
-      {{ $t("equalizer.measure.result_help", [Math.round(fit.lowerLimit)]) }}
+      {{
+        $t(
+          trust === "phone"
+            ? "equalizer.measure.result_help_phone"
+            : "equalizer.measure.result_help",
+          [Math.round(fit.lowerLimit)],
+        )
+      }}
       <template v-if="fit.protect">
         {{ $t("equalizer.measure.protect", [fit.protect.freq]) }}
       </template>
@@ -148,6 +155,7 @@ import {
   type TargetKind,
 } from "./autofit";
 import { correctedDb, profileFor, type MicProfile } from "./micProfile";
+import { speakerLowestHz } from "../placement/usePlacements";
 import { spreadOnGrid, WIDE_FROM } from "./positions";
 import MoreDetails from "./MoreDetails.vue";
 import MeasureGraph, { type GraphCurve } from "./MeasureGraph.vue";
@@ -203,7 +211,12 @@ const kind = ref<TargetKind | "taste">(
 const taste = computed(() =>
   kind.value === "taste" ? saved.value?.taste : undefined,
 );
-const reach = computed(() => Math.round(lowerLimit(measured.value)));
+const reach = computed(() => {
+  const raw = Math.round(lowerLimit(measured.value));
+  return trust.value === "phone"
+    ? (speakerLowestHz(props.playerId) ?? Math.min(60, raw))
+    : raw;
+});
 const say = (key: string, args: string[] = []) => $t(key, args);
 const custom = reactive({ bass: 3, treble: -1 });
 
@@ -215,6 +228,7 @@ const corrected = computed(() =>
     maxHz: FIT_RANGES[range.value],
     trusted: props.measurement.trusted,
     knownMic: trust.value !== "phone",
+    speakerLowestHz: speakerLowestHz(props.playerId),
     spread: props.measurement.spread && spreadOnGrid(props.measurement.spread),
   }),
 );

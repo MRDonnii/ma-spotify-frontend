@@ -955,6 +955,14 @@ watch(
             return;
           }
           if (shouldIgnorePlayerDSPUpdate(evt.data)) return;
+          if (scheduledManualSave.value && dsp.value) {
+            // Keep unsaved local edits in place when a background change (e.g. evening mode) updates the speaker
+            serverDSPConfig = structuredClone(evt.data);
+            if (areDSPConfigsEqual(dsp.value, evt.data)) {
+              scheduledManualSave.value = undefined;
+            }
+            return;
+          }
           playerLoadRequestId += 1;
           setServerDSPConfig(evt.data, val);
         },
@@ -1032,6 +1040,14 @@ async function loadOutputLayout(playerId: string): Promise<void> {
 // Equalizer: a change waits here until the user saves it
 const keepUnsaved = (newVal: DSPConfig) => {
   if (!props.playerId) return;
+  const authoritative =
+    pendingManualSaves
+      .filter((pending) => pending.playerId === props.playerId)
+      .at(-1)?.config ?? serverDSPConfig;
+  if (authoritative && areDSPConfigsEqual(newVal, authoritative)) {
+    scheduledManualSave.value = undefined;
+    return;
+  }
   scheduledManualSave.value = {
     config: structuredClone(toRaw(newVal)),
     generation: localConfigGeneration,

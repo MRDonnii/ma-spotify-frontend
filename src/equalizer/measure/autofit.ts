@@ -61,6 +61,8 @@ export interface FitOptions extends TargetOptions {
   /** the microphone's own response is known: only then does missing bass say something about
    *  the speaker */
   knownMic?: boolean;
+  /** known lowest useful frequency of the speaker (from catalogue or placement), Hz */
+  speakerLowestHz?: number | null;
   /** how much the places disagree at each of the frequencies, dB */
   spread?: number[];
 }
@@ -205,6 +207,8 @@ const clamp = (v: number, lo: number, hi: number) =>
 interface Range {
   /** the speaker's lower limit */
   limit: number;
+  /** lowest frequency where booming peaks may be cut */
+  cutFrom: number;
   /** nothing is lifted below this */
   liftFrom: number;
   top: number;
@@ -218,7 +222,7 @@ function constrain(band: EqBand, range: Range): EqBand {
     band.freq,
     Math.max(
       20,
-      band.gain > 0 ? range.liftFrom : range.limit / ROLL_OFF_MARGIN,
+      band.gain > 0 ? range.liftFrom : range.cutFrom / ROLL_OFF_MARGIN,
     ),
     range.top,
   );
@@ -362,8 +366,16 @@ export function autoFit(
   const heardFrom = options.trusted?.[0] ?? 0;
   const reach = lowerLimit(measured, freqs, heardFrom);
   const limit = Math.max(reach * ROLL_OFF_MARGIN, heardFrom);
+  const speakerLimit =
+    options.speakerLowestHz && options.speakerLowestHz > 0
+      ? options.speakerLowestHz
+      : 25;
+  const cutFrom = options.knownMic
+    ? limit
+    : Math.max(20, heardFrom, Math.min(limit, speakerLimit));
   const range: Range = {
     limit,
+    cutFrom,
     liftFrom: options.knownMic ? limit : Math.max(limit, UNSURE_BELOW_HZ),
     top,
   };
@@ -399,7 +411,7 @@ export function autoFit(
     let pickScore = 0;
     for (let i = 0; i < freqs.length; i++) {
       const f = freqs[i];
-      if (f < limit || f > top) continue;
+      if (f < range.cutFrom || f > top) continue;
       // a place a band already works on is left to that band
       if (bands.some((b) => Math.abs(Math.log2(b.freq / f)) < 0.25)) continue;
       if (tried.some((t) => Math.abs(Math.log2(t / f)) < 0.25)) continue;

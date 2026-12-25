@@ -263,6 +263,7 @@
             "curve_target": "Ønsket",
             "curve_predicted": "Med rettelsen",
             "result_help": "I det skraverede område, under {0} Hz, kan højttaleren ikke spille med, så dér skrues der ikke op.",
+            "result_help_phone": "Under {0} Hz hører telefonens mikrofon for lidt til at vi skruer op, men tydelig rumlen dæmpes stadig.",
             "target": "Hvordan skal det lyde?",
             "target_house": "Blødt og fyldigt (anbefales)",
             "target_car": "Som i en bil, med fuld bund",

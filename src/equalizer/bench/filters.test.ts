@@ -136,6 +136,7 @@ describe("the server's filters", () => {
       mode: HighLowPassMode.HIGH_PASS,
       frequency: 60,
       slope: 24,
+      channel: AudioChannel.ALL,
     });
     const heard = FREQS.map((f) =>
       server.cut.reduce((s, t) => s + played(t, f, 48000), 0),

@@ -125,7 +125,17 @@ let loadedFor: string | undefined;
 type Eq = Pick<EqState, "current" | "presetName">;
 const copyOf = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 const eqOf = ({ current, presetName }: Eq): Eq => ({ current, presetName });
-const sameEq = (a: Eq, b: Eq) => asText(eqOf(a)) === asText(eqOf(b));
+const normalizedEq = ({ current, presetName }: Eq): Eq => ({
+  presetName,
+  current: current.autoBalance
+    ? current
+    : (() => {
+        const { autoBalance: _ab, ...rest } = current;
+        return rest;
+      })(),
+});
+const sameEq = (a: Eq, b: Eq) =>
+  asText(normalizedEq(a)) === asText(normalizedEq(b));
 
 /** What is on the server, so loading it does not write it straight back. */
 const saved = shallowRef<EqState>(copyOf(state.value));
@@ -226,8 +236,15 @@ export function useEqualizer() {
     wanted = copyOf(eqOf(state.value));
     return saveNow();
   };
-  /** Back to the saved EQ. */
-  const discard = () => Object.assign(state.value, copyOf(eqOf(saved.value)));
+  /** Back to the saved EQ, cancelling any failed pending EQ save as well. */
+  const discard = () => {
+    wanted = null;
+    Object.assign(state.value, copyOf(eqOf(saved.value)));
+    if (!dirty()) {
+      clearTimeout(retry);
+      failures = 0;
+    }
+  };
   /** The saved EQ follows when its preset gets another name, or none. */
   const presetNow = (from: string, to: string | null) => {
     if (state.value.presetName === from) state.value.presetName = to;

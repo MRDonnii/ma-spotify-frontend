@@ -2,15 +2,17 @@
 // music, so that happens on time even with no page open. The slow fade before it and putting the
 // volume back afterwards are done by any open page of the app that has started this runner,
 // from the record in equalizer_sleep; Home Assistant can do all of it instead
-// (homeassistant/sleep-timer.yaml). Claude AI, 2026-12-20.
+// (homeassistant/sleep-timer.yaml). Claude AI, 2026-12-20 / updated 2026-12-25.
 import { api, ConnectionState } from "@/plugins/api";
 import { $t } from "@/plugins/i18n";
 import { store } from "@/plugins/store";
+import { watch } from "vue";
 import { toast } from "vue-sonner";
 import { sleepStore } from "./store";
 import {
   fadeMinutes,
   fading,
+  MAX_STALE_MS,
   nextSleepStep,
   roomsToFade,
   TAKEN_OVER_MARGIN,
@@ -20,12 +22,13 @@ import {
 } from "./timer";
 
 const TICK_MS = 5000;
+const RESTORE_LEVEL_TOLERANCE = 2;
 const message = (err: unknown) => (err as Error)?.message ?? String(err);
 const nameOf = (id: string) => api.players[id]?.name ?? id;
 
-/** what this page last set per speaker, to see a hand on the volume */
-const planned = new Map<string, number>();
-/** speakers someone turned up during the fade: left alone until the end */
+/** what this page last set per speaker (and what it was right before), to see a hand on the volume */
+const planned = new Map<string, { set: number; from: number }>();
+/** speakers someone adjusted during the fade: left alone until the end */
 const handsOn = new Set<string>();
 
 export interface StartedSleep {
@@ -50,19 +53,22 @@ export async function startSleep(
   startSleepRunner();
   const owner = timerOwner(playerId, api.players);
   const now = Date.now();
-  // a timer started again during its fade keeps the volumes from before it
-  // (only one that still runs: an old record of a timer long over holds a stale volume), and a
-  // volume the caller has just set wins over any of them
   const found = sleepStore.state.value.timers.find((t) => t.playerId === owner);
   const old =
     found && nextSleepStep(found, api.players, now).kind === "fade"
       ? found
       : undefined;
-  const rooms: SleepRoom[] = roomsToFade(owner, api.players).map((r) =>
-    volume !== null
-      ? { ...r, before: volume }
-      : (old?.rooms.find((o) => o.playerId === r.playerId) ?? r),
-  );
+  const rooms: SleepRoom[] = roomsToFade(owner, api.players).map((r) => {
+    if (volume !== null) return { playerId: r.playerId, before: volume };
+    const prev = old?.rooms.find((o) => o.playerId === r.playerId);
+    return prev
+      ? {
+          playerId: r.playerId,
+          before: prev.before,
+          ...(prev.lastSet !== undefined ? { lastSet: prev.lastSet } : {}),
+        }
+      : r;
+  });
   let endsAt: number;
   try {
     const at = await api.setSleepTimer(owner, Math.round(minutes * 60));
@@ -105,19 +111,32 @@ export async function startSleep(
   return { owner, endsAt };
 }
 
-/** Puts the volume back where the fade took it from. A timer that never began to fade left the
- *  volume alone, so a change by hand since then stays; the same goes for a speaker someone
- *  turned up, and one that is already louder than before. */
-async function putBack(rec: SleepRecord, now = Date.now()) {
+/** Puts the volume back where the fade took it from, only on speakers the fade actually turned
+ *  down and whose volume still sits at that faded level. Returns true when every faded speaker
+ *  was handled (or skipped on purpose), false when an offline faded speaker still awaits restore. */
+async function putBack(rec: SleepRecord, now = Date.now()): Promise<boolean> {
+  if (now - rec.endsAt > MAX_STALE_MS) return true;
   const faded = fading(rec, now);
+  let waitingForOffline = false;
   await Promise.all(
     rec.rooms.map(async (r) => {
-      const turnedUp = handsOn.has(r.playerId);
+      const manual = handsOn.has(r.playerId) || r.takenOver === true;
+      const lastSet = planned.get(r.playerId)?.set ?? r.lastSet;
+      if (!faded || manual || lastSet === undefined) {
+        planned.delete(r.playerId);
+        handsOn.delete(r.playerId);
+        return;
+      }
+      const p = api.players[r.playerId];
+      if (!p?.available) {
+        waitingForOffline = true;
+        return;
+      }
       planned.delete(r.playerId);
       handsOn.delete(r.playerId);
-      const p = api.players[r.playerId];
-      if (!faded || turnedUp || !p?.available) return;
-      if ((p.volume_level ?? 0) >= r.before) return;
+      const current = p.volume_level ?? 0;
+      if (current >= r.before) return;
+      if (Math.abs(current - lastSet) > RESTORE_LEVEL_TOLERANCE) return;
       try {
         await api.playerCommandVolumeSet(r.playerId, r.before);
       } catch {
@@ -125,6 +144,7 @@ async function putBack(rec: SleepRecord, now = Date.now()) {
       }
     }),
   );
+  return !waitingForOffline;
 }
 
 const forget = (owner: string) =>
@@ -135,6 +155,32 @@ const forget = (owner: string) =>
         : null,
     true,
   );
+
+function persistRoomPatch(
+  owner: string,
+  patches: Map<string, Partial<SleepRoom>>,
+): Promise<boolean> {
+  if (!patches.size) return Promise.resolve(true);
+  return sleepStore.update((s) => {
+    const found = s.timers.find((t) => t.playerId === owner);
+    if (!found) return null;
+    return {
+      ...s,
+      timers: s.timers.map((t) =>
+        t.playerId !== owner
+          ? t
+          : {
+              ...t,
+              rooms: t.rooms.map((r) =>
+                patches.has(r.playerId)
+                  ? { ...r, ...patches.get(r.playerId) }
+                  : r,
+              ),
+            },
+      ),
+    };
+  }, true);
+}
 
 /** Takes the timer off the speaker (or its group) and puts the volume back. */
 export async function stopSleep(playerId: string): Promise<boolean> {
@@ -156,19 +202,33 @@ export async function stopSleep(playerId: string): Promise<boolean> {
   return true;
 }
 
-/** Forgets the records of timers that are over for these speakers, without touching the volume:
- *  for a caller that is about to set the volume itself, so a late put-back cannot undo it. */
-export async function dropOverTimers(playerIds: string[]): Promise<void> {
+/** Forgets the records of timers that are over (or running, when `includeActive` is true) for
+ *  these speakers, without touching the volume. */
+export async function dropOverTimers(
+  playerIds: string[],
+  includeActive = false,
+): Promise<void> {
   const now = Date.now();
   const owners = new Set(playerIds.map((id) => timerOwner(id, api.players)));
   const over = sleepStore.state.value.timers.filter(
     (t) =>
       (owners.has(t.playerId) ||
         t.rooms.some((r) => playerIds.includes(r.playerId))) &&
-      ["restore", "drop"].includes(nextSleepStep(t, api.players, now).kind),
+      (includeActive ||
+        ["restore", "drop"].includes(nextSleepStep(t, api.players, now).kind)),
   );
   if (!over.length) return;
-  for (const t of over) for (const r of t.rooms) planned.delete(r.playerId);
+  if (includeActive) {
+    await Promise.all(
+      over.map((t) => api.clearSleepTimer(t.playerId).catch(() => undefined)),
+    );
+  }
+  for (const t of over) {
+    for (const r of t.rooms) {
+      planned.delete(r.playerId);
+      handsOn.delete(r.playerId);
+    }
+  }
   const ids = new Set(over.map((t) => t.playerId));
   await sleepStore.update(
     (s) => ({ ...s, timers: s.timers.filter((t) => !ids.has(t.playerId)) }),
@@ -186,16 +246,29 @@ export async function sleepTick(now = Date.now()): Promise<void> {
     for (const rec of sleepStore.state.value.timers) {
       const step = nextSleepStep(rec, api.players, now);
       if (step.kind === "fade") {
+        const patches = new Map<string, Partial<SleepRoom>>();
         for (const { playerId, volume } of step.volumes) {
           const p = api.players[playerId];
-          if (!p?.available || handsOn.has(playerId)) continue;
+          const room = rec.rooms.find((r) => r.playerId === playerId);
+          if (!p?.available || handsOn.has(playerId) || room?.takenOver)
+            continue;
           const current = p.volume_level ?? 0;
           const last = planned.get(playerId);
-          if (last !== undefined && current > last + TAKEN_OVER_MARGIN) {
+          const expected = last?.set ?? room?.lastSet;
+          if (
+            expected !== undefined &&
+            Math.abs(Math.round(current) - expected) >= TAKEN_OVER_MARGIN &&
+            (last === undefined ||
+              Math.round(current) !== Math.round(last.from))
+          ) {
             handsOn.add(playerId);
+            patches.set(playerId, { takenOver: true });
             continue;
           }
-          planned.set(playerId, volume);
+          planned.set(playerId, { set: volume, from: current });
+          if (room?.lastSet !== volume) {
+            patches.set(playerId, { lastSet: volume });
+          }
           if (Math.round(current) === volume) continue;
           try {
             await api.playerCommandVolumeSet(playerId, volume);
@@ -203,9 +276,10 @@ export async function sleepTick(now = Date.now()): Promise<void> {
             // tried again on the next tick
           }
         }
+        if (patches.size) await persistRoomPatch(rec.playerId, patches);
       } else if (step.kind === "restore") {
-        await putBack(rec, now);
-        await forget(rec.playerId);
+        const allDone = await putBack(rec, now);
+        if (allDone) await forget(rec.playerId);
       } else if (step.kind === "drop") {
         for (const r of rec.rooms) {
           planned.delete(r.playerId);
@@ -225,6 +299,20 @@ export function startSleepRunner(): void {
   if (timer) return;
   timer = setInterval(() => void sleepTick(), TICK_MS);
   void sleepTick();
+}
+
+let watchingActive = false;
+/** Starts the runner automatically whenever the signed-in user has active sleep timers. */
+export function watchSleepTimers(): void {
+  if (watchingActive) return;
+  watchingActive = true;
+  watch(
+    () => sleepStore.state.value.timers.length,
+    (count) => {
+      if (count > 0) startSleepRunner();
+    },
+    { immediate: true },
+  );
 }
 
 /** For tests. */

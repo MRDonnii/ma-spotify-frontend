@@ -8,6 +8,7 @@ import { RESPONSE_FREQS } from "../measure/analysis";
 import { emptyModel, newBand } from "../model";
 import { composeDsp, NO_CHAIN, soundsSame } from "../rooms/chain";
 import { blocked, groupSkipsDsp } from "./blocked";
+import { trailingGainFilter } from "../limiter";
 import { keepLevel, levelState, ownGain, withLevel } from "./gain";
 import {
   addCheck,
@@ -103,6 +104,7 @@ describe("what the DSP adds", () => {
       enabled: true,
       ir_id: "x",
       gain: 0,
+      per_channel_irs: {},
     } as const;
     expect(dspLevel(dsp({ filters: [limiter] })).unknown).toBe("");
     const unknown = dspLevel(dsp({ filters: [limiter, fir] })).unknown;
@@ -157,61 +159,95 @@ describe("the plan", () => {
 });
 
 describe("the adjustment on a speaker", () => {
-  it("keeps the speaker's own gain and its EQ apart from it", () => {
+  const cutOf = (c: DSPConfig) => trailingGainFilter(c.filters)?.gain ?? 0;
+  it("writes a trailing Gain filter ahead of Safety Limiter and never touches output_gain", () => {
     const start = dsp({ output_gain: -1.5, filters: [eq(5, -5.5)] });
     const { config, applied } = withLevel(start, -4);
-    expect(config.output_gain).toBe(-5.5);
-    expect(config.filters).toEqual(start.filters);
+    expect(config.output_gain).toBe(-1.5);
+    expect(cutOf(config)).toBe(-4);
+    expect(config.filters.at(-1)?.type).toBe(DSPFilterType.SAFETY_LIMITER);
     expect(levelState(config, applied)).toBe("on");
     expect(ownGain(config, applied)).toBe(-1.5);
     const again = withLevel(config, -2, applied);
-    expect(again.config.output_gain).toBe(-3.5);
+    expect(again.config.output_gain).toBe(-1.5);
+    expect(cutOf(again.config)).toBe(-2);
     const off = withLevel(again.config, 0, again.applied);
     expect(off.config.output_gain).toBe(-1.5);
+    expect(off.config.filters).toEqual(start.filters);
     expect(levelState(off.config, off.applied)).toBe("none");
   });
   it("never turns up", () => {
-    expect(withLevel(dsp(), 3).config.output_gain).toBe(0);
+    expect(cutOf(withLevel(dsp(), 3).config)).toBe(0);
   });
   it("survives another version of the EQ", () => {
     const { config, applied } = withLevel(dsp({ filters: [eq(3, -3.5)] }), -4);
     const other = composeDsp(config, eq(6, -6.5), NO_CHAIN, new Set());
     expect(levelState(other, applied)).toBe("on");
-    expect(other.output_gain).toBe(-4);
+    expect(cutOf(other)).toBe(-4);
   });
   it("turns a DSP on that was off without anything else being heard, and back", () => {
     const start = dsp({ enabled: false, filters: [eq(6, 0)] });
     const { config, applied } = withLevel(start, -3);
     expect(config.enabled).toBe(true);
     expect(soundsSame(config, start)).toBe(true);
+    expect(
+      config.filters.some(
+        (f) => f.type === DSPFilterType.SAFETY_LIMITER && f.enabled,
+      ),
+    ).toBe(true);
     // a second adjustment does not forget it
     const second = withLevel(config, -2, applied);
     const back = withLevel(second.config, 0, second.applied);
     expect(back.config).toEqual({ ...start, preset_id: null });
   });
-  it("sees that the gain was changed by hand, and takes it as the speaker's own", () => {
+  it("sees that the gain filter was changed by hand, and takes it as the speaker's own", () => {
     const { config, applied } = withLevel(dsp(), -4);
-    const byHand = { ...config, output_gain: -1 };
+    const byHand: DSPConfig = {
+      ...config,
+      filters: config.filters.map((f) =>
+        f.type === DSPFilterType.GAIN ? { ...f, gain: -1 } : f,
+      ),
+    };
     expect(levelState(byHand, applied)).toBe("changed");
-    expect(withLevel(byHand, -2, applied).config.output_gain).toBe(-3);
+    const next = withLevel(byHand, -2, applied);
+    expect(
+      next.config.filters
+        .filter((f) => f.type === DSPFilterType.GAIN)
+        .map((f) => (f as { gain: number }).gain),
+    ).toEqual([-1, -2]);
+  });
+  it("recognises an older output_gain adjustment that the server migrated to a Gain filter", () => {
+    const legacyApplied = { db: -4, own: -1.5, date: "2026-12-20T00:00:00Z" };
+    const migrated = dsp({
+      output_gain: 0,
+      filters: [
+        { type: DSPFilterType.GAIN, enabled: true, gain: 0 },
+        eq(5, -5.5),
+        { type: DSPFilterType.GAIN, enabled: true, gain: -5.5 },
+        { type: DSPFilterType.SAFETY_LIMITER, enabled: true, ceiling: -2 },
+      ],
+    });
+    expect(levelState(migrated, legacyApplied)).toBe("on");
+    const cleared = withLevel(migrated, 0, legacyApplied);
+    expect(cutOf(cleared.config)).toBe(-1.5);
   });
   it("is still known when the gain cannot go that low", () => {
-    const { config, applied } = withLevel(dsp({ output_gain: -57 }), -5);
-    expect(config.output_gain).toBe(-60);
+    const { config, applied } = withLevel(dsp({ output_gain: -5 }), -65);
+    expect(cutOf(config)).toBe(-60);
     expect(levelState(config, applied)).toBe("on");
-    expect(withLevel(config, 0, applied).config.output_gain).toBe(-57);
+    expect(cutOf(withLevel(config, 0, applied).config)).toBe(0);
   });
   it("stays on when the sound from before the first measurement is put back", () => {
     const before = dsp({ enabled: false });
     const { config, applied } = withLevel(dsp({ filters: [eq(3, -3)] }), -4);
     const { config: put } = keepLevel(before, config, applied);
-    expect(put.output_gain).toBe(-4);
+    expect(cutOf(put)).toBe(-4);
     expect(put.enabled).toBe(true);
     expect(soundsSame(put, before)).toBe(true);
     // and one taken off does not come back with a DSP that was kept while it was on
     const taken = withLevel(config, 0, applied);
     const again = keepLevel(config, taken.config, taken.applied);
-    expect(again.config.output_gain).toBe(0);
+    expect(cutOf(again.config)).toBe(0);
     expect(keepLevel(before, config).config).toBe(before);
   });
 });

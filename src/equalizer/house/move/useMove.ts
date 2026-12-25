@@ -9,6 +9,8 @@ import { $t } from "@/plugins/i18n";
 import { ref } from "vue";
 import { toast } from "vue-sonner";
 import { playingUser, someoneElse, userName } from "../owner";
+import { dropOverTimers, startSleep } from "../sleep/run";
+import { serverEnd } from "../sleep/timer";
 import type { MoveSource } from "./sources";
 
 export interface MoveQuestion {
@@ -60,10 +62,23 @@ export function useMove() {
       // like helpers/queue_transfer, but waiting for the server's answer, so a move that did
       // not happen is never reported as done
       if (!(await unlockAudioFor(target))) return false;
+      const runningEnd = serverEnd(from.player);
+      const remainingMin =
+        runningEnd && runningEnd > Date.now() + 30_000
+          ? Math.max(1, Math.round((runningEnd - Date.now()) / 60_000))
+          : null;
       await api.sendCommand("player_queues/transfer", {
         source_queue_id: from.queue.queue_id,
         target_queue_id: target.player_id,
       });
+      if (remainingMin !== null) {
+        await dropOverTimers([from.player.player_id], true).catch(
+          () => undefined,
+        );
+        await startSleep(target.player_id, remainingMin, {
+          quiet: true,
+        }).catch(() => undefined);
+      }
       store.activePlayerId = target.player_id;
       toast.success(
         $t("equalizer.house.move.moved", [
