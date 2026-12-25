@@ -126,7 +126,9 @@
                 "transpose": "Transponer",
                 "stereo_width": "Stereobredde",
                 "crossfeed": "Crossfeed",
-                "convolution": "Foldning"
+                "convolution": "Foldning",
+                "loudness": "Loudness",
+                "speaker_distance": "Højttalerafstand"
             },
             "presets": {
                 "custom": "Brugerdefineret",
@@ -219,7 +221,22 @@
                 }
             },
             "enable": "Slå DSP til",
-            "reset_confirm": "Det fjerner alle filtre og slår DSP fra for denne afspiller."
+            "reset_confirm": "Det fjerner alle filtre og slår DSP fra for denne afspiller.",
+            "applying": "Anvender",
+            "multi_channel_skipped": "Dette filter springes over, mens afspilleren spiller i 5.1 eller 7.1.",
+            "multi_channel_only": "Dette filter bruges kun, mens afspilleren spiller i 5.1 eller 7.1.",
+            "filter": {
+                "already_added": "{0} (allerede tilføjet)"
+            },
+            "loudness": {
+                "reference_volume": "Fuld lyd ved denne lydstyrke og højere",
+                "automatic": "Sæt automatisk",
+                "use_current": "Brug nuværende lydstyrke",
+                "now": "Loudness løfter bassen med {bass} dB lige nu.",
+                "now_none": "Loudness tilføjer ingen ekstra bas lige nu.",
+                "no_volume": "Denne højttaler rapporterer ikke sin lydstyrke, så loudness løfter ikke bassen.",
+                "help": "Bassen løftes, når du lytter lavere end denne lydstyrke. Med loudness tændt spiller musikken lidt lavere for at give plads til bassen."
+            }
         },
         "playerprovider": "Afspillerudbyder",
         "providers_total": "{count} i alt | {count} i alt",
@@ -424,7 +441,18 @@
                 "nobody": "Ingen kan bruge denne kilde, før den har en ejer eller er delt med nogen."
             },
             "updated": "Adgang opdateret",
-            "nobody": "Ingen kan bruge denne kilde"
+            "nobody": "Ingen kan bruge denne kilde",
+            "shared_playback": "Afspilning for andre",
+            "shared_playback_options": {
+                "never": "Kun ejeren",
+                "without_own": "Brugere uden egen konto",
+                "when_busy": "Også når deres egen konto er optaget"
+            },
+            "shared_playback_hints": {
+                "never": "Andre kan gennemse denne konto, men aldrig afspille fra den.",
+                "without_own": "Afspiller for brugere, der ikke har deres egen konto på tjenesten.",
+                "when_busy": "Afspiller også for brugere, hvis egen konto er optaget eller utilgængelig."
+            }
         },
         "player_providers_description": "Konfigurer afspillerudbydere til dine lydudgangsenheder",
         "metadata_providers_description": "Administrer metadataudbydere til billeder og yderligere info",
@@ -974,6 +1002,90 @@
             "recommendations": "Mix og anbefalinger",
             "fun": "Sjov og spil",
             "other": "Andet"
+        },
+        "hide_in_ui": "Skjul i brugerfladen",
+        "show_in_ui": "Vis i brugerfladen",
+        "action_cannot_be_undone": "Dette kan ikke fortrydes.",
+        "clear_value": "Ryd {0}",
+        "remove_value": "Fjern {0}",
+        "show_password": "Vis adgangskode",
+        "hide_password": "Skjul adgangskode",
+        "player_hidden": "Denne afspiller er skjult i brugerfladen",
+        "provider_needs": "Kræver {0}",
+        "troubleshoot": "Fejlsøgning",
+        "troubleshoot_description": "Få hjælp til en afspiller, musikkilde eller et plugin, der ikke virker som det skal",
+        "settings_save_failed_for": "Kunne ikke gemme indstillingerne for {0}",
+        "player_details": {
+            "id": "Afspiller-ID",
+            "ip_address": "IP-adresse",
+            "mac_address": "MAC-adresse",
+            "copy": "Kopiér {0}",
+            "copied": "{0} kopieret",
+            "copy_failed": "Kunne ikke kopiere {0}"
+        },
+        "add_group": {
+            "title": "Tilføj en gruppe",
+            "kind": "Gruppetype",
+            "name": "Navn",
+            "name_required": "Giv gruppen et navn",
+            "members": "Højttalere i gruppen",
+            "members_required": "Vælg mindst én højttaler, eller lad højttalere tilslutte og forlade gruppen",
+            "no_speakers": "Ingen højttaler kan deltage i denne gruppetype. En højttaler vises her, mens den er tændt og forbundet.",
+            "missing_speaker": "Mangler du en højttaler? En højttaler i en anden gruppe vises ikke altid. Ophæv grupperingen, så dukker den op.",
+            "dynamic": "Lad højttalere tilslutte og forlade",
+            "dynamic_description": "Højttalere kan tilføjes eller fjernes, mens gruppen spiller, ligesom når du grupperer dem manuelt.",
+            "created": "{0} oprettet",
+            "failed": "Gruppen kunne ikke oprettes"
+        },
+        "play_and_queue": {
+            "title": "Afspilning og kø",
+            "description": "Hvad der lægges i køen, når du starter noget"
+        },
+        "expert_mode": {
+            "label": "Eksperttilstand",
+            "description": "Vis alle muligheder og tekniske detaljer som fuld afspilningsmenu, lydkvalitet pr. kilde og avancerede indstillinger."
+        },
+        "click_action_artist": {
+            "label": "Klik på en kunstner",
+            "options": {
+                "browse": "Åbn",
+                "play": "Afspil"
+            }
+        },
+        "click_action_album": {
+            "label": "Klik på et album",
+            "options": {
+                "browse": "Åbn",
+                "play": "Afspil"
+            }
+        },
+        "click_action_playlist": {
+            "label": "Klik på en playliste",
+            "options": {
+                "browse": "Åbn",
+                "play": "Afspil"
+            }
+        },
+        "click_action_genre": {
+            "label": "Klik på en genre",
+            "options": {
+                "browse": "Åbn",
+                "play": "Afspil"
+            }
+        },
+        "click_action_track": {
+            "label": "Klik på et nummer",
+            "options": {
+                "browse": "Åbn",
+                "play": "Afspil"
+            }
+        },
+        "click_action_radio": {
+            "label": "Klik på en radiostation",
+            "options": {
+                "browse": "Åbn",
+                "play": "Afspil"
+            }
         }
     },
     "sort": {
@@ -2531,7 +2643,7 @@
     "period_month": "Seneste 30 dage",
     "period_year": "Seneste 365 dage",
     "period_all_time": "Altid",
-    "command_center_press_enter": "Tryk på Enter for at søge",
+    "command_center_press_enter": "Tryk Enter for at søge",
     "command_center_search": "søg",
     "onboarding": {
         "title": "Sæt Music Assistant op",
@@ -2827,7 +2939,9 @@
     "add_queue_to_playlist": "Føj køen til playliste...",
     "alphabet_jump": "Gå til bogstav",
     "channel_layout": {
-        "stereo": "Stereopar"
+        "stereo": "Stereopar",
+        "speaker_with_subwoofer": "Højttaler med subwoofer",
+        "stereo_with_subwoofer": "Stereopar med subwoofer"
     },
     "favorites_song_add": "Føj sang til favoritter",
     "favorites_song_remove": "Fjern sang fra favoritter",
@@ -2936,7 +3050,10 @@
         "hidden_for_now": "Skjult for nu",
         "hidden_for_now_description": "Vises igen, næste gang du skifter afspiller.",
         "dont_show_again": "Vis ikke igen",
-        "undo": "Fortryd"
+        "undo": "Fortryd",
+        "select_player": "Skift til {player}",
+        "show_details": "Vis detaljer for {title}",
+        "show_artist": "Vis kunstner {artist}"
     },
     "queue_option": {
         "add_to_mix": "Føj til mixet"
@@ -2958,5 +3075,30 @@
         "web_player_decline": "Nej tak",
         "web_player_failed": "Kunne ikke starte afspilleren på denne enhed",
         "web_player_prompt": "Brug denne browser som afspiller."
+    },
+    "library_empty": {
+        "title": "Her er intet endnu",
+        "no_source": "Tilføj en musikkilde med {0} for at komme i gang.",
+        "no_source_member": "Bed en administrator om at tilføje en musikkilde med {0}.",
+        "has_source": "Det, du føjer til dit bibliotek, vises her. Gennemse eller søg i dine musikkilder for at finde musik.",
+        "syncing_title": "Dit bibliotek synkroniseres",
+        "syncing": "Indhold fra {0} vises her, så snart synkroniseringen er færdig.",
+        "find_sources": "Find musikkilder",
+        "browse_source": "Gennemse {0}",
+        "hide_from_menu": "Bruger du ikke dette? Skjul det fra menuen",
+        "hide_title": "Skjul {0} fra menuen?",
+        "hide_description": "Du kan altid vise det igen ved at redigere menuen.",
+        "hide_confirm": "Skjul",
+        "hide_success": "{0} er skjult fra menuen",
+        "hide_failed": "Kunne ikke skjule {0} fra menuen"
+    },
+    "live_sources_page": {
+        "no_player": "Vælg en afspiller for at se, hvad du kan afspille live på den.",
+        "select_player": "Vælg en afspiller",
+        "empty": "Intet at afspille live",
+        "empty_description": "{0} har ingen livekilder eller indgange."
+    },
+    "player_channel_layout": {
+        "stereo_with_subwoofer": "Stereo med subwoofer"
     }
 }

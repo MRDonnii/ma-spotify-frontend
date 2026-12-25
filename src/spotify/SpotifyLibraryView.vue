@@ -57,8 +57,8 @@ const iconItems = computed(() =>
 .sp-library {
   display: flex;
   flex-direction: column;
-  height: 100%;
-  min-height: 0;
+  flex: 1 1 auto;
+  min-height: calc(100dvh - var(--bottom-bars-height, 144px));
   padding-top: 12px;
 }
 .sp-library__head {
@@ -94,7 +94,9 @@ const iconItems = computed(() =>
   text-decoration: none;
 }
 .sp-library__list {
-  padding-bottom: 8px;
+  flex: 1 1 280px;
+  min-height: 240px;
+  padding-bottom: 12px;
 }
 .sp-library__list :deep(.sp-playlists__row) {
   padding: 0 16px;

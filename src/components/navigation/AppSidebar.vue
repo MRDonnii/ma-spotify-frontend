@@ -153,19 +153,22 @@ onUnmounted(() => {
         />
       </div>
       <div class="sp-card sp-card--library">
-        <NavMain
-          :items="libraryItems"
-          :label="sections.library.label"
-          :default-label="sections.library.defaultLabel"
-          :label-hidden="sections.library.labelHidden || collapsed"
-          section-id="library"
-          :edit-mode="false"
-        />
-        <NavShortcuts :edit-mode="false" />
-        <div v-if="!collapsed" class="sp-card__label">
-          {{ t("playlists") }}
+        <div class="sp-library-scroll ma-scroll">
+          <NavMain
+            :items="libraryItems"
+            :label="sections.library.label"
+            :default-label="sections.library.defaultLabel"
+            :label-hidden="sections.library.labelHidden || collapsed"
+            section-id="library"
+            :edit-mode="false"
+            class="sp-nav-library shrink-0"
+          />
+          <NavShortcuts :edit-mode="false" class="shrink-0" />
+          <div v-if="!collapsed" class="sp-card__label shrink-0">
+            {{ t("playlists") }}
+          </div>
+          <SpotifyPlaylistList :compact="collapsed" />
         </div>
-        <SpotifyPlaylistList :compact="collapsed" />
         <NavMain
           v-if="extraItems.length"
           :items="extraItems"

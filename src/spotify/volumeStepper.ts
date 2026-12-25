@@ -18,7 +18,7 @@ export function createVolumeStepper(
 ) {
   let target = 0;
   let expires = 0;
-  return (direction: 1 | -1) => {
+  const step = (direction: 1 | -1) => {
     const from = now() < expires ? target : current();
     const next = Math.min(
       100,
@@ -28,4 +28,8 @@ export function createVolumeStepper(
     target = next;
     if (next !== Math.round(from)) send(next);
   };
+  step.reset = () => {
+    expires = 0;
+  };
+  return step;
 }

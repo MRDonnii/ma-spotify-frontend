@@ -179,12 +179,16 @@ async function catalogArtist(
  * is published after every artist (`onProgress`) instead of only at the end,
  * and the build stops early when the catalog answers slowly.
  */
-async function build(onProgress: (albums: Album[]) => void): Promise<Album[]> {
+async function build(
+  onProgress: (albums: Album[]) => void,
+): Promise<{ albums: Album[]; complete: boolean }> {
   const instance = catalogInstance();
-  if (!instance) return [];
+  if (!instance) return { albums: [], complete: false };
   const artists = await candidateArtists();
+  if (!artists.length) return { albums: [], complete: false };
   const found: Album[] = [];
   let struggling = false;
+  let failedCalls = 0;
   const select = () => selectNewReleases(found, Date.now(), NEW_RELEASES_LIMIT);
   const timed = async <T>(call: Promise<T>): Promise<T> => {
     const started = Date.now();
@@ -206,11 +210,14 @@ async function build(onProgress: (albums: Album[]) => void): Promise<Album[]> {
         undefined,
         0,
       ),
-    ).catch(() => [] as Album[]);
+    ).catch(() => {
+      failedCalls++;
+      return [] as Album[];
+    });
     found.push(...albums);
     onProgress(select());
   });
-  return select();
+  return { albums: select(), complete: !struggling && failedCalls === 0 };
 }
 
 /**
@@ -226,12 +233,16 @@ export function useNewReleases() {
     loading.value = !cached;
     // a stale cache stays on screen until the fresh result is complete
     const progress = (albums: Album[]) => {
-      if (!cached) releases.value = albums;
+      if (!cached && albums.length) releases.value = albums;
     };
     inFlight = build(progress)
-      .then((albums) => {
-        releases.value = albums;
-        writeCache(albums);
+      .then(({ albums, complete }) => {
+        if (albums.length > 0) {
+          releases.value = albums;
+          writeCache(albums);
+        } else if (!cached?.albums.length && complete) {
+          releases.value = [];
+        }
       })
       .catch(() => {
         // keep whatever the cache had; the row hides itself when empty

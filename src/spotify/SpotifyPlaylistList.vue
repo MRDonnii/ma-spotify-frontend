@@ -93,8 +93,8 @@ const isActive = (item: Playlist) =>
 
 <style scoped>
 .sp-playlists {
-  min-height: 0;
-  flex: 1 1 auto;
+  min-height: 168px;
+  flex: 1 1 168px;
   overflow-y: auto;
   padding: 0 8px 8px;
 }

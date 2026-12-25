@@ -61,14 +61,18 @@
           v-if="store.activePlayer"
           :player="store.activePlayer"
         />
-        <PlayerVolume
-          v-if="store.activePlayer"
-          class="sp-bar-volume"
-          :player="store.activePlayer"
-          width="100%"
-          :prefer-group-volume="true"
-          :enable-popout="false"
-        />
+        <div v-if="store.activePlayer" class="sp-bar-volume-compact">
+          <PlayerBarVolumeControl :player="store.activePlayer" />
+        </div>
+        <div v-if="store.activePlayer" class="sp-bar-volume-full">
+          <PlayerVolume
+            class="sp-bar-volume"
+            :player="store.activePlayer"
+            width="100%"
+            :prefer-group-volume="true"
+            :enable-popout="false"
+          />
+        </div>
       </div>
     </div>
   </template>
@@ -154,6 +158,7 @@ import SpotifySpeakerChip from "@/spotify/SpotifySpeakerChip.vue";
 import { computed, ref, watch } from "vue";
 import PlayerBarGroupControl from "./PlayerBarGroupControl.vue";
 import PlayerBarMobileVolumeSheet from "./PlayerBarMobileVolumeSheet.vue";
+import PlayerBarVolumeControl from "./PlayerBarVolumeControl.vue";
 import MoveOrJoinOffer from "./MoveOrJoinOffer.vue";
 import FavoriteMenuBtn from "./PlayerControlBtn/FavoriteMenuBtn.vue";
 import PlaybackSpeedBtn from "./PlayerControlBtn/PlaybackSpeedBtn.vue";

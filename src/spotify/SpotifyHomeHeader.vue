@@ -74,9 +74,19 @@ async function loadShortcuts() {
 const refreshShortcuts = useDebounceFn(loadShortcuts, REFRESH_DEBOUNCE_MS);
 
 let unsubscribe: (() => void) | undefined;
+let lastPlayedUri = "";
 onMounted(() => {
   void loadShortcuts();
-  unsubscribe = api.subscribe(EventType.MEDIA_ITEM_PLAYED, refreshShortcuts);
+  unsubscribe = api.subscribe(
+    EventType.MEDIA_ITEM_PLAYED,
+    (evt: { data?: { uri?: string } }) => {
+      // MEDIA_ITEM_PLAYED fires every 30s with progress updates for the same item
+      const uri = evt?.data?.uri ?? "";
+      if (uri && uri === lastPlayedUri) return;
+      lastPlayedUri = uri;
+      void refreshShortcuts();
+    },
+  );
 });
 onBeforeUnmount(() => unsubscribe?.());
 </script>

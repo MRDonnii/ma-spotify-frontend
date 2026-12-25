@@ -52,7 +52,7 @@ import {
 import { store } from "@/plugins/store";
 import { Minus, Plus } from "@lucide/vue";
 import SpotifyGroupVolumeButton from "./SpotifyGroupVolumeButton.vue";
-import { computed, onBeforeUnmount } from "vue";
+import { computed, onBeforeUnmount, watch } from "vue";
 import {
   createVolumeStepper,
   HOLD_DELAY_MS,
@@ -124,6 +124,10 @@ function stopHold() {
 function onClick(event: MouseEvent, direction: Direction) {
   if (event.detail === 0) step(direction);
 }
+watch([() => props.player.player_id, isGroup], () => {
+  stopHold();
+  step.reset();
+});
 onBeforeUnmount(stopHold);
 </script>
 

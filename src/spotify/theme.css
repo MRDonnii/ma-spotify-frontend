@@ -182,6 +182,15 @@ body:has(.main-layout--spotify) {
 .sp-card--library {
   flex: 1 1 auto;
   min-height: 0;
+  overflow: hidden;
+}
+.sp-library-scroll {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: clip;
 }
 .sp-card__label {
   padding: 12px 20px 6px;
@@ -218,12 +227,54 @@ body:has(.main-layout--spotify) {
 }
 
 /* plugins + system: ordinary rows under a hairline at the foot of the
-   library card, so every entry has an icon and a label */
+   library card, pinned outside the scroller so Equalizer, Hele huset and
+   Indstillinger never fall below the fold */
 .sp-nav-iconrow {
   flex: 0 0 auto;
   margin-top: 4px;
   border-top: 1px solid var(--sidebar-border);
   padding-top: 4px !important;
+}
+@media (max-height: 899px) {
+  [data-state="expanded"] > .sp-sidebar [data-sidebar="menu-button"] {
+    height: 32px !important;
+    min-height: 32px !important;
+    font-size: 13.5px !important;
+  }
+  [data-state="expanded"] > .sp-sidebar .sp-nav-library [data-sidebar="menu"],
+  [data-state="expanded"] > .sp-sidebar .sp-nav-iconrow [data-sidebar="menu"] {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px 4px !important;
+  }
+  [data-state="expanded"]
+    > .sp-sidebar
+    .sp-nav-library
+    [data-sidebar="menu-button"],
+  [data-state="expanded"]
+    > .sp-sidebar
+    .sp-nav-iconrow
+    [data-sidebar="menu-button"] {
+    padding: 0 8px !important;
+    gap: 8px !important;
+    font-size: 13px !important;
+  }
+  [data-state="expanded"]
+    > .sp-sidebar
+    .sp-nav-library
+    [data-sidebar="menu-button"]
+    > svg,
+  [data-state="expanded"]
+    > .sp-sidebar
+    .sp-nav-iconrow
+    [data-sidebar="menu-button"]
+    > svg {
+    width: 17px !important;
+    height: 17px !important;
+  }
+  .sp-card__label {
+    padding: 8px 20px 4px;
+  }
 }
 
 /* one row rhythm for every sidebar entry: 40px rows, 20px icons, 15px bold
@@ -554,9 +605,37 @@ html body .main-layout--spotify .sp-sidebar [data-sidebar="menu-button"] > svg {
 .sp-bar-right .sp-active {
   color: var(--sp-accent-text) !important;
 }
-@media (max-width: 1099px) {
-  .sp-bar-volume {
+.sp-bar-volume-full {
+  display: inline-flex;
+  align-items: center;
+}
+@media (min-width: 1100px) {
+  .sp-bar-volume-compact {
     display: none !important;
+  }
+}
+@media (max-width: 1099px) {
+  .sp-bar-volume-full {
+    display: none !important;
+  }
+  .sp-bar-volume-compact {
+    display: inline-flex !important;
+    align-items: center;
+  }
+  .sp-bar-volume-compact .player-bar-volume-button {
+    height: 36px !important;
+    width: 36px !important;
+    min-width: 36px !important;
+    border-radius: 999px !important;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  .sp-bar-volume-compact .player-bar-action-icon {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
   }
 }
 
